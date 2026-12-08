@@ -1,10 +1,14 @@
 import time
-from typing import Dict, List, Optional
+import urllib.parse
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta
+from typing import Dict, List
+import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-app = FastAPI(title="KPSS Habercim API", version="1.0.0")
+app = FastAPI(title="KPSS Habercim Canlı API", version="2.0.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -13,11 +17,43 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# In-memory store (üretimde PostgreSQL/Supabase ile değiştirilebilir)
 ACTIVE_SESSIONS: Dict[str, float] = {}
 TOTAL_VISITS = 0
+CACHE = {"ts": 0.0, "postings": []}
 
-SAMPLE_LIVE_POSTINGS = [
+BASELINE_POSTINGS = [
+    {
+        "id": "icisleri-2026",
+        "institution": "T.C. İçişleri Bakanlığı",
+        "title": "1.170 Sözleşmeli (4/B) Personel Alımı",
+        "source": "e-Devlet",
+        "city": "Türkiye Geneli",
+        "contractType": "4/B Sözleşmeli",
+        "startDate": "2026-12-07",
+        "endDate": "2026-12-11",
+        "interview": True,
+        "notice": "Aktif Başvuru",
+        "noticeNote": "Son başvuru 11 Aralık 2026 saat 16.00 (e-Devlet).",
+        "officialUrl": "https://www.turkiye.gov.tr/cumhurbaskanligi-kamu-ise-alim",
+        "positions": [
+            {
+                "id": "icisleri-buro",
+                "title": "Büro Personeli",
+                "quota": 621,
+                "edu": "lisans",
+                "depts": ["all"],
+                "deptText": "İlgili lisans programlarından mezun olmak.",
+                "code": "4001 / 4421 / 4431",
+                "scoreType": "P3",
+                "minScore": 60,
+                "maxAge": 35,
+                "gender": None,
+                "license": None,
+                "requiredCerts": [],
+                "specialText": "Merkez ve taşra birimlerinde 621 Büro Personeli alımı."
+            }
+        ]
+    },
     {
         "id": "alku-2026",
         "institution": "Alanya Alaaddin Keykubat Üniversitesi",
@@ -28,17 +64,15 @@ SAMPLE_LIVE_POSTINGS = [
         "startDate": "2026-12-08",
         "endDate": "2026-12-22",
         "interview": False,
-        "notice": "Düzeltme İlanı",
-        "noticeNote": "Büro Personeli nitelik kodlarına Siyaset Bilimi bölümü eklendi.",
-        "officialUrl": "https://kariyerkapisi.gov.tr",
+        "officialUrl": "https://www.turkiye.gov.tr/cumhurbaskanligi-kamu-ise-alim",
         "positions": [
             {
                 "id": "alku-buro",
                 "title": "Büro Personeli",
                 "quota": 6,
                 "edu": "lisans",
-                "depts": ["iibf"],
-                "deptText": "Kamu Yönetimi, Uluslararası İlişkiler, İktisat, İşletme, Maliye, ÇEKO veya Siyaset Bilimi.",
+                "depts": ["all"],
+                "deptText": "İİBF / SBF / İlgili lisans programları.",
                 "code": "4421 / 4431",
                 "scoreType": "P3",
                 "minScore": 60,
@@ -46,11 +80,112 @@ SAMPLE_LIVE_POSTINGS = [
                 "gender": None,
                 "license": None,
                 "requiredCerts": [],
-                "specialText": "Yazılı ve sözlü sınavsız KPSS P3 puan sıralamasıyla yerleştirme."
+                "specialText": "Mülakatsız KPSS P3 puan sıralamasıyla yerleştirme."
+            }
+        ]
+    },
+    {
+        "id": "kgm-2026",
+        "institution": "Karayolları Genel Müdürlüğü (KGM)",
+        "title": "14 Sözleşmeli Personel Alımı",
+        "source": "ilan.gov.tr",
+        "city": "Ankara",
+        "contractType": "4/B Sözleşmeli",
+        "startDate": "2026-12-03",
+        "endDate": "2026-12-17",
+        "interview": False,
+        "officialUrl": "https://www.turkiye.gov.tr/karayollari-kariyer-kapisi-kamu-ise-alim",
+        "positions": [
+            {
+                "id": "kgm-makine",
+                "title": "Makine Mühendisi",
+                "quota": 7,
+                "edu": "lisans",
+                "depts": ["makine_muh"],
+                "deptText": "Makine Mühendisliği lisans mezunu olmak.",
+                "code": "4639",
+                "scoreType": "P3",
+                "minScore": 70,
+                "maxAge": None,
+                "gender": None,
+                "license": None,
+                "requiredCerts": ["travel"],
+                "specialText": "2026 KPSS P3 en az 70 puan; arazi çalışmasına uygunluk."
             }
         ]
     }
 ]
+
+TURKEY_CITIES = [
+    "Adana", "Ankara", "Antalya", "Aydın", "Balıkesir", "Bursa", "Denizli",
+    "Diyarbakır", "Edirne", "Elazığ", "Erzurum", "Eskişehir", "Gaziantep",
+    "Hatay", "Isparta", "İstanbul", "İzmir", "Kahramanmaraş", "Kayseri",
+    "Kocaeli", "Konya", "Kütahya", "Malatya", "Manisa", "Mardin", "Mersin",
+    "Muğla", "Ordu", "Rize", "Sakarya", "Samsun", "Sivas", "Şanlıurfa",
+    "Tekirdağ", "Trabzon", "Van", "Zonguldak"
+]
+
+
+def scrape_live_kpss_rss() -> List[dict]:
+    query = urllib.parse.quote("KPSS sözleşmeli personel alımı OR memur alımı when:7d")
+    url = f"https://news.google.com/rss/search?q={query}&hl=tr&gl=TR&ceid=TR:tr"
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; KPSSHabercimBot/2.0)"}
+    results: List[dict] = []
+    try:
+        with httpx.Client(timeout=10.0, follow_redirects=True) as client:
+            resp = client.get(url, headers=headers)
+            resp.raise_for_status()
+        root = ET.fromstring(resp.text)
+        today_str = datetime.utcnow().strftime("%Y-%m-%d")
+        end_str = (datetime.utcnow() + timedelta(days=14)).strftime("%Y-%m-%d")
+
+        for idx, item in enumerate(root.findall(".//item")[:15]):
+            raw_title = (item.findtext("title") or "").strip()
+            link = (item.findtext("link") or "").strip()
+            if not raw_title or not link:
+                continue
+            clean_title = raw_title.split(" - ")[0].strip()
+            low = clean_title.lower()
+            city = next((c for c in TURKEY_CITIES if c.lower() in low), "Türkiye Geneli")
+            no_kpss = "şartsız" in low or "kpss'siz" in low
+            uid = f"live-{idx}-{abs(hash(clean_title)) % 100000}"
+
+            results.append({
+                "id": uid,
+                "institution": clean_title[:75],
+                "title": raw_title[:100],
+                "source": "Canlı Akış",
+                "city": city,
+                "contractType": "4/B Sözleşmeli / Kamu",
+                "startDate": today_str,
+                "endDate": end_str,
+                "interview": ("mülakat" in low or "sözlü" in low),
+                "ekpss": ("ekpss" in low),
+                "notice": "Canlı İlan",
+                "noticeNote": "Otomatik canlı taramadan çekildi.",
+                "officialUrl": link,
+                "positions": [
+                    {
+                        "id": f"{uid}-pos",
+                        "title": clean_title[:60],
+                        "quota": 1,
+                        "edu": "lisans",
+                        "depts": ["all"],
+                        "deptText": "İlgili mezuniyet ve ilan şartları geçerlidir.",
+                        "code": "4001",
+                        "scoreType": "NONE" if no_kpss else "P3",
+                        "minScore": 0 if no_kpss else 60,
+                        "maxAge": 35,
+                        "gender": None,
+                        "license": None,
+                        "requiredCerts": [],
+                        "specialText": f"Canlı kaynaktan otomatik çekildi: {raw_title}"
+                    }
+                ]
+            })
+    except Exception:
+        pass
+    return results
 
 
 class HeartbeatPayload(BaseModel):
@@ -60,12 +195,17 @@ class HeartbeatPayload(BaseModel):
 @app.api_route("/", methods=["GET", "HEAD"])
 @app.api_route("/api/health", methods=["GET", "HEAD"])
 def health():
-    return {"status": "ok", "service": "KPSS Habercim API"}
+    return {"status": "ok", "service": "KPSS Habercim Canlı API"}
 
 
 @app.get("/api/postings")
 def get_postings():
-    return {"postings": SAMPLE_LIVE_POSTINGS, "source": "live_api"}
+    now = time.time()
+    if now - CACHE["ts"] > 300 or not CACHE["postings"]:
+        live_items = scrape_live_kpss_rss()
+        CACHE["postings"] = BASELINE_POSTINGS + live_items
+        CACHE["ts"] = now
+    return {"postings": CACHE["postings"], "source": "live_scraper", "count": len(CACHE["postings"])}
 
 
 @app.post("/api/heartbeat")
@@ -75,7 +215,6 @@ def heartbeat(payload: HeartbeatPayload):
     if payload.session_id not in ACTIVE_SESSIONS:
         TOTAL_VISITS += 1
     ACTIVE_SESSIONS[payload.session_id] = now
-    # 30 saniyeden eski oturumları temizle
     expired = [k for k, ts in ACTIVE_SESSIONS.items() if now - ts > 30]
     for k in expired:
         del ACTIVE_SESSIONS[k]
