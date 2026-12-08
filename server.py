@@ -57,7 +57,8 @@ class HeartbeatPayload(BaseModel):
     session_id: str
 
 
-@app.get("/api/health")
+@app.api_route("/", methods=["GET", "HEAD"])
+@app.api_route("/api/health", methods=["GET", "HEAD"])
 def health():
     return {"status": "ok", "service": "KPSS Habercim API"}
 
