@@ -63,111 +63,182 @@
     }
     body.dark-mode {
       background-color: #090b12 !important;
-      color: #f4f4f5 !important;
+      color: #f8fafc !important;
     }
     body.dark-mode .bg-white,
-    body.dark-mode .bg-white\/80 {
-      background-color: #131624 !important;
-      border-color: #252a40 !important;
+    body.dark-mode .bg-white\/80,
+    body.dark-mode .bg-white\/90,
+    body.dark-mode .bg-white\/95 {
+      background-color: #131726 !important;
+      border-color: #28304a !important;
     }
     body.dark-mode .bg-zinc-50,
-    body.dark-mode .bg-zinc-50\/60,
     body.dark-mode .bg-zinc-50\/50,
-    body.dark-mode .bg-zinc-100 {
-      background-color: #1a1e30 !important;
-      border-color: #2c324d !important;
+    body.dark-mode .bg-zinc-50\/60,
+    body.dark-mode .bg-zinc-50\/70,
+    body.dark-mode .bg-zinc-50\/80,
+    body.dark-mode .bg-slate-50 {
+      background-color: #181d30 !important;
+      border-color: #2c3552 !important;
     }
+    body.dark-mode .bg-zinc-100,
+    body.dark-mode .bg-zinc-200,
+    body.dark-mode .bg-zinc-200\/60 {
+      background-color: #20273f !important;
+      border-color: #343e5e !important;
+    }
+    body.dark-mode .hover\:bg-zinc-50:hover,
+    body.dark-mode .hover\:bg-zinc-100:hover,
+    body.dark-mode .hover\:bg-zinc-200:hover {
+      background-color: #28314f !important;
+    }
+    body.dark-mode .bg-violet-50,
+    body.dark-mode .bg-violet-50\/50,
+    body.dark-mode .bg-violet-50\/60,
+    body.dark-mode .bg-violet-50\/70,
+    body.dark-mode .bg-violet-100,
+    body.dark-mode .bg-violet-200,
+    body.dark-mode .bg-indigo-50,
+    body.dark-mode .bg-indigo-50\/50,
+    body.dark-mode .bg-indigo-50\/60,
+    body.dark-mode .bg-indigo-100,
+    body.dark-mode .bg-purple-50 {
+      background-color: rgba(124, 58, 237, 0.22) !important;
+      border-color: rgba(167, 139, 250, 0.42) !important;
+    }
+    body.dark-mode .bg-emerald-50,
+    body.dark-mode .bg-emerald-50\/40,
+    body.dark-mode .bg-emerald-50\/50,
+    body.dark-mode .bg-emerald-50\/60,
+    body.dark-mode .bg-emerald-50\/70,
+    body.dark-mode .bg-emerald-100,
+    body.dark-mode .bg-emerald-200,
+    body.dark-mode .bg-teal-50 {
+      background-color: rgba(16, 185, 129, 0.18) !important;
+      border-color: rgba(52, 211, 153, 0.40) !important;
+    }
+    body.dark-mode .bg-amber-50,
+    body.dark-mode .bg-amber-50\/30,
+    body.dark-mode .bg-amber-50\/60,
+    body.dark-mode .bg-amber-50\/70,
+    body.dark-mode .bg-amber-100 {
+      background-color: rgba(245, 158, 11, 0.18) !important;
+      border-color: rgba(251, 191, 36, 0.42) !important;
+    }
+    body.dark-mode .bg-rose-50,
+    body.dark-mode .bg-rose-50\/70,
+    body.dark-mode .bg-rose-50\/85,
+    body.dark-mode .bg-rose-100 {
+      background-color: rgba(244, 63, 94, 0.18) !important;
+      border-color: rgba(251, 113, 133, 0.42) !important;
+    }
+    body.dark-mode .bg-sky-50,
+    body.dark-mode .bg-sky-50\/70,
+    body.dark-mode .bg-sky-100,
+    body.dark-mode .bg-cyan-50 {
+      background-color: rgba(14, 165, 233, 0.18) !important;
+      border-color: rgba(56, 189, 248, 0.42) !important;
+    }
+    body.dark-mode .to-violet-50 {
+      --tw-gradient-to: #1b1736 !important;
+    }
+    /* High-contrast readable text colors in dark mode */
     body.dark-mode .text-zinc-900,
-    body.dark-mode .text-zinc-800 {
-      color: #f4f4f5 !important;
+    body.dark-mode .text-zinc-800,
+    body.dark-mode .text-slate-950,
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800 {
+      color: #f8fafc !important;
     }
     body.dark-mode .text-zinc-700,
-    body.dark-mode .text-zinc-600 {
-      color: #cbd5e1 !important;
+    body.dark-mode .text-zinc-600,
+    body.dark-mode .text-slate-700,
+    body.dark-mode .text-slate-600 {
+      color: #e2e8f0 !important;
     }
     body.dark-mode .text-zinc-500,
     body.dark-mode .text-zinc-400 {
-      color: #94a3b8 !important;
+      color: #b8c4d9 !important;
+    }
+    body.dark-mode .text-violet-950,
+    body.dark-mode .text-violet-900,
+    body.dark-mode .text-violet-800,
+    body.dark-mode .text-violet-700,
+    body.dark-mode .text-violet-600,
+    body.dark-mode .text-indigo-950,
+    body.dark-mode .text-indigo-900,
+    body.dark-mode .text-indigo-800,
+    body.dark-mode .text-indigo-700,
+    body.dark-mode .text-indigo-600,
+    body.dark-mode .text-purple-700 {
+      color: #ddd6fe !important;
+    }
+    body.dark-mode .text-emerald-950,
+    body.dark-mode .text-emerald-900,
+    body.dark-mode .text-emerald-800,
+    body.dark-mode .text-emerald-700,
+    body.dark-mode .text-emerald-600,
+    body.dark-mode .text-teal-700 {
+      color: #6ee7b7 !important;
+    }
+    body.dark-mode .text-amber-900,
+    body.dark-mode .text-amber-800,
+    body.dark-mode .text-amber-700,
+    body.dark-mode .text-amber-600,
+    body.dark-mode .text-orange-600 {
+      color: #fde68a !important;
+    }
+    body.dark-mode .text-rose-900,
+    body.dark-mode .text-rose-800,
+    body.dark-mode .text-rose-700,
+    body.dark-mode .text-rose-600 {
+      color: #fda4af !important;
+    }
+    body.dark-mode .text-sky-950,
+    body.dark-mode .text-sky-900,
+    body.dark-mode .text-sky-800,
+    body.dark-mode .text-sky-700,
+    body.dark-mode .text-sky-600,
+    body.dark-mode .text-cyan-700,
+    body.dark-mode .text-cyan-600 {
+      color: #7dd3fc !important;
     }
     body.dark-mode .border-zinc-200,
     body.dark-mode .border-zinc-200\/80,
-    body.dark-mode .border-zinc-100 {
-      border-color: #272c44 !important;
+    body.dark-mode .border-zinc-100,
+    body.dark-mode .border-zinc-300,
+    body.dark-mode .border-slate-200 {
+      border-color: #2e3654 !important;
+    }
+    body.dark-mode .border-emerald-200,
+    body.dark-mode .border-emerald-300,
+    body.dark-mode .border-violet-200,
+    body.dark-mode .border-violet-300,
+    body.dark-mode .border-amber-200,
+    body.dark-mode .border-amber-300,
+    body.dark-mode .border-rose-200,
+    body.dark-mode .border-rose-300,
+    body.dark-mode .border-sky-200 {
+      border-color: rgba(148, 163, 184, 0.35) !important;
     }
     body.dark-mode input,
     body.dark-mode select,
     body.dark-mode textarea {
-      background-color: #1a1e30 !important;
-      color: #f4f4f5 !important;
-      border-color: #313754 !important;
+      background-color: #1a2036 !important;
+      color: #f8fafc !important;
+      border-color: #3a4468 !important;
     }
-    body.dark-mode .bg-white\/90,
-    body.dark-mode .bg-white\/95,
-    body.dark-mode .bg-slate-50,
-    body.dark-mode .bg-zinc-50\/70,
-    body.dark-mode .bg-zinc-50\/80 {
-      background-color: #151929 !important;
-      border-color: #272c44 !important;
+    body.dark-mode input::placeholder,
+    body.dark-mode textarea::placeholder {
+      color: #94a3b8 !important;
     }
-    body.dark-mode .bg-violet-50,
-    body.dark-mode .bg-violet-50\/50,
-    body.dark-mode .bg-indigo-50,
-    body.dark-mode .bg-indigo-50\/50 {
-      background-color: rgba(109, 40, 217, 0.16) !important;
-      border-color: rgba(139, 92, 246, 0.35) !important;
-    }
-    body.dark-mode .bg-emerald-50,
-    body.dark-mode .bg-emerald-50\/50 {
-      background-color: rgba(16, 185, 129, 0.14) !important;
-      border-color: rgba(16, 185, 129, 0.35) !important;
-    }
-    body.dark-mode .bg-amber-50,
-    body.dark-mode .bg-amber-50\/60 {
-      background-color: rgba(245, 158, 11, 0.14) !important;
-      border-color: rgba(245, 158, 11, 0.35) !important;
-    }
-    body.dark-mode .bg-rose-50 {
-      background-color: rgba(244, 63, 94, 0.14) !important;
-      border-color: rgba(244, 63, 94, 0.35) !important;
-    }
-    body.dark-mode .bg-sky-50,
-    body.dark-mode .bg-cyan-50 {
-      background-color: rgba(14, 165, 233, 0.14) !important;
-      border-color: rgba(56, 189, 248, 0.35) !important;
-    }
-    body.dark-mode .text-slate-900,
-    body.dark-mode .text-slate-800 {
-      color: #f4f4f5 !important;
-    }
-    body.dark-mode .text-slate-700,
-    body.dark-mode .text-slate-600 {
-      color: #cbd5e1 !important;
-    }
-    body.dark-mode .text-violet-900,
-    body.dark-mode .text-violet-800,
-    body.dark-mode .text-indigo-900,
-    body.dark-mode .text-indigo-800 {
-      color: #ddd6fe !important;
-    }
-    body.dark-mode .text-emerald-900,
-    body.dark-mode .text-emerald-800 {
-      color: #a7f3d0 !important;
-    }
-    body.dark-mode .text-amber-900,
-    body.dark-mode .text-amber-800 {
-      color: #fde68a !important;
-    }
-    body.dark-mode .text-rose-900,
-    body.dark-mode .text-rose-800 {
-      color: #fecdd3 !important;
+    body.dark-mode select option {
+      background-color: #131726;
+      color: #f8fafc;
     }
     body.dark-mode #floatingDock {
-      background-color: rgba(15, 18, 30, 0.94) !important;
-      border-color: #272c44 !important;
-    }
-    body.dark-mode .border-zinc-300,
-    body.dark-mode .border-slate-200 {
-      border-color: #313754 !important;
+      background-color: rgba(15, 18, 30, 0.96) !important;
+      border-color: #2e3654 !important;
     }
     .dock-no-scrollbar {
       scrollbar-width: none;
@@ -5787,11 +5858,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.09-v18';
+    const APP_RELEASE_VERSION = '2026.12.09-v19';
     const APP_CHANGELOG_ITEMS = [
-      'Karanlık / Aydınlık mod butonu düzeltildi; tüm kartlar, pencereler ve alt menü artık temaya tam uyum sağlıyor.',
-      'Üst başlıktaki "KPSS Habercim 2026" logosuna basınca doğrudan İlanlar sekmesine dönüş eklendi.',
-      'Mobilde profil çekmecesindeki "Kriterleri Uygula" butonunun çekmeceyi kapatmaması ve alt menü dokunma hassasiyeti düzeltildi.'
+      'Koyu temada silik veya koyu kalan tüm etiket, alt başlık, rozet ve kart yazıları yüksek kontrastlı okunur renklere yükseltildi.'
     ];
 
     function closeWhatsNewOverlay(e) {
