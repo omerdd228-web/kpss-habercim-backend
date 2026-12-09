@@ -1,6 +1,7 @@
 import time
 import urllib.parse
 import xml.etree.ElementTree as ET
+from bs4 import BeautifulSoup
 from datetime import datetime, timedelta
 from typing import Dict, List
 import httpx
@@ -128,6 +129,136 @@ TURKEY_CITIES = [
 ]
 
 
+
+def scrape_resmi_gazete() -> List[dict]:
+    url = "https://www.resmigazete.gov.tr/"
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; KPSSHabercimBot/3.0)"}
+    results: List[dict] = []
+    try:
+        with httpx.Client(timeout=10.0, follow_redirects=True) as client:
+            resp = client.get(url, headers=headers)
+            resp.raise_for_status()
+        soup = BeautifulSoup(resp.text, "html.parser")
+        today_str = datetime.utcnow().strftime("%Y-%m-%d")
+        end_str = (datetime.utcnow() + timedelta(days=14)).strftime("%Y-%m-%d")
+        seen_links = set()
+
+        for a in soup.find_all("a", href=True):
+            txt = " ".join(a.get_text(" ", strip=True).split())
+            low = txt.lower()
+            if len(txt) < 12:
+                continue
+            if not any(k in low for k in ["personel", "memur", "sözleşmeli", "alım", "kadro", "öğretim", "uzman"]):
+                continue
+            href = a["href"].strip()
+            full_url = urllib.parse.urljoin(url, href)
+            if full_url in seen_links:
+                continue
+            seen_links.add(full_url)
+            city = next((c for c in TURKEY_CITIES if c.lower() in low), "Türkiye Geneli")
+            uid = f"rg-{abs(hash(full_url)) % 1000000}"
+            results.append({
+                "id": uid,
+                "institution": txt[:75],
+                "title": f"Resmî Gazete İlanı — {txt[:90]}",
+                "source": "Resmî Gazete",
+                "city": city,
+                "contractType": "Kamu / Resmî Gazete",
+                "startDate": today_str,
+                "endDate": end_str,
+                "interview": ("mülakat" in low or "sözlü" in low),
+                "ekpss": ("ekpss" in low),
+                "notice": "Resmî Gazete",
+                "noticeNote": "Doğrudan resmigazete.gov.tr üzerinden çekildi.",
+                "officialUrl": full_url,
+                "positions": [{
+                    "id": f"{uid}-pos",
+                    "title": txt[:60],
+                    "quota": 1,
+                    "edu": "lisans",
+                    "depts": ["all"],
+                    "deptText": "Resmî Gazete ilan metnindeki mezuniyet şartları geçerlidir.",
+                    "code": "4001",
+                    "scoreType": "P3",
+                    "minScore": 60,
+                    "maxAge": 35,
+                    "gender": None,
+                    "license": None,
+                    "requiredCerts": [],
+                    "specialText": txt
+                }]
+            })
+            if len(results) >= 10:
+                break
+    except Exception:
+        pass
+    return results
+
+
+def scrape_osym_kpss() -> List[dict]:
+    url = "https://www.osym.gov.tr/SinavGrubu/Index/3"
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; KPSSHabercimBot/3.0)"}
+    results: List[dict] = []
+    try:
+        with httpx.Client(timeout=10.0, follow_redirects=True) as client:
+            resp = client.get(url, headers=headers)
+            resp.raise_for_status()
+        soup = BeautifulSoup(resp.text, "html.parser")
+        today_str = datetime.utcnow().strftime("%Y-%m-%d")
+        end_str = (datetime.utcnow() + timedelta(days=14)).strftime("%Y-%m-%d")
+        seen_links = set()
+
+        for a in soup.find_all("a", href=True):
+            txt = " ".join(a.get_text(" ", strip=True).split())
+            low = txt.lower()
+            if len(txt) < 15:
+                continue
+            if not any(k in low for k in ["kpss", "yerleştirme", "tercih", "kılavuz", "başvuru"]):
+                continue
+            href = a["href"].strip()
+            full_url = urllib.parse.urljoin("https://www.osym.gov.tr/", href)
+            if full_url in seen_links:
+                continue
+            seen_links.add(full_url)
+            uid = f"osym-{abs(hash(full_url)) % 1000000}"
+            results.append({
+                "id": uid,
+                "institution": "T.C. ÖSYM Başkanlığı",
+                "title": txt[:100],
+                "source": "ÖSYM Resmî",
+                "city": "Türkiye Geneli",
+                "contractType": "Merkezi / ÖSYM Duyurusu",
+                "startDate": today_str,
+                "endDate": end_str,
+                "interview": False,
+                "ekpss": ("ekpss" in low),
+                "notice": "ÖSYM Duyuru",
+                "noticeNote": "Doğrudan osym.gov.tr KPSS sayfasından çekildi.",
+                "officialUrl": full_url,
+                "positions": [{
+                    "id": f"{uid}-pos",
+                    "title": txt[:60],
+                    "quota": 1,
+                    "edu": "lisans",
+                    "depts": ["all"],
+                    "deptText": "ÖSYM KPSS kılavuz ve duyuru şartları geçerlidir.",
+                    "code": "4001",
+                    "scoreType": "P3",
+                    "minScore": 60,
+                    "maxAge": 35,
+                    "gender": None,
+                    "license": None,
+                    "requiredCerts": [],
+                    "specialText": txt
+                }]
+            })
+            if len(results) >= 6:
+                break
+    except Exception:
+        pass
+    return results
+
+
 def scrape_live_kpss_rss() -> List[dict]:
     query = urllib.parse.quote("KPSS sözleşmeli personel alımı OR memur alımı when:7d")
     url = f"https://news.google.com/rss/search?q={query}&hl=tr&gl=TR&ceid=TR:tr"
@@ -204,8 +335,10 @@ def health():
 def get_postings():
     now = time.time()
     if now - CACHE["ts"] > 300 or not CACHE["postings"]:
+        rg_items = scrape_resmi_gazete()
+        osym_items = scrape_osym_kpss()
         live_items = scrape_live_kpss_rss()
-        CACHE["postings"] = BASELINE_POSTINGS + live_items
+        CACHE["postings"] = BASELINE_POSTINGS + rg_items + osym_items + live_items
         CACHE["ts"] = now
     return {"postings": CACHE["postings"], "source": "live_scraper", "count": len(CACHE["postings"])}
 
