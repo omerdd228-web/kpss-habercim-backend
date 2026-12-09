@@ -3188,8 +3188,8 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         endDate: '2026-12-11',
         interview: true,
         ekpss: false,
-        notice: 'Yeni İlan',
-        noticeNote: 'Başvurular 7–11 Aralık 2026 saat 16.00 arasında e-Devlet üzerinden alınmaktadır.',
+        notice: 'Son Günler',
+        noticeNote: 'Başvurular 7–11 Aralık 2026 saat 16.00 arasında e-Devlet üzerinden alınmaktadır (119 Merkez + 1.051 Taşra).',
         officialUrl: 'https://www.turkiye.gov.tr/icisleri-bakanligi-personel-sinav-basvurusu',
         positions: [
           {
@@ -3205,7 +3205,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
             specialText: '112 / İl ve İlçe birimlerinde 280 Çağrı Karşılama Personeli alımı.'
           },
           {
-            id: 'icisleri_destek', title: 'Destek Personeli', quota: 138, edu: 'ortaogretim',
+            id: 'icisleri_destek', title: 'Destek Personeli', quota: 138, edu: 'lise',
             depts: ['all'], deptText: 'Ortaöğretim (lise ve dengi) mezunu olmak.', code: '2001',
             scoreType: 'P94', minScore: 60, maxAge: 35, gender: null, license: null, requiredCerts: [],
             specialText: 'Taşra ve merkez teşkilatında 138 Destek Personeli alımı.'
@@ -3215,6 +3215,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
             depts: ['insaat_muh', 'makine_muh', 'bilgisayar_muh', 'harita_muh'], deptText: 'İlgili Mühendislik fakültelerinden mezun olmak.', code: '4531 / 4611 / 4639',
             scoreType: 'P3', minScore: 60, maxAge: 35, gender: null, license: null, requiredCerts: [],
             specialText: 'Merkez ve valilik birimlerinde 61 Mühendis alımı.'
+          },
+          {
+            id: 'icisleri_tek', title: 'Tekniker & Teknisyen', quota: 70, edu: 'onlisans',
+            depts: ['all'], deptText: 'İlgili ön lisans veya ortaöğretim teknik programlarından mezun olmak.', code: '3000 / 2000',
+            scoreType: 'P93', minScore: 60, maxAge: 35, gender: null, license: null, requiredCerts: [],
+            specialText: 'Merkez ve taşra teşkilatında Tekniker ve Teknisyen kadroları (toplam 1.170 kadronun parçası).'
           }
         ]
       },
@@ -3225,24 +3231,32 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         source: 'Resmî Gazete',
         city: 'Ankara',
         contractType: '4/B Sözleşmeli',
-        startDate: '2026-12-08',
-        endDate: '2026-12-22',
+        startDate: '2026-12-16',
+        endDate: '2026-12-30',
         interview: true,
         ekpss: false,
-        officialUrl: 'https://www.turkiye.gov.tr/kultur-ve-turizm-kariyer-kapisi-is-alim',
+        notice: '16 Aralık’ta Başlıyor',
+        noticeNote: 'Başvurular 16–30 Aralık 2026 tarihleri arasında Kariyer Kapısı üzerinden alınacak. Uygulamalı sınav var, KPSS şartı yok.',
+        officialUrl: 'https://kariyerkapisi.gov.tr/isealim',
         positions: [
           {
-            id: 'kultur_rest', title: 'Sözleşmeli Restoratör (Ankara & Muğla)', quota: 6, edu: 'onlisans',
-            depts: ['all'], deptText: 'Restorasyon ve Konservasyon / Kültür Varlıklarını Koruma ve Onarım mezunu olmak.', code: 'Restorasyon',
-            scoreType: 'NONE', minScore: 0, maxAge: 35, gender: null, license: null, requiredCerts: [],
-            specialText: '8 Aralık 2026 Resmî Gazete ilanı: Ankara (3) ve Muğla (3) için KPSS şartsız 6 Restoratör alımı.'
+            id: 'kultur_rest_mugla', title: 'Restoratör-1 (Muğla)', quota: 3, edu: 'onlisans',
+            depts: ['all'], deptText: 'Kültür Varlıklarını Koruma ve Onarım, Restorasyon ve Konservasyon veya Mimari Restorasyon (ön lisans/lisans) mezunu olmak.', code: 'Restorasyon',
+            scoreType: 'NONE', minScore: 0, maxAge: null, gender: null, license: null, requiredCerts: [],
+            specialText: 'KPSS şartsız, mesleki uygulamalı sınavlı. En az 1 yıl restorasyon deneyimi veya 2 kazı sezonunda 120 gün çalışma şartı.'
+          },
+          {
+            id: 'kultur_rest_ankara', title: 'Restoratör-2 (Ankara)', quota: 3, edu: 'onlisans',
+            depts: ['all'], deptText: 'İlgili Restorasyon / Konservasyon bölümlerinden ön lisans, lisans veya yüksek lisans mezunu olmak.', code: 'Restorasyon',
+            scoreType: 'NONE', minScore: 0, maxAge: null, gender: null, license: null, requiredCerts: [],
+            specialText: 'KPSS şartsız, mesleki uygulamalı sınavlı. Kağıt koruma ve onarımı alanında belge/staj/tez şartı.'
           }
         ]
       },
       {
         id: 'tarim_dkmp_2026',
         institution: 'Tarım ve Orman Bakanlığı (DKMP)',
-        title: 'Doğa Koruma ve Millî Parklar Sözleşmeli Personel Alımı',
+        title: 'Doğa Koruma ve Millî Parklar 406 Sözleşmeli Personel Alımı',
         source: 'Kariyer Kapısı',
         city: 'Türkiye Geneli',
         contractType: '4/B Sözleşmeli',
@@ -3250,13 +3264,51 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         endDate: '2026-12-13',
         interview: false,
         ekpss: false,
+        notice: '406 Kadro · Mülakatsız',
+        noticeNote: '21 Merkez + 385 Taşra toplam 406 kadro. Başvurular 4–13 Aralık 2026 saat 23:59’a kadar Kariyer Kapısı üzerinden alınmaktadır.',
         officialUrl: 'https://kariyerkapisi.gov.tr/IlanDetay?i=5f3773b0-4c3d-403d-9194-f5878d185959',
         positions: [
           {
-            id: 'tarim_dkmp_pos', title: 'Sözleşmeli Personel (Merkez & Taşra)', quota: 24, edu: 'lisans',
-            depts: ['all'], deptText: 'İlgili lisans programlarından mezun olmak.', code: '4001',
-            scoreType: 'P3', minScore: 60, maxAge: 35, gender: null, license: null, requiredCerts: [],
-            specialText: '4–13 Aralık 2026 tarihleri arasında Kariyer Kapısı üzerinden çevrimiçi başvuru.'
+            id: 'tarim_dkmp_muh', title: 'Mühendis (Merkez 1 + Taşra 62)', quota: 63, edu: 'lisans',
+            depts: ['all'], deptText: 'Orman, Harita, İnşaat, Orman Endüstri, Gıda, Makine, Elektrik-Elektronik, Bilgisayar veya Su Ürünleri Mühendisliği mezunu olmak.', code: 'Mühendis',
+            scoreType: 'P3', minScore: 70, maxAge: null, gender: null, license: null, requiredCerts: [],
+            specialText: '2026 KPSS P3 en az 70 puan; yazılı ve sözlü sınavsız yerleştirme.'
+          },
+          {
+            id: 'tarim_dkmp_vet_bio_av', title: 'Veteriner Hekim (25), Biyolog (12), Avukat (10)', quota: 47, edu: 'lisans',
+            depts: ['all'], deptText: 'Veterinerlik, Biyoloji veya Hukuk fakültelerinden mezun olmak.', code: '4000+',
+            scoreType: 'P3', minScore: 70, maxAge: null, gender: null, license: null, requiredCerts: [],
+            specialText: 'Taşra teşkilatı için 2026 KPSS P3 en az 70 puan, mülakatsız.'
+          },
+          {
+            id: 'tarim_dkmp_orm_muh', title: 'Orman Muhafaza Memuru (Taşra)', quota: 86, edu: 'onlisans',
+            depts: ['all'], deptText: 'İlgili Ormancılık ön lisans programlarından mezun olmak.', code: '3000+',
+            scoreType: 'P93', minScore: 70, maxAge: null, gender: 'E', license: null, requiredCerts: [],
+            specialText: 'Erkek adaylar; 2026 KPSS P93 en az 70 puan, silahlı görev sağlık kurulu raporu şartı.'
+          },
+          {
+            id: 'tarim_dkmp_tekniker', title: 'Tekniker (Merkez 2 + Taşra 4)', quota: 6, edu: 'onlisans',
+            depts: ['all'], deptText: 'Bilgisayar, Gıda, Av ve Yaban Hayatı, Makine, Elektrik veya Harita ön lisans mezunu olmak.', code: 'Tekniker',
+            scoreType: 'P93', minScore: 70, maxAge: null, gender: null, license: null, requiredCerts: [],
+            specialText: '2026 KPSS P93 en az 70 puan, yazılı ve sözlü sınavsız.'
+          },
+          {
+            id: 'tarim_dkmp_guvenlik', title: 'Koruma ve Güvenlik Görevlisi (Taşra)', quota: 36, edu: 'onlisans',
+            depts: ['all'], deptText: 'Özel güvenlik kimlik kartına (en az 6 ay geçerli) sahip olmak.', code: 'Güvenlik',
+            scoreType: 'P93', minScore: 70, maxAge: null, gender: 'E', license: null, requiredCerts: [],
+            specialText: 'Erkek adaylar; en az 160 cm boy, vardiyalı çalışmaya uygunluk (Lise kadroları için P94 ≥ 50).'
+          },
+          {
+            id: 'tarim_dkmp_destek', title: 'Destek Personeli (Şoför, Temizlik, Aşçı)', quota: 166, edu: 'lise',
+            depts: ['any'], deptText: 'Ortaöğretim (Lise) mezunu olmak (Şoför için B/D ehliyet + SRC; temizlik için 140 gün SGK).', code: '2001',
+            scoreType: 'P94', minScore: 50, maxAge: null, gender: null, license: null, requiredCerts: [],
+            specialText: 'Merkez (16) + Taşra (150) toplam 166 kadro; 2026 KPSS P94 en az 50 puan, mülakatsız.'
+          },
+          {
+            id: 'tarim_dkmp_tek_lise', title: 'Teknisyen (Merkez)', quota: 2, edu: 'lise',
+            depts: ['any'], deptText: 'Tesisat Teknolojisi ve İklimlendirme veya Elektrik-Elektronik ortaöğretim mezunu olmak.', code: 'Teknisyen',
+            scoreType: 'P94', minScore: 50, maxAge: null, gender: null, license: null, requiredCerts: [],
+            specialText: '2026 KPSS P94 en az 50 puan, mülakatsız yerleştirme.'
           }
         ]
       },
@@ -3271,7 +3323,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         endDate: '2026-12-17',
         interview: false,
         notice: 'Süre Uzatıldı',
-        noticeNote: 'Son başvuru tarihi 17.12.2026 saat 23:59\'a kadar uzatıldı.',
+        noticeNote: 'Son başvuru tarihi 17.12.2026 saat 23:59’a kadar uzatıldı.',
         officialUrl: 'https://kariyerkapisi.gov.tr/IlanDetay?i=8b27a0d4-9c23-4999-92f2-90964dfa52f2',
         positions: [
           {
@@ -3319,7 +3371,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         endDate: '2026-12-22',
         interview: false,
         notice: 'Düzeltme İlanı',
-        noticeNote: 'Büro Personeli nitelik kodlarına Siyaset Bilimi bölümü eklendi.',
+        noticeNote: 'Başvurular 22 Aralık 2026 saat 13.00’te sona erecektir.',
         officialUrl: 'https://kariyerkapisi.gov.tr/IlanDetay?i=c77b691f-b201-4bca-885b-a8fc19ce6b6e',
         positions: [
           {
@@ -3340,19 +3392,19 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
           },
           {
             id: 'alku-muhendis',
-            title: 'Mühendis',
+            title: 'Mühendis (Makine)',
             quota: 1,
             edu: 'lisans',
-            depts: ['makine_muh', 'bilgisayar_muh', 'harita_muh'],
-            deptText: 'İlgili Mühendislik fakültelerinden mezun olmak.',
-            code: '4531 / 4639',
+            depts: ['makine_muh'],
+            deptText: 'Makine Mühendisliği, Makine ve İmalat veya Makine ve Malzeme Mühendisliği mezunu olmak.',
+            code: '4639',
             scoreType: 'P3',
             minScore: 70,
-            maxAge: null,
+            maxAge: 34,
             gender: null,
             license: null,
             requiredCerts: [],
-            specialText: '2026 KPSS P3 en az 70 puan, mülakatsız alım.'
+            specialText: '2026 KPSS P3 en az 70 puan, 35 yaşını doldurmamış olmak, mülakatsız alım.'
           },
           {
             id: 'alku-psikolog',
@@ -3360,7 +3412,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
             quota: 1,
             edu: 'lisans',
             depts: ['psikoloji'],
-            deptText: 'Psikoloji lisans programından mezun olmak.',
+            deptText: 'Psikoloji lisans programından mezun ve klinik psikolog olarak tescilli olmak.',
             code: '4177',
             scoreType: 'P3',
             minScore: 70,
@@ -3371,12 +3423,28 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
             specialText: '2026 KPSS P3 en az 70 puan, mülakatsız alım.'
           },
           {
+            id: 'alku-tekniker',
+            title: 'Tekniker (Biyomedikal)',
+            quota: 1,
+            edu: 'onlisans',
+            depts: ['saglik_tek'],
+            deptText: 'Biyomedikal Cihaz Teknolojisi veya Biyomedikal Bilimler ön lisans mezunu olmak.',
+            code: '3000',
+            scoreType: 'P93',
+            minScore: 60,
+            maxAge: null,
+            gender: null,
+            license: null,
+            requiredCerts: [],
+            specialText: '2026 KPSS P93 en az 60 puan, mülakatsız.'
+          },
+          {
             id: 'alku-saglik-tek',
             title: 'Sağlık Teknikeri',
             quota: 9,
             edu: 'onlisans',
             depts: ['saglik_tek', 'tibbi_lab', 'agiz_dis'],
-            deptText: 'Ağız ve Diş Sağlığı, Tıbbi Laboratuvar veya İlk ve Acil Yardım önlisans mezunu olmak.',
+            deptText: 'Ağız ve Diş Sağlığı (6), Tıbbi Laboratuvar (2) veya İlk ve Acil Yardım (1) önlisans mezunu olmak.',
             code: '3005',
             scoreType: 'P93',
             minScore: 60,
@@ -3407,13 +3475,14 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       {
         id: 'sbtu-2026',
         institution: 'Sivas Bilim ve Teknoloji Üniversitesi',
-        title: 'Lise Mezunu Teknisyen Alımı',
+        title: '2 Sözleşmeli Teknisyen Alımı',
         source: 'Resmî Gazete',
         city: 'Sivas',
         contractType: '4/B Sözleşmeli',
         startDate: '2026-12-08',
         endDate: '2026-12-22',
         interview: false,
+        noticeNote: 'Başvurular 22 Aralık 2026 saat 13.00’te sona erecektir.',
         officialUrl: 'https://kariyerkapisi.gov.tr/IlanDetay?i=7ea1c008-810a-4f76-bd26-a673d1d7ed4c',
         positions: [
           {
@@ -3430,7 +3499,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
             gender: 'E',
             license: null,
             requiredCerts: ['military'],
-            specialText: 'Erkek adaylar; son başvuru tarihi itibarıyla 35 yaşını doldurmamış olmak; P94 >= 60.'
+            specialText: 'Erkek adaylar; son başvuru tarihi itibarıyla 35 yaşını doldurmamış olmak; örgün yükseköğretim kaydı olmamak; P94 ≥ 60.'
           }
         ]
       },
@@ -3444,42 +3513,59 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         startDate: '2026-12-05',
         endDate: '2026-12-22',
         interview: false,
+        noticeNote: 'Elektronik başvuru sonu 22 Aralık 13.00; belge şahsen teslimi 25 Aralık 17.00.',
         officialUrl: 'https://kariyerkapisi.gov.tr/IlanDetay?i=30316ddf-e3f1-47a3-8bed-5b994ccd26f4',
         positions: [
           {
             id: 'iuc-hemsire',
             title: 'Hemşire',
-            quota: 35,
+            quota: 56,
             edu: 'lisans',
             depts: ['hemsirelik'],
             deptText: 'Hemşirelik lisans programından mezun olmak.',
             code: '4605',
             scoreType: 'P3',
-            minScore: 60,
-            maxAge: null,
+            minScore: 70,
+            maxAge: 34,
             gender: null,
             license: null,
             requiredCerts: ['7300'],
-            specialText: 'Vardiya (nöbet) sisteminde çalışmaya engel durumu bulunmamak (Nitelik 7300).'
+            specialText: '2026 KPSS P3 en az 70 puan, 35 yaşını doldurmamış olmak, vardiya çalışmasına uygunluk.'
+          },
+          {
+            id: 'iuc-teknisyen',
+            title: 'Teknisyen (Makine Bakım Onarım)',
+            quota: 2,
+            edu: 'lise',
+            depts: ['makine_lise'],
+            deptText: 'Meslek liselerinin Makine Teknolojisi alanı Makine Bakım Onarım dalından mezun olmak.',
+            code: '2079',
+            scoreType: 'P94',
+            minScore: 50,
+            maxAge: 34,
+            gender: 'E',
+            license: null,
+            requiredCerts: ['military'],
+            specialText: 'Erkek adaylar; 2026 KPSS P94 en az 50 puan, askerlik hizmetini tamamlamış olmak.'
           },
           {
             id: 'iuc-destek',
             title: 'Destek Personeli (Hasta Bakımı - Erkek)',
-            quota: 20,
+            quota: 1,
             edu: 'lise',
             depts: ['any'],
-            deptText: 'Herhangi bir ortaöğretim (lise) programından mezun olmak.',
+            deptText: 'Ortaöğretim Hasta ve Yaşlı Hizmetleri alanı ve dallarından mezun olmak.',
             code: '2001',
             scoreType: 'P94',
-            minScore: 55,
-            maxAge: 35,
+            minScore: 50,
+            maxAge: 34,
             gender: 'E',
             license: null,
             requiredCerts: ['military'],
-            specialText: 'Erkek adaylar; hasta bakımı ve temizliği görevinde vardiyalı çalışabilecek.'
+            specialText: 'Erkek adaylar; P94 ≥ 50, yükseköğretim öğrenci/mezun kaydı olmamak, vardiyalı çalışma.'
           }
         ]
-      },
+      }
     ];
 
     // =========================================================================
