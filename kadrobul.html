@@ -2574,7 +2574,8 @@
 
   <!-- Modern Buttonless Tap-Anywhere Walkthrough Overlay -->
   <div id="tapTourOverlay" class="fixed inset-0 z-50 hidden bg-[#0b0d17]/85 backdrop-blur-md flex items-center justify-center p-6 cursor-pointer select-none">
-    <div class="max-w-md w-full rounded-3xl bg-white/10 border border-white/20 p-7 text-center text-white shadow-2xl space-y-5">
+    <div class="relative max-w-md w-full rounded-3xl bg-white/10 border border-white/20 p-7 text-center text-white shadow-2xl space-y-5">
+      <button id="closeTapTourBtn" type="button" aria-label="Rehberi kapat" title="Rehberi Kapat" style="touch-action: manipulation;" class="absolute top-3 right-3 w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 text-white flex items-center justify-center text-base font-bold transition cursor-pointer z-20">✕</button>
       <div class="w-full bg-white/15 rounded-full h-1.5 overflow-hidden">
         <div id="tapTourProgress" class="bg-gradient-to-r from-violet-400 to-sky-400 h-1.5 rounded-full transition-all duration-300" style="width: 12.5%"></div>
       </div>
@@ -5704,7 +5705,25 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       document.getElementById('tapTourOverlay').classList.remove('hidden');
     }
 
-    document.getElementById('tapTourOverlay').addEventListener('click', () => {
+    const closeTapTour = (e) => {
+      if (e) {
+        if (e.type === 'touchend') e.preventDefault();
+        e.stopPropagation();
+      }
+      document.getElementById('tapTourOverlay')?.classList.add('hidden');
+    };
+    document.getElementById('closeTapTourBtn')?.addEventListener('click', closeTapTour);
+    document.getElementById('closeTapTourBtn')?.addEventListener('touchend', closeTapTour, { passive: false });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const ov = document.getElementById('tapTourOverlay');
+        if (ov && !ov.classList.contains('hidden')) ov.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('tapTourOverlay').addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('#closeTapTourBtn')) return;
       tapTourIdx += 1;
       if (tapTourIdx >= TAP_TOUR_STEPS.length) {
         document.getElementById('tapTourOverlay').classList.add('hidden');
