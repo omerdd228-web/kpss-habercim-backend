@@ -800,75 +800,6 @@
       </section>
 
       <!-- TAB 5: İLAN UYGUNLUK ÇÖZÜMLEYİCİ (Kopyalamasız) -->
-      <section id="tab-cozumle" class="tab-panel hidden space-y-4">
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-5">
-          <div>
-            <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
-              <i data-lucide="scan-text" class="w-5 h-5 text-violet-600"></i>
-              Hedef Kadro Uygunluk Çözümleyici
-            </h2>
-            <p class="text-xs text-zinc-500 mt-0.5">İlan metni kopyalamana gerek yok; aklındaki mesleği, ilanın istediği şartları ve kendi puanını seç, sistem sana uygun olup olmadığını hemen çıkarsın.</p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <div>
-              <label for="chkJobTitle" class="block text-xs font-semibold text-zinc-700 mb-1">Hedef Meslek / Kadro</label>
-              <input id="chkJobTitle" type="text" value="Büro Personeli" placeholder="Örn. Mühendis, Zabıt Katibi..." class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
-            </div>
-            <div>
-              <label for="chkEdu" class="block text-xs font-semibold text-zinc-700 mb-1">İlanın Öğrenim Şartı</label>
-              <select id="chkEdu" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
-                <option value="lisans">Lisans (4 Yıllık)</option>
-                <option value="onlisans">Ön Lisans (2 Yıllık)</option>
-                <option value="lise">Ortaöğretim (Lise)</option>
-              </select>
-            </div>
-            <div>
-              <label for="chkMaxAge" class="block text-xs font-semibold text-zinc-700 mb-1">İlanın Yaş Sınırı (Varsa)</label>
-              <input id="chkMaxAge" type="number" min="18" max="65" value="35" placeholder="Örn. 35" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-violet-500" />
-            </div>
-            <div>
-              <label for="chkScoreType" class="block text-xs font-semibold text-zinc-700 mb-1">İstenen KPSS Türü</label>
-              <select id="chkScoreType" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
-                <option value="P3">KPSS P3 (Lisans)</option>
-                <option value="P93">KPSS P93 (Ön Lisans)</option>
-                <option value="P94">KPSS P94 (Ortaöğretim / Lise)</option>
-                <option value="NONE">KPSS Şartı Yok</option>
-              </select>
-            </div>
-            <div>
-              <label for="chkMinScore" class="block text-xs font-semibold text-zinc-700 mb-1">İlanın Taban Puanı</label>
-              <input id="chkMinScore" type="number" min="0" max="100" step="0.5" value="70" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-violet-500" />
-            </div>
-            <div>
-              <label for="chkUserScore" class="block text-xs font-semibold text-zinc-700 mb-1">Senin KPSS Puanın</label>
-              <input id="chkUserScore" type="number" min="0" max="100" step="0.1" value="74.5" class="w-full rounded-xl border border-violet-200 bg-violet-50/50 px-3 py-2 text-sm font-bold text-violet-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-violet-500" />
-            </div>
-          </div>
-
-          <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-2">
-            <span class="block text-xs font-bold text-zinc-800">İlanda İstenen Ek Şartlar</span>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-zinc-700">
-              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="chkCert6225" class="rounded border-zinc-300 text-violet-600" /><span>6225 Bilgisayar Sertifikası</span></label>
-              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="chkLicB" class="rounded border-zinc-300 text-violet-600" /><span>B Sınıfı Ehliyet</span></label>
-              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="chkLicCE" class="rounded border-zinc-300 text-violet-600" /><span>C / E Sınıfı Ehliyet</span></label>
-              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="chkMilitary" class="rounded border-zinc-300 text-violet-600" /><span>Askerlik Şartı</span></label>
-              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="chkTravel" class="rounded border-zinc-300 text-violet-600" /><span>Seyahat / Arazi Uygunluğu</span></label>
-              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="chkInterview" class="rounded border-zinc-300 text-violet-600" /><span>Sözlü Mülakat Var</span></label>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <button id="runParserBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white hover:opacity-95 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
-              <i data-lucide="cpu" class="w-4 h-4"></i>
-              <span>Uygun Muyum? Kontrol Et</span>
-            </button>
-          </div>
-
-          <div id="parserResult" class="hidden space-y-3 pt-3 border-t border-zinc-100"></div>
-        </div>
-      </section>
-
       <!-- TAB 6: KARŞILAŞTIRMA ROBOTU -->
       <section id="tab-karsilastir" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-3xl p-5 border border-zinc-200/80 shadow-sm">
@@ -2735,10 +2666,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       <i data-lucide="list-ordered" class="w-4 h-4"></i>
       <span>Tercihler</span>
       <span id="prefBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-sky-400 text-slate-950">0</span>
-    </button>
-    <button data-tab="cozumle" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="scan-text" class="w-4 h-4"></i>
-      <span>Çözümle</span>
     </button>
     <button data-tab="karsilastir" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="scale" class="w-4 h-4"></i>
@@ -5477,87 +5404,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       renderAll();
     });
 
-    function runStructuredChecker() {
-      const title = document.getElementById('chkJobTitle').value.trim() || 'Hedef Kadro';
-      const reqEdu = document.getElementById('chkEdu').value;
-      const reqMaxAge = parseInt(document.getElementById('chkMaxAge').value, 10) || null;
-      const reqScoreType = document.getElementById('chkScoreType').value;
-      const reqMinScore = parseFloat(document.getElementById('chkMinScore').value) || 0;
-      const userScore = parseFloat(document.getElementById('chkUserScore').value) || 0;
-      const prof = state.profile;
 
-      const checks = [];
-      checks.push({
-        label: 'Öğrenim Düzeyi',
-        found: EDU_LABELS[reqEdu],
-        user: EDU_LABELS[prof.edu],
-        status: prof.edu === reqEdu ? 'ok' : 'fail'
-      });
-
-      if (reqScoreType === 'NONE') {
-        checks.push({ label: 'KPSS Şartı', found: 'KPSS Şartsız', user: `${prof.scoreType}: ${userScore}`, status: 'ok' });
-      } else {
-        const ok = prof.scoreType === reqScoreType && userScore >= reqMinScore;
-        checks.push({ label: `KPSS (${reqScoreType})`, found: `En az ${reqMinScore}`, user: `${prof.scoreType}: ${userScore}`, status: ok ? 'ok' : 'fail' });
-      }
-
-      if (reqMaxAge) {
-        checks.push({ label: 'Yaş Sınırı', found: `≤ ${reqMaxAge} yaş`, user: `${prof.age} yaş`, status: Number(prof.age) <= reqMaxAge ? 'ok' : 'fail' });
-      }
-
-      if (document.getElementById('chkCert6225').checked) {
-        checks.push({ label: '6225 Bilgisayar Sertifikası', found: 'Gerekli', user: prof.certs['6225'] ? 'Var' : 'Profilde işaretli değil', status: prof.certs['6225'] ? 'ok' : 'warn' });
-      }
-      if (document.getElementById('chkLicB').checked) {
-        const ok = prof.license === 'B' || prof.license === 'CE';
-        checks.push({ label: 'B Sınıfı Ehliyet', found: 'Gerekli', user: prof.license === 'none' ? 'Yok' : prof.license, status: ok ? 'ok' : 'warn' });
-      }
-      if (document.getElementById('chkLicCE').checked) {
-        const ok = prof.license === 'CE';
-        checks.push({ label: 'C / E Sınıfı Ehliyet', found: 'Gerekli', user: prof.license === 'none' ? 'Yok' : prof.license, status: ok ? 'ok' : 'warn' });
-      }
-      if (document.getElementById('chkMilitary').checked && prof.gender !== 'K') {
-        checks.push({ label: 'Askerlik Durumu', found: 'Tamam / Muaf / Tecilli', user: prof.certs.military ? 'Uygun' : 'Teyit edilmedi', status: prof.certs.military ? 'ok' : 'warn' });
-      }
-      if (document.getElementById('chkTravel').checked) {
-        checks.push({ label: 'Seyahat / Arazi Şartı', found: 'Elverişli olmak', user: prof.certs.travel ? 'Uygun' : 'Teyit edilmedi', status: prof.certs.travel ? 'ok' : 'warn' });
-      }
-      if (document.getElementById('chkInterview').checked) {
-        checks.push({ label: 'Sınav Süreci', found: 'Sözlü Mülakat uygulanıyor', user: 'Rehber sekmesinden hazırlan', status: 'warn' });
-      }
-
-      const hasFail = checks.some(c => c.status === 'fail');
-      const hasWarn = checks.some(c => c.status === 'warn');
-      const overall = hasFail ? 'unsuitable' : hasWarn ? 'check' : 'eligible';
-
-      const out = document.getElementById('parserResult');
-      out.classList.remove('hidden');
-      out.innerHTML = `
-        <div class="p-4 rounded-2xl border ${overall === 'eligible' ? 'bg-emerald-50 border-emerald-200' : overall === 'check' ? 'bg-amber-50 border-amber-200' : 'bg-rose-50 border-rose-200'} flex items-center justify-between gap-3">
-          <div>
-            <div class="text-sm font-extrabold text-zinc-900">${title} — Sonuç: ${overall === 'eligible' ? 'Başvurabilirsin!' : overall === 'check' ? 'Ek Şartları Kontrol Et' : 'Şartlar Tutmuyor'}</div>
-            <p class="text-xs text-zinc-600 mt-0.5">${checks.length} kriter senin mevcut profilinle tek tek karşılaştırıldı.</p>
-          </div>
-          ${statusBadgeHTML(overall)}
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          ${checks.map(f => `
-            <div class="p-3 rounded-xl border ${f.status === 'ok' ? 'border-emerald-200 bg-emerald-50/40' : f.status === 'warn' ? 'border-amber-200 bg-amber-50/40' : 'border-rose-200 bg-rose-50/40'} flex items-center justify-between gap-2 text-xs">
-              <div>
-                <div class="font-bold text-zinc-900">${f.label}</div>
-                <div class="text-[11px] text-zinc-600">İlan: ${f.found}</div>
-                <div class="text-[11px] text-zinc-500">Sen: ${f.user}</div>
-              </div>
-              <span class="font-bold ${f.status === 'ok' ? 'text-emerald-700' : f.status === 'warn' ? 'text-amber-700' : 'text-rose-700'}">
-                ${f.status === 'ok' ? '✓ Uygun' : f.status === 'warn' ? '! Kontrol' : '✕ Uymuyor'}
-              </span>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    document.getElementById('runParserBtn').addEventListener('click', runStructuredChecker);
 
     function openOnboarding() {
       document.getElementById('onbName').value = state.profile.name || '';
@@ -5800,7 +5647,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       { icon: 'bar-chart-3', title: 'Atlas & Türkiye Haritası', desc: 'Harita üzerinden şehir seçip kadro yoğunluğunu görür, Canlı Puan Simülatörü ile farklı puan senaryolarını test edersin.' },
       { icon: 'calculator', title: 'Puan & Çalışma Takibi', desc: 'GY–GK netlerinden tahmini KPSS puanı hesaplar, deneme grafiğini çizer ve konu çalışma ilerlemeni takip edersin.' },
       { icon: 'list-ordered', title: 'Tercihler (30\'lu Sıra)', desc: 'ÖSYM tercih dönemi için en fazla 30 kadroyu öncelik sırasına dizip tek tıkla kopyalar veya Yazdır / PDF raporu alırsın.' },
-      { icon: 'scan-text', title: 'Hedef Kadro Çözümleyici', desc: 'Metin kopyalamadan aklındaki mesleği ve şartları girerek o kadroya uygun olup olmadığını saniyeler içinde görürsün.' },
       { icon: 'scale', title: 'Kıyasla & Başvuru Takibi', desc: 'İki ilanı yan yana kıyaslar, başvuru aşamalarını, evrak hazırlık kasasını ve .ics takvim hatırlatıcılarını yönetirsin.' },
       { icon: 'wallet', title: 'Rehber, Mevzuat & Bütçe', desc: 'Sözlü mülakat soruları, 657/4-B mevzuat cevapları, il bazlı maaş-geçim bütçesi ve ÖSYM nitelik kodları hep elinin altında.' },
       { icon: 'bell', title: 'Bildirim Merkezi', desc: 'Yeni ilanlar ve kapanan başvurular için tarayıcı bildirim tercihlerini ayarlayıp test bildirimi gönderebilirsin.' },
@@ -5881,12 +5727,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.09-v15';
+    const APP_RELEASE_VERSION = '2026.12.09-v16';
     const APP_CHANGELOG_ITEMS = [
-      'Fotoğraf sekmesine parlaklık, kontrast ayarları ve vesikalık baş–omuz hizalama çerçevesi eklendi.',
-      'Mülakatlı ilanların detayına kaç adayın çağrılacağını (3×–4× kontenjan) gösteren tahmin kutusu eklendi.',
-      'Takip sekmesinde "Başvuruldu" ilanlar için tahmini sonuç tarihi (~15 iş günü) ve kontrol linki eklendi.',
-      'Üst menüye gece çalışanlar için Açık / Koyu Tema (🌙/☀️) anahtarı eklendi.'
+      'Alt menü ve rehberdeki gereksiz "Çözümle" sekmesi kaldırılarak arayüz sadeleştirildi.'
     ];
 
     function closeWhatsNewOverlay(e) {
