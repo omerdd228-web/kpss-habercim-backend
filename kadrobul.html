@@ -623,13 +623,21 @@
               <button data-filter="ekpss" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 transition">EKPSS</button>
             </div>
 
-            <select id="sourceFilter" class="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-600 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="ALL">Kaynak: Tümü</option>
-              <option value="Kariyer Kapısı">Kariyer Kapısı</option>
-              <option value="ilan.gov.tr">ilan.gov.tr</option>
-              <option value="Resmî Gazete">Resmî Gazete</option>
-              <option value="İŞKUR">İŞKUR</option>
-            </select>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <select id="sourceFilter" class="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-600 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="ALL">Kaynak: Tümü</option>
+                <option value="Kariyer Kapısı">Kariyer Kapısı</option>
+                <option value="ilan.gov.tr">ilan.gov.tr</option>
+                <option value="Resmî Gazete">Resmî Gazete</option>
+                <option value="e-Devlet">e-Devlet</option>
+                <option value="ÖSYM Resmî">ÖSYM Resmî</option>
+                <option value="İŞKUR">İŞKUR</option>
+              </select>
+              <button id="pullOfficialJobsBtn" type="button" title="Kariyer Kapısı, ilan.gov.tr, Resmî Gazete ve ÖSYM'den canlı ilanları çek" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>Canlı İlan Çek</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -5614,7 +5622,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       if (savedApi && savedApi.trim()) liveApiBase = savedApi.trim();
     } catch (e) {}
 
-    async function syncWithLiveServer(baseUrl) {
+    async function syncWithLiveServer(baseUrl, forceRefresh = false) {
       const statusEl = document.getElementById('liveApiStatus');
       const isHttps = baseUrl && baseUrl.startsWith('https://');
       const isLocal = baseUrl && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(baseUrl);
@@ -5627,7 +5635,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       statusEl.textContent = 'Sunucuya bağlanılıyor...';
       statusEl.className = 'text-[11px] font-medium text-amber-600';
       try {
-        const res = await fetch(clean + '/api/postings');
+        const res = await fetch(clean + (forceRefresh ? '/api/postings/refresh' : '/api/postings'));
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         if (Array.isArray(data.postings) && data.postings.length > 0) {
@@ -5700,6 +5708,26 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
 
     document.getElementById('connectLiveApiBtn').addEventListener('click', () => {
       syncWithLiveServer(document.getElementById('liveApiUrlInput').value.trim());
+    });
+    document.getElementById('pullOfficialJobsBtn')?.addEventListener('click', async () => {
+      const btn = document.getElementById('pullOfficialJobsBtn');
+      const prevHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>Çekiliyor...</span>';
+      }
+      try {
+        const beforeCount = JOB_POSTINGS.length;
+        await syncWithLiveServer(liveApiBase || DEFAULT_LIVE_API, true);
+        const added = Math.max(0, JOB_POSTINGS.length - beforeCount);
+        showToast(added > 0 ? `Kariyer Kapısı & ilan.gov.tr tarandı: ${added} yeni ilan eklendi!` : 'Resmî kaynaklar tarandı, tüm ilanlar güncel.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = prevHtml;
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+      }
     });
     const kurulumApiUrlInput = document.getElementById('kurulumApiUrlInput');
     const kurulumConnectBtn = document.getElementById('kurulumConnectBtn');
@@ -5858,9 +5886,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.09-v19';
+    const APP_RELEASE_VERSION = '2026.12.09-v22';
     const APP_CHANGELOG_ITEMS = [
-      'Koyu temada silik veya koyu kalan tüm etiket, alt başlık, rozet ve kart yazıları yüksek kontrastlı okunur renklere yükseltildi.'
+      'Sunucuya Kariyer Kapısı ve ilan.gov.tr doğrudan ilan çekicileri eklendi; İlanlar sekmesindeki "Canlı İlan Çek" butonuyla anında taranabiliyor.'
     ];
 
     function closeWhatsNewOverlay(e) {

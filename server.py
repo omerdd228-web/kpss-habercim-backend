@@ -1,3 +1,4 @@
+import re
 import time
 import urllib.parse
 import xml.etree.ElementTree as ET
@@ -328,6 +329,276 @@ def scrape_live_kpss_rss() -> List[dict]:
     return results
 
 
+
+
+def _extract_meta_from_text(txt: str) -> dict:
+    low = (txt or "").lower()
+    city = next((c for c in TURKEY_CITIES if c.lower() in low), "Türkiye Geneli")
+    quota = 1
+    qm = re.search(r"(\d{1,4})\s*(?:adet\s*)?(?:sözleşmeli\s*)?(?:personel|memur|mühendis|hemşire|tekniker|teknisyen|büro|destek|uzman|müfettiş|zabıt|infaz|güvenlik|kadro)", low)
+    if qm:
+        try:
+            q_val = int(qm.group(1))
+            if 1 <= q_val <= 9999:
+                quota = q_val
+        except Exception:
+            pass
+    no_kpss = ("şartsız" in low or "kpss'siz" in low or "kpsssiz" in low)
+    if "ön lisans" in low or "önlisans" in low or "p93" in low:
+        edu, score_type, min_score = "onlisans", "P93", 60
+    elif "lise" in low or "ortaöğretim" in low or "p94" in low:
+        edu, score_type, min_score = "lise", "P94", 55
+    else:
+        edu, score_type, min_score = "lisans", ("NONE" if no_kpss else "P3"), (0 if no_kpss else 60)
+    return {
+        "city": city,
+        "quota": quota,
+        "edu": edu,
+        "scoreType": score_type,
+        "minScore": min_score,
+        "interview": ("mülakat" in low or "sözlü" in low),
+        "ekpss": ("ekpss" in low),
+    }
+
+
+def scrape_kariyer_kapisi() -> List[dict]:
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; KPSSHabercimBot/3.2)"}
+    results: List[dict] = []
+    seen_links = set()
+    today_str = datetime.utcnow().strftime("%Y-%m-%d")
+    end_str = (datetime.utcnow() + timedelta(days=14)).strftime("%Y-%m-%d")
+
+    for base_url in ["https://kariyerkapisi.gov.tr/isealim", "https://kariyerkapisi.cbiko.gov.tr/isealim"]:
+        try:
+            with httpx.Client(timeout=8.0, follow_redirects=True) as client:
+                resp = client.get(base_url, headers=headers)
+                resp.raise_for_status()
+            soup = BeautifulSoup(resp.text, "html.parser")
+            for a in soup.find_all("a", href=True):
+                href = a["href"].strip()
+                txt = " ".join(a.get_text(" ", strip=True).split())
+                if len(txt) < 12:
+                    continue
+                low = txt.lower()
+                if "ilandetay" not in href.lower() and not any(k in low for k in ["personel", "memur", "sözleşmeli", "alım", "uzman"]):
+                    continue
+                full_url = urllib.parse.urljoin(base_url, href)
+                if full_url in seen_links:
+                    continue
+                seen_links.add(full_url)
+                meta = _extract_meta_from_text(txt)
+                uid = f"kk-{abs(hash(full_url)) % 1000000}"
+                results.append({
+                    "id": uid,
+                    "institution": txt[:75],
+                    "title": f"Kariyer Kapısı — {txt[:85]}",
+                    "source": "Kariyer Kapısı",
+                    "city": meta["city"],
+                    "contractType": "4/B Sözleşmeli / Kamu",
+                    "startDate": today_str,
+                    "endDate": end_str,
+                    "interview": meta["interview"],
+                    "ekpss": meta["ekpss"],
+                    "notice": "Kariyer Kapısı",
+                    "noticeNote": "Doğrudan Kariyer Kapısı üzerinden çekildi.",
+                    "officialUrl": full_url,
+                    "positions": [{
+                        "id": f"{uid}-pos",
+                        "title": txt[:60],
+                        "quota": meta["quota"],
+                        "edu": meta["edu"],
+                        "depts": ["all"],
+                        "deptText": "Kariyer Kapısı ilan detayındaki mezuniyet şartları geçerlidir.",
+                        "code": "4001",
+                        "scoreType": meta["scoreType"],
+                        "minScore": meta["minScore"],
+                        "maxAge": 35,
+                        "gender": None,
+                        "license": None,
+                        "requiredCerts": [],
+                        "specialText": txt
+                    }]
+                })
+                if len(results) >= 8:
+                    return results
+        except Exception:
+            pass
+
+    if len(results) < 3:
+        try:
+            q = urllib.parse.quote('"Kariyer Kapısı" ("personel alımı" OR "memur alımı" OR "sözleşmeli") when:14d')
+            rss_url = f"https://news.google.com/rss/search?q={q}&hl=tr&gl=TR&ceid=TR:tr"
+            with httpx.Client(timeout=8.0, follow_redirects=True) as client:
+                resp = client.get(rss_url, headers=headers)
+                resp.raise_for_status()
+            root = ET.fromstring(resp.text)
+            for item in root.findall(".//item")[:8]:
+                raw_title = (item.findtext("title") or "").strip()
+                link = (item.findtext("link") or "").strip()
+                if not raw_title or not link:
+                    continue
+                clean_title = raw_title.split(" - ")[0].strip()
+                if link in seen_links:
+                    continue
+                seen_links.add(link)
+                meta = _extract_meta_from_text(clean_title)
+                uid = f"kk-rss-{abs(hash(clean_title)) % 1000000}"
+                results.append({
+                    "id": uid,
+                    "institution": clean_title[:75],
+                    "title": f"Kariyer Kapısı Duyurusu — {clean_title[:80]}",
+                    "source": "Kariyer Kapısı",
+                    "city": meta["city"],
+                    "contractType": "4/B Sözleşmeli / Kamu",
+                    "startDate": today_str,
+                    "endDate": end_str,
+                    "interview": meta["interview"],
+                    "ekpss": meta["ekpss"],
+                    "notice": "Kariyer Kapısı",
+                    "noticeNote": "Kariyer Kapısı güncel ilan taramasından eklendi.",
+                    "officialUrl": link,
+                    "positions": [{
+                        "id": f"{uid}-pos",
+                        "title": "Kariyer Kapısı Personel Alımı",
+                        "quota": meta["quota"],
+                        "edu": meta["edu"],
+                        "depts": ["all"],
+                        "deptText": "Başvuru ve mezuniyet detayları Kariyer Kapısı ekranındadır.",
+                        "code": "4001",
+                        "scoreType": meta["scoreType"],
+                        "minScore": meta["minScore"],
+                        "maxAge": 35,
+                        "gender": None,
+                        "license": None,
+                        "requiredCerts": [],
+                        "specialText": clean_title
+                    }]
+                })
+                if len(results) >= 8:
+                    break
+        except Exception:
+            pass
+    return results
+
+
+def scrape_ilan_gov_tr() -> List[dict]:
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; KPSSHabercimBot/3.2)"}
+    results: List[dict] = []
+    seen_links = set()
+    today_str = datetime.utcnow().strftime("%Y-%m-%d")
+    end_str = (datetime.utcnow() + timedelta(days=14)).strftime("%Y-%m-%d")
+
+    try:
+        api_url = "https://www.ilan.gov.tr/api/services/app/AdDetail/GetAdDetailList"
+        payload = {"keys": ["personel"], "categoryId": 9, "skipCount": 0, "maxResultCount": 10}
+        with httpx.Client(timeout=8.0, follow_redirects=True) as client:
+            resp = client.post(api_url, json=payload, headers={**headers, "Accept": "application/json"})
+            if resp.status_code == 200:
+                data = resp.json()
+                ads = (data.get("result") or {}).get("ads") or []
+                for ad in ads[:8]:
+                    ad_id = ad.get("id") or ad.get("adId")
+                    title = " ".join(str(ad.get("title") or ad.get("adTitle") or "").split())
+                    if not title:
+                        continue
+                    url_slug = ad.get("urlStr") or f"ilan-{ad_id}"
+                    full_url = f"https://www.ilan.gov.tr/ilan/{ad_id}/kamu-akademik-personel-{url_slug}" if ad_id else "https://www.ilan.gov.tr/ilan/kategori/9/kamu-akademik-personel"
+                    if full_url in seen_links:
+                        continue
+                    seen_links.add(full_url)
+                    meta = _extract_meta_from_text(title)
+                    uid = f"igov-{ad_id or abs(hash(title)) % 1000000}"
+                    results.append({
+                        "id": uid,
+                        "institution": (ad.get("advertiserName") or title)[:75],
+                        "title": f"ilan.gov.tr — {title[:85]}",
+                        "source": "ilan.gov.tr",
+                        "city": ad.get("addressCityName") or meta["city"],
+                        "contractType": "Kamu / ilan.gov.tr",
+                        "startDate": today_str,
+                        "endDate": end_str,
+                        "interview": meta["interview"],
+                        "ekpss": meta["ekpss"],
+                        "notice": "ilan.gov.tr",
+                        "noticeNote": "Doğrudan ilan.gov.tr Kamu & Akademik Personel kategorisinden çekildi.",
+                        "officialUrl": full_url,
+                        "positions": [{
+                            "id": f"{uid}-pos",
+                            "title": title[:60],
+                            "quota": meta["quota"],
+                            "edu": meta["edu"],
+                            "depts": ["all"],
+                            "deptText": "ilan.gov.tr ilan metnindeki mezuniyet şartları geçerlidir.",
+                            "code": "4001",
+                            "scoreType": meta["scoreType"],
+                            "minScore": meta["minScore"],
+                            "maxAge": 35,
+                            "gender": None,
+                            "license": None,
+                            "requiredCerts": [],
+                            "specialText": title
+                        }]
+                    })
+    except Exception:
+        pass
+
+    if len(results) < 3:
+        try:
+            q = urllib.parse.quote('site:ilan.gov.tr ("personel" OR "memur" OR "sözleşmeli") when:14d')
+            rss_url = f"https://news.google.com/rss/search?q={q}&hl=tr&gl=TR&ceid=TR:tr"
+            with httpx.Client(timeout=8.0, follow_redirects=True) as client:
+                resp = client.get(rss_url, headers=headers)
+                resp.raise_for_status()
+            root = ET.fromstring(resp.text)
+            for item in root.findall(".//item")[:8]:
+                raw_title = (item.findtext("title") or "").strip()
+                link = (item.findtext("link") or "").strip()
+                if not raw_title or not link:
+                    continue
+                clean_title = raw_title.split(" - ")[0].strip()
+                if link in seen_links:
+                    continue
+                seen_links.add(link)
+                meta = _extract_meta_from_text(clean_title)
+                uid = f"igov-rss-{abs(hash(clean_title)) % 1000000}"
+                results.append({
+                    "id": uid,
+                    "institution": clean_title[:75],
+                    "title": f"ilan.gov.tr — {clean_title[:85]}",
+                    "source": "ilan.gov.tr",
+                    "city": meta["city"],
+                    "contractType": "Kamu / ilan.gov.tr",
+                    "startDate": today_str,
+                    "endDate": end_str,
+                    "interview": meta["interview"],
+                    "ekpss": meta["ekpss"],
+                    "notice": "ilan.gov.tr",
+                    "noticeNote": "ilan.gov.tr güncel kamu ilanlarından eklendi.",
+                    "officialUrl": link,
+                    "positions": [{
+                        "id": f"{uid}-pos",
+                        "title": "Kamu / Sözleşmeli Personel Alımı",
+                        "quota": meta["quota"],
+                        "edu": meta["edu"],
+                        "depts": ["all"],
+                        "deptText": "ilan.gov.tr ilan metnindeki mezuniyet şartları geçerlidir.",
+                        "code": "4001",
+                        "scoreType": meta["scoreType"],
+                        "minScore": meta["minScore"],
+                        "maxAge": 35,
+                        "gender": None,
+                        "license": None,
+                        "requiredCerts": [],
+                        "specialText": clean_title
+                    }]
+                })
+                if len(results) >= 8:
+                    break
+        except Exception:
+            pass
+    return results
+
+
 class HeartbeatPayload(BaseModel):
     session_id: str
 
@@ -338,16 +609,45 @@ def health():
     return {"status": "ok", "service": "KPSS Habercim Canlı API"}
 
 
+def _merge_unique_postings(groups: List[List[dict]]) -> List[dict]:
+    merged: List[dict] = []
+    seen_ids = set()
+    seen_inst_src = set()
+    for grp in groups:
+        for p in grp:
+            pid = p.get("id")
+            if not pid or pid in seen_ids:
+                continue
+            inst_key = (re.sub(r"[^a-z0-9çğıöşü]", "", (p.get("institution") or "").lower())[:36], (p.get("source") or "").lower())
+            if inst_key[0] and inst_key in seen_inst_src:
+                continue
+            seen_ids.add(pid)
+            if inst_key[0]:
+                seen_inst_src.add(inst_key)
+            merged.append(p)
+    return merged
+
+
 @app.get("/api/postings")
-def get_postings():
+def get_postings(force: bool = False):
     now = time.time()
-    if now - CACHE["ts"] > 300 or not CACHE["postings"]:
+    if force or now - CACHE["ts"] > 300 or not CACHE["postings"]:
         rg_items = scrape_resmi_gazete()
         osym_items = scrape_osym_kpss()
+        kk_items = scrape_kariyer_kapisi()
+        igov_items = scrape_ilan_gov_tr()
         live_items = scrape_live_kpss_rss()
-        CACHE["postings"] = BASELINE_POSTINGS + rg_items + osym_items + live_items
+        CACHE["postings"] = _merge_unique_postings([
+            BASELINE_POSTINGS, kk_items, igov_items, rg_items, osym_items, live_items
+        ])
         CACHE["ts"] = now
     return {"postings": CACHE["postings"], "source": "live_scraper", "count": len(CACHE["postings"])}
+
+
+@app.api_route("/api/postings/refresh", methods=["GET", "POST"])
+def refresh_postings():
+    CACHE["ts"] = 0
+    return get_postings(force=True)
 
 
 @app.post("/api/heartbeat")
