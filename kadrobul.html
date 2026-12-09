@@ -571,6 +571,10 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <button id="pushEnableBtn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition">Telefona Bildirimi Aç</button>
                   <button id="pushTestBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-100 text-sky-800 border border-sky-300 text-xs font-semibold transition">Test Bildirimi Gönder</button>
+                  <button id="pushDisableBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">Bildirimi Kapat</button>
+                </div>
+                <div id="pushDeniedHelp" class="hidden rounded-xl p-2.5 bg-rose-50 border border-rose-200 text-[11px] text-rose-900 leading-relaxed">
+                  <strong>Bildirim izni tarayıcıdan engellenmiş:</strong> Tekrar izin penceresi açabilmek için adres çubuğunun solundaki <strong>kilit / ayar simgesine</strong> dokunup <strong>İzinler → Bildirimler → İzin Ver</strong> seçeneğini aç, ardından tekrar <strong>Telefona Bildirimi Aç</strong> butonuna bas.
                 </div>
                 <div class="text-[10px] text-sky-700 leading-relaxed">
                   <strong>iPhone (Safari) notu:</strong> Bildirimlerin çalışması için önce paylaş menüsünden <strong>Ana Ekrana Ekle</strong> yapıp uygulamayı ana ekrandan açmalısın.
@@ -7709,20 +7713,28 @@ Ad Soyad: ${name}`
     function updatePushStatusUI(active) {
       const badge = document.getElementById('pushNotifStatusBadge');
       const btn = document.getElementById('pushEnableBtn');
+      const disBtn = document.getElementById('pushDisableBtn');
+      const deniedHelp = document.getElementById('pushDeniedHelp');
       if (!badge) return;
       if (location.protocol === 'file:') {
         badge.textContent = 'Web Sürümü Gerekli';
         badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200';
         return;
       }
-      if (active) {
+      const permDenied = (typeof Notification !== 'undefined' && Notification.permission === 'denied');
+      if (deniedHelp) deniedHelp.classList.toggle('hidden', !permDenied);
+      if (active && !permDenied) {
         badge.textContent = 'Bildirimler Açık ✓';
         badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
         if (btn) btn.textContent = 'Bildirim Tercihini Güncelle';
+        if (disBtn) disBtn.classList.remove('hidden');
       } else {
-        badge.textContent = 'Kapalı';
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-100 text-sky-800 border border-sky-200';
+        badge.textContent = permDenied ? 'İzin Engelli' : 'Kapalı';
+        badge.className = permDenied
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 text-rose-800 border border-rose-200'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-100 text-sky-800 border border-sky-200';
         if (btn) btn.textContent = 'Telefona Bildirimi Aç';
+        if (disBtn) disBtn.classList.add('hidden');
       }
     }
 
@@ -7752,9 +7764,14 @@ Ad Soyad: ${name}`
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
         return showToast('Bu tarayıcı Web Push bildirimini desteklemiyor (iPhone için Ana Ekrana Ekle yapın).');
       }
+      if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
+        updatePushStatusUI(false);
+        return showToast('Bildirim izni tarayıcıdan engellenmiş. Adres çubuğundaki kilit simgesinden İzin Ver seç.');
+      }
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') {
-        return showToast('Bildirim izni verilmedi. Tarayıcı ayarlarından izin verebilirsiniz.');
+        updatePushStatusUI(false);
+        return showToast('Bildirim izni verilmedi.');
       }
       const base = getPushApiBase();
       try {
@@ -7770,9 +7787,35 @@ Ad Soyad: ${name}`
         currentPushSub = sub;
         updatePushStatusUI(true);
         await syncPushSubscriptionToServer(true);
+        try {
+          await reg.showNotification('KPSS Habercim Bildirimleri Aktif', {
+            body: 'Takip ettiğin kurumlar için yeni ilan veya haber çıktığında buradan bildirim alacaksın.',
+            tag: 'kpss-habercim-enabled'
+          });
+        } catch (e) {}
       } catch (err) {
-        showToast('Bildirim açılamadı: ' + (err.message || 'Sunucuyu v6 ile güncelleyin.'));
+        showToast('Bildirim açılamadı: ' + (err.message || 'Sunucu bağlantısını kontrol et.'));
       }
+    }
+
+    async function disableWebPush() {
+      const base = getPushApiBase();
+      const ep = currentPushSub ? currentPushSub.endpoint : '';
+      try {
+        if (currentPushSub) await currentPushSub.unsubscribe();
+      } catch (e) {}
+      currentPushSub = null;
+      if (ep) {
+        try {
+          await fetch(base + '/api/push/unsubscribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ endpoint: ep })
+          });
+        } catch (e) {}
+      }
+      updatePushStatusUI(false);
+      showToast('Bildirimler kapatıldı. İstediğin zaman tekrar açabilirsin.');
     }
 
     (async function initWebPushControls() {
@@ -7814,6 +7857,7 @@ Ad Soyad: ${name}`
       }
 
       enableBtn?.addEventListener('click', enableWebPush);
+      document.getElementById('pushDisableBtn')?.addEventListener('click', disableWebPush);
       chk?.addEventListener('change', () => {
         try { localStorage.setItem(PUSH_ALL_NEWS_KEY, chk.checked ? '1' : '0'); } catch (e) {}
         if (currentPushSub) syncPushSubscriptionToServer(true);

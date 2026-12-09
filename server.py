@@ -818,6 +818,15 @@ def subscribe_push(payload: PushSubscribePayload):
     return {"status": "ok", "keywords_count": len(PUSH_SUBS[ep]["keywords"])}
 
 
+@app.post("/api/push/unsubscribe")
+def unsubscribe_push(payload: PushTestPayload):
+    ep = (payload.endpoint or "").strip()
+    if ep and ep in PUSH_SUBS:
+        PUSH_SUBS.pop(ep, None)
+        _save_push_subs()
+    return {"status": "unsubscribed"}
+
+
 @app.post("/api/push/test")
 def test_push(payload: PushTestPayload):
     sub = PUSH_SUBS.get((payload.endpoint or "").strip())
