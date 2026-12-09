@@ -2602,7 +2602,7 @@
             <label class="px-3.5 py-2 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-700 font-semibold cursor-pointer inline-flex items-center gap-1.5 transition">
               <i data-lucide="upload" class="w-3.5 h-3.5"></i>
               <span>Yedekten Yükle</span>
-              <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+              <input id="syncImportJsonInput" type="file" accept=".json" class="hidden" />
             </label>
           </div>
         </div>
@@ -3945,8 +3945,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       document.getElementById('profDept').value = p.dept;
       document.getElementById('profScoreType').value = p.scoreType;
       document.getElementById('profScore').value = p.score;
-      const chkScoreEl = document.getElementById('chkUserScore');
-      if (chkScoreEl) chkScoreEl.value = p.score;
       document.getElementById('profAge').value = p.age;
       document.getElementById('profHeight').value = p.height || 175;
       document.getElementById('profWeight').value = p.weight || 72;
@@ -5217,12 +5215,20 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     window.openInstitutionAtlas = function(instName) {
       document.getElementById('detailModal')?.classList.add('hidden');
       switchTab('atlas');
-      const kw = (instName || '').replace(/T\.C\.|Üniversitesi|Bakanlığı|Genel Müdürlüğü/gi, '').trim().split(/\s+/)[0] || '';
-      const searchInput = document.getElementById('atlasSearch');
-      if (searchInput && kw) {
-        searchInput.value = kw;
-        searchInput.dispatchEvent(new Event('input'));
-      }
+      const kw = (instName || '').replace(/T\.C\.|Üniversitesi|Bakanlığı|Genel Müdürlüğü/gi, '').trim().toLowerCase().split(/\s+/)[0] || '';
+      setTimeout(() => {
+        const container = document.getElementById('atlasContainer');
+        if (!container) return;
+        const cards = [...container.children];
+        const match = kw ? cards.find(el => (el.textContent || '').toLowerCase().includes(kw)) : null;
+        if (match) {
+          match.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          match.classList.add('ring-2', 'ring-indigo-500');
+          setTimeout(() => match.classList.remove('ring-2', 'ring-indigo-500'), 2800);
+        } else {
+          container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 120);
       showToast(`${instName} için geçmiş taban puanlar Atlas’ta gösteriliyor.`);
     };
 
@@ -5515,7 +5521,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
               return;
             }
             if (p.source === 'ÖSYM Resmî' && !/başvuruların alınması|tercih alınması|tercihlerinin alınması/i.test(ttl)) return;
-            if (!mergedMap.has(p.id)) mergedMap.set(p.id, p);
+            const normInst = (p.institution || '').toLowerCase().replace(/[^a-zçğıöşü0-9]/g, '').slice(0, 24);
+            const dupExists = [...mergedMap.values()].some(m =>
+              m.id === p.id ||
+              (normInst && (m.institution || '').toLowerCase().replace(/[^a-zçğıöşü0-9]/g, '').slice(0, 24) === normInst && m.startDate === p.startDate)
+            );
+            if (!dupExists) mergedMap.set(p.id, p);
           });
           JOB_POSTINGS.length = 0;
           mergedMap.forEach(p => JOB_POSTINGS.push(p));
@@ -5727,9 +5738,11 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.09-v16';
+    const APP_RELEASE_VERSION = '2026.12.09-v17';
     const APP_CHANGELOG_ITEMS = [
-      'Alt menü ve rehberdeki gereksiz "Çözümle" sekmesi kaldırılarak arayüz sadeleştirildi.'
+      'İçişleri Bakanlığı ilanının canlı senkronizasyonda çift görünmesine yol açan ID çakışması giderildi.',
+      'İlan detayındaki "Taban Puanı Gör" butonu artık Atlas’taki ilgili kuruma doğrudan kaydırıp vurguluyor.',
+      'Yedek / API penceresindeki "Yedekten Yükle" butonunun çalışmama sorunu düzeltildi.'
     ];
 
     function closeWhatsNewOverlay(e) {
@@ -7338,6 +7351,30 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       smartSaveFile(blob, 'kpss-habercim-yedek.json', 'Kişisel yedek (JSON) indirildi.');
     });
 
+    const handleJsonRestore = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.profile) state.profile = Object.assign({}, state.profile, parsed.profile);
+            if (parsed.saved) state.saved = parsed.saved;
+            if (parsed.notes) state.notes = parsed.notes;
+            if (Array.isArray(parsed.prefs)) state.prefs = parsed.prefs;
+            saveState();
+            syncProfileInputs();
+            renderAll();
+            showToast('Yedek başarıyla geri yüklendi.');
+          }
+        } catch (err) {
+          showToast('Geçersiz JSON yedek dosyası.');
+        }
+      };
+      reader.readAsText(file);
+    };
+    document.getElementById('syncImportJsonInput')?.addEventListener('change', handleJsonRestore);
     const importJsonInput = document.getElementById('importJsonInput');
     if (importJsonInput) importJsonInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
@@ -8012,7 +8049,6 @@ Ad Soyad: ${name}`
       const fileWarn = document.getElementById('pushFileWarning');
       const webCtrl = document.getElementById('pushWebControls');
       const openWebLink = document.getElementById('pushOpenWebAppLink');
-      const chk = document.getElementById('pushNotifyAllNews');
       const enableBtn = document.getElementById('pushEnableBtn');
       const testBtn = document.getElementById('pushTestBtn');
 

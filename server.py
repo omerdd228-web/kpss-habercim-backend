@@ -26,7 +26,7 @@ CACHE = {"ts": 0.0, "postings": []}
 
 BASELINE_POSTINGS = [
     {
-        "id": "icisleri-2026",
+        "id": "icisleri_2026",
         "institution": "T.C. İçişleri Bakanlığı",
         "title": "1.170 Sözleşmeli (4/B) Personel Alımı",
         "source": "e-Devlet",
