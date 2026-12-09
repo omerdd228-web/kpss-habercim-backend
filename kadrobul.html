@@ -2572,6 +2572,24 @@
     </div>
   </div>
 
+  <!-- Full-Screen What's New Announcement Overlay (Like Nasıl Kullanılır, Mobile & Web) -->
+  <div id="whatsNewOverlay" class="fixed inset-0 z-50 hidden bg-[#0b0d17]/90 backdrop-blur-md flex items-center justify-center p-6 cursor-pointer select-none">
+    <button id="closeWhatsNewOverlayBtn" type="button" aria-label="Kapat" style="touch-action: manipulation;" class="fixed top-4 right-4 w-8 h-8 bg-transparent border-0 shadow-none text-white/75 hover:text-white active:scale-95 flex items-center justify-center text-base font-semibold transition cursor-pointer z-20">✕</button>
+    <div class="max-w-lg w-full text-center text-white space-y-5">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/30">
+        <i data-lucide="sparkles" class="w-7 h-7 text-white"></i>
+      </div>
+      <div class="space-y-1.5">
+        <span id="whatsNewVerLabel" class="text-[11px] font-bold uppercase tracking-widest text-emerald-300">Yeni Güncelleme</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Uygulamada Neler Değişti?</h2>
+      </div>
+      <ul id="whatsNewOverlayList" class="text-left space-y-2.5 text-sm sm:text-base text-zinc-100 leading-relaxed max-h-[52vh] overflow-y-auto px-1"></ul>
+      <div class="pt-2 text-xs text-zinc-400 font-medium animate-pulse">
+        Devam etmek için ekrana dokun
+      </div>
+    </div>
+  </div>
+
   <!-- Modern Buttonless Tap-Anywhere Walkthrough Overlay -->
   <div id="tapTourOverlay" class="fixed inset-0 z-50 hidden bg-[#0b0d17]/85 backdrop-blur-md flex items-center justify-center p-6 cursor-pointer select-none">
     <div class="relative max-w-md w-full rounded-3xl bg-white/10 border border-white/20 p-7 text-center text-white shadow-2xl space-y-5">
@@ -5725,12 +5743,56 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     document.getElementById('closeTapTourBtn')?.addEventListener('click', closeTapTour);
     document.getElementById('closeTapTourBtn')?.addEventListener('touchend', closeTapTour, { passive: false });
 
+    // =========================================================================
+    // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
+    // =========================================================================
+    const APP_RELEASE_VERSION = '2026.12.09-v11';
+    const APP_CHANGELOG_ITEMS = [
+      'Canlı Akış Haberleri ayrı sekmeye alındı; kategori filtreleri, benzer haber gruplama ve YENİ rozeti eklendi.',
+      'Doğrudan Telefon Bildirimi: Takibe Al dediğin kurumlar için yeni ilan veya haber çıkınca telefonuna bildirim düşer.',
+      'Tarım ve Orman DKMP (406 kadro), Kültür ve Turizm (16–30 Aralık), İÜC (59) ve ALKÜ (23) ilanları resmî kaynaklarla doğrulandı.',
+      'Nasıl Kullanılır? rehberine tüm sekmeler eklendi ve üst köşeye çıkış (✕) butonu konuldu.'
+    ];
+
+    function closeWhatsNewOverlay(e) {
+      if (e) {
+        if (e.type === 'touchend') e.preventDefault();
+        e.stopPropagation();
+      }
+      document.getElementById('whatsNewOverlay')?.classList.add('hidden');
+      try { localStorage.setItem('kpss_seen_release_version', APP_RELEASE_VERSION); } catch (err) {}
+    }
+
+    function showWhatsNewIfNeeded() {
+      let seenVer = '';
+      try { seenVer = localStorage.getItem('kpss_seen_release_version') || ''; } catch (e) {}
+      if (seenVer === APP_RELEASE_VERSION) return;
+
+      const onb = document.getElementById('onboardingModal');
+      if (onb && !onb.classList.contains('hidden')) return;
+
+      const listEl = document.getElementById('whatsNewOverlayList');
+      const verEl = document.getElementById('whatsNewVerLabel');
+      if (verEl) verEl.textContent = 'Yeni Güncelleme · ' + APP_RELEASE_VERSION;
+      if (listEl) {
+        listEl.innerHTML = APP_CHANGELOG_ITEMS.map(item =>
+          `<li class="flex items-start gap-2.5"><span class="text-emerald-400 font-bold mt-0.5">•</span><span>${item}</span></li>`
+        ).join('');
+      }
+      document.getElementById('whatsNewOverlay')?.classList.remove('hidden');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    document.getElementById('whatsNewOverlay')?.addEventListener('click', closeWhatsNewOverlay);
+    document.getElementById('closeWhatsNewOverlayBtn')?.addEventListener('click', closeWhatsNewOverlay);
+    document.getElementById('closeWhatsNewOverlayBtn')?.addEventListener('touchend', closeWhatsNewOverlay, { passive: false });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        const ov = document.getElementById('tapTourOverlay');
-        if (ov && !ov.classList.contains('hidden')) ov.classList.add('hidden');
+        const wn = document.getElementById('whatsNewOverlay');
+        if (wn && !wn.classList.contains('hidden')) closeWhatsNewOverlay();
       }
     });
+    setTimeout(showWhatsNewIfNeeded, 250);
 
     document.getElementById('tapTourOverlay').addEventListener('click', (e) => {
       if (e.target && e.target.closest && e.target.closest('#closeTapTourBtn')) return;
