@@ -691,18 +691,46 @@ def check_and_notify_push() -> int:
     expired_endpoints = []
     for endpoint, sub in list(PUSH_SUBS.items()):
         keywords = [k.strip().lower() for k in sub.get("keywords", []) if k and len(k.strip()) >= 3]
-        if not keywords:
+        prof = sub.get("profile") or {}
+        profile_match_enabled = bool(sub.get("profile_match_enabled", False)) and bool(prof.get("edu"))
+        remind_24h = bool(sub.get("remind_24h", True))
+        if not keywords and not profile_match_enabled:
             continue
         sent_keys = set(sub.get("sent_keys", []))
         sent_titles = set(sub.get("sent_titles", []))
+        sent_24h_keys = set(sub.get("sent_24h_keys", []))
         sub_obj = sub.get("subscription") or {}
         if not sub_obj.get("endpoint"):
             continue
 
+        now_dt = datetime.utcnow() + timedelta(hours=3)
+
+        def _matches_profile(posting):
+            if not profile_match_enabled or posting.get("source") == "Canlı Akış":
+                return False
+            p_edu = (prof.get("edu") or "").lower()
+            p_dept = (prof.get("dept") or "").lower()
+            p_stype = (prof.get("scoreType") or "P3").upper()
+            try:
+                p_score = float(prof.get("score") or 0)
+            except Exception:
+                p_score = 0.0
+            for pos in (posting.get("positions") or []):
+                if (pos.get("edu") or "").lower() != p_edu:
+                    continue
+                depts = [d.lower() for d in (pos.get("depts") or [])]
+                if depts and "all" not in depts and "any" not in depts and p_dept not in depts:
+                    continue
+                stype = (pos.get("scoreType") or "P3").upper()
+                min_sc = float(pos.get("minScore") or 0)
+                if stype == "NONE" or (stype == p_stype and p_score >= min_sc):
+                    return True
+            return False
+
         for p in postings:
             p_key = (p.get("officialUrl") or p.get("id") or "").strip()
             norm_title = re.sub(r"[^a-zçğıöşü0-9]", "", (p.get("institution") or p.get("title") or "").lower())[:45]
-            if not p_key or p_key in sent_keys or (norm_title and norm_title in sent_titles):
+            if not p_key:
                 continue
             source = p.get("source", "")
             hay = f"{p.get('institution', '')} {p.get('title', '')}".lower()
@@ -714,8 +742,11 @@ def check_and_notify_push() -> int:
                     matched_kw = kw
                     break
 
-            if matched_kw:
-                badge = "Resmî İlan" if source != "Canlı Akış" else "Canlı Akış"
+            prof_matched = _matches_profile(p)
+
+            # 1) Yeni ilan / haber bildirimi
+            if (matched_kw or prof_matched) and p_key not in sent_keys and not (norm_title and norm_title in sent_titles):
+                badge = "Profiline Uygun İlan" if (prof_matched and not matched_kw) else ("Resmî İlan" if source != "Canlı Akış" else "Canlı Akış")
                 inst = p.get("institution") or "Kamu Alımı"
                 title = f"{badge}: {inst[:70]}"
                 body = p.get("title") or "Detaylar için dokunun."
@@ -730,8 +761,31 @@ def check_and_notify_push() -> int:
                     expired_endpoints.append(endpoint)
                     break
 
+            # 2) Son 24 saat hatırlatması (resmî ilanlar için)
+            if remind_24h and source != "Canlı Akış" and (matched_kw or prof_matched) and p.get("endDate") and p_key not in sent_24h_keys:
+                try:
+                    end_dt = datetime.strptime(p["endDate"], "%Y-%m-%d") + timedelta(hours=17)
+                    hrs_left = (end_dt - now_dt).total_seconds() / 3600.0
+                    if 0 < hrs_left <= 24:
+                        inst = p.get("institution") or "Kamu Alımı"
+                        res = send_web_push(
+                            sub_obj,
+                            f"Son 24 Saat! {inst[:65]}",
+                            f"{p.get('title', '')[:110]} — Başvurular yarın sona eriyor.",
+                            (p.get("officialUrl") or "/app").strip(),
+                        )
+                        if res == "ok":
+                            sent_24h_keys.add(p_key)
+                            sent_count += 1
+                        elif res == "expired":
+                            expired_endpoints.append(endpoint)
+                            break
+                except Exception:
+                    pass
+
         sub["sent_keys"] = list(sent_keys)[-300:]
         sub["sent_titles"] = list(sent_titles)[-300:]
+        sub["sent_24h_keys"] = list(sent_24h_keys)[-300:]
 
     for ep in expired_endpoints:
         PUSH_SUBS.pop(ep, None)
@@ -795,6 +849,9 @@ class PushSubscribePayload(BaseModel):
     subscription: dict
     keywords: List[str] = []
     notify_all_news: bool = False
+    profile: dict = None
+    profile_match_enabled: bool = False
+    remind_24h: bool = True
 
 
 class PushTestPayload(BaseModel):
@@ -811,7 +868,12 @@ def subscribe_push(payload: PushSubscribePayload):
         "subscription": payload.subscription,
         "keywords": [k.strip() for k in payload.keywords if k and k.strip()][:50],
         "notify_all_news": bool(payload.notify_all_news),
+        "profile": payload.profile or existing.get("profile") or {},
+        "profile_match_enabled": bool(payload.profile_match_enabled),
+        "remind_24h": bool(payload.remind_24h),
         "sent_keys": existing.get("sent_keys", []),
+        "sent_titles": existing.get("sent_titles", []),
+        "sent_24h_keys": existing.get("sent_24h_keys", []),
         "updated_at": time.time(),
     }
     _save_push_subs()

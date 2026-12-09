@@ -573,6 +573,16 @@
                   <button id="pushTestBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-100 text-sky-800 border border-sky-300 text-xs font-semibold transition">Test Bildirimi Gönder</button>
                   <button id="pushDisableBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">Bildirimi Kapat</button>
                 </div>
+                <div class="space-y-1.5 pt-1">
+                  <label class="flex items-start gap-2 text-[11px] text-sky-900 cursor-pointer select-none">
+                    <input id="pushAutoProfileMatch" type="checkbox" checked class="mt-0.5 rounded border-sky-300 text-sky-600" />
+                    <span><strong>Profilime uygun</strong> (eğitim, bölüm ve puanıma uyan) yeni resmî ilan çıkınca da bildir</span>
+                  </label>
+                  <label class="flex items-start gap-2 text-[11px] text-sky-900 cursor-pointer select-none">
+                    <input id="pushRemind24h" type="checkbox" checked class="mt-0.5 rounded border-sky-300 text-sky-600" />
+                    <span>Başvuru bitimine <strong>24 saat kala</strong> hatırlatma bildirimi gönder</span>
+                  </label>
+                </div>
                 <div id="pushDeniedHelp" class="hidden rounded-xl p-2.5 bg-rose-50 border border-rose-200 text-[11px] text-rose-900 leading-relaxed">
                   <strong>Bildirim izni tarayıcıdan engellenmiş:</strong> Tekrar izin penceresi açabilmek için adres çubuğunun solundaki <strong>kilit / ayar simgesine</strong> dokunup <strong>İzinler → Bildirimler → İzin Ver</strong> seçeneğini aç, ardından tekrar <strong>Telefona Bildirimi Aç</strong> butonuna bas.
                 </div>
@@ -2573,7 +2583,7 @@
   </div>
 
   <!-- Full-Screen What's New Announcement Overlay (Like Nasıl Kullanılır, Mobile & Web) -->
-  <div id="whatsNewOverlay" class="fixed inset-0 z-50 hidden bg-[#0b0d17]/90 backdrop-blur-md flex items-center justify-center p-6 cursor-pointer select-none">
+  <div id="whatsNewOverlay" class="fixed inset-0 z-[60] hidden bg-[#0b0d17]/90 backdrop-blur-md flex items-center justify-center p-6 cursor-pointer select-none">
     <button id="closeWhatsNewOverlayBtn" type="button" aria-label="Kapat" style="touch-action: manipulation;" class="fixed top-4 right-4 w-8 h-8 bg-transparent border-0 shadow-none text-white/75 hover:text-white active:scale-95 flex items-center justify-center text-base font-semibold transition cursor-pointer z-20">✕</button>
     <div class="max-w-lg w-full text-center text-white space-y-5">
       <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/30">
@@ -5181,6 +5191,86 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       lucide.createIcons();
     };
 
+    const JOB_CHECKLIST_STORAGE_KEY = 'kpss_job_checklists_v1';
+
+    function getJobChecklistStore() {
+      try { return JSON.parse(localStorage.getItem(JOB_CHECKLIST_STORAGE_KEY) || '{}') || {}; }
+      catch (e) { return {}; }
+    }
+
+    function buildJobChecklistItems(job, pos) {
+      const hay = `${job.title || ''} ${job.noticeNote || ''} ${pos.deptText || ''} ${pos.specialText || ''}`.toLowerCase();
+      const items = [
+        'e-Devlet / Kariyer Kapısı giriş şifren ve güncel iletişim bilgilerin hazır',
+        'e-Devlet barkodlu mezuniyet / diploma belgesi kontrol edildi'
+      ];
+      if (pos.scoreType && pos.scoreType !== 'NONE') {
+        items.push(`2026 KPSS ${pos.scoreType} sonuç belgesi doğrulama kodu hazır`);
+      }
+      if (/şahsen teslim|elden teslim/.test(hay)) {
+        items.push('Başvuru sonrası "Aday Başvuru Bilgileri" belgesini son tarihe kadar şahsen teslim et');
+      }
+      if (/140 gün|sgk|hizmet dökümü/.test(hay)) {
+        items.push('Barkodlu SGK Hizmet Dökümü (ilgili meslek kodu ve gün sayısı doğrulamalı)');
+      }
+      if (pos.license || /ehliyet|src/.test(hay)) {
+        items.push('Sürücü belgesi / SRC belgesi yüklemeye hazır');
+      }
+      if (/güvenlik/.test(hay)) {
+        items.push('Özel Güvenlik Görevlisi Kimlik Kartı (en az 6 ay geçerli)');
+      }
+      if ((pos.requiredCerts || []).includes('military') || /askerlik/.test(hay)) {
+        items.push('e-Devlet askerlik durum belgesi');
+      }
+      if ((pos.requiredCerts || []).includes('travel') || /arazi|seyahat/.test(hay)) {
+        items.push('Seyahat / arazi çalışmasına uygunluk beyanı');
+      }
+      if (job.interview || /mülakat|uygulamalı sınav/.test(hay)) {
+        items.push('Sözlü / uygulamalı sınav için özgeçmiş ve kurum bilgisi hazır');
+      }
+      return items;
+    }
+
+    function renderJobChecklist(job, pos) {
+      const box = document.getElementById('jobChecklistItems');
+      const cnt = document.getElementById('jobChecklistCount');
+      if (!box) return;
+      const items = buildJobChecklistItems(job, pos);
+      const store = getJobChecklistStore();
+      const checkedArr = Array.isArray(store[pos.id]) ? store[pos.id] : [];
+      if (cnt) cnt.textContent = `${checkedArr.filter(Boolean).length} / ${items.length} hazır`;
+      box.innerHTML = items.map((text, idx) => {
+        const isChk = !!checkedArr[idx];
+        return `<label class="flex items-start gap-2 text-xs cursor-pointer select-none ${isChk ? 'text-zinc-400 line-through' : 'text-zinc-800'}">
+          <input type="checkbox" ${isChk ? 'checked' : ''} onchange="toggleJobChecklistItem('${pos.id}', ${idx})" class="mt-0.5 rounded border-amber-300 text-amber-600" />
+          <span>${text}</span>
+        </label>`;
+      }).join('');
+    }
+
+    window.toggleJobChecklistItem = function(posId, idx) {
+      const found = findPositionById(posId);
+      if (!found) return;
+      const store = getJobChecklistStore();
+      const arr = Array.isArray(store[posId]) ? store[posId] : [];
+      arr[idx] = !arr[idx];
+      store[posId] = arr;
+      try { localStorage.setItem(JOB_CHECKLIST_STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+      renderJobChecklist(found.job, found.pos);
+    };
+
+    window.openInstitutionAtlas = function(instName) {
+      document.getElementById('detailModal')?.classList.add('hidden');
+      switchTab('atlas');
+      const kw = (instName || '').replace(/T\.C\.|Üniversitesi|Bakanlığı|Genel Müdürlüğü/gi, '').trim().split(/\s+/)[0] || '';
+      const searchInput = document.getElementById('atlasSearch');
+      if (searchInput && kw) {
+        searchInput.value = kw;
+        searchInput.dispatchEvent(new Event('input'));
+      }
+      showToast(`${instName} için geçmiş taban puanlar Atlas’ta gösteriliyor.`);
+    };
+
     window.openDetailModal = function(posId) {
       const found = findPositionById(posId);
       if (!found) return;
@@ -5230,6 +5320,16 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
             }).join('')}
           </div>
         </div>
+        <div id="jobChecklistBox" class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
+              <i data-lucide="check-square" class="w-3.5 h-3.5 text-amber-600"></i>
+              Unutulmaması Gereken Belgeler & Adımlar
+            </h4>
+            <span id="jobChecklistCount" class="text-[10px] font-bold text-amber-800"></span>
+          </div>
+          <div id="jobChecklistItems" class="space-y-1.5"></div>
+        </div>
         <div class="p-3.5 rounded-2xl bg-violet-50/50 border border-violet-200 space-y-2">
           <label for="posNoteInput" class="block text-xs font-bold text-zinc-900">Kişisel Notum (Sadece Sen Görürsün)</label>
           <div class="flex gap-2">
@@ -5253,6 +5353,11 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
             <i data-lucide="volume-2" class="w-3.5 h-3.5 text-violet-600"></i>
             <span>Sesli Dinle</span>
           </button>
+          <button onclick="openInstitutionAtlas('${(job.institution || '').replace(/'/g, '')}')" class="px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-800 transition inline-flex items-center gap-1">
+            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-indigo-600"></i>
+            <span>Taban Puanı Gör</span>
+          </button>
+          ${job.interview ? `<button onclick="document.getElementById('detailModal').classList.add('hidden'); switchTab('mulakatdosya');" class="px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 transition inline-flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5 text-emerald-600"></i><span>Mülakat Dosyası</span></button>` : ''}
         </div>
         ${job.officialUrl && job.officialUrl.includes('osym.gov.tr') ? `<a href="https://ais.osym.gov.tr/" target="_blank" rel="noopener noreferrer" onclick="state.saved['${pos.id}']='Başvuruldu'; saveState(); renderAll(); showToast('ÖSYM AİS başvuru ekranı açılıyor...');" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition"><span>ÖSYM AİS (Doğrudan Başvur)</span><i data-lucide="log-in" class="w-3.5 h-3.5"></i></a>` : ''}
         <a href="${job.officialUrl}" target="_blank" rel="noopener noreferrer" onclick="state.saved['${pos.id}']='Başvuruldu'; saveState(); renderAll(); showToast('Resmî ilan sayfası açılıyor...');" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white hover:opacity-95 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
@@ -5261,6 +5366,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         </a>
       `;
 
+      renderJobChecklist(job, pos);
       document.getElementById('detailModal').classList.remove('hidden');
       lucide.createIcons();
     };
@@ -5746,12 +5852,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.09-v11';
+    const APP_RELEASE_VERSION = '2026.12.09-v12';
     const APP_CHANGELOG_ITEMS = [
-      'Canlı Akış Haberleri ayrı sekmeye alındı; kategori filtreleri, benzer haber gruplama ve YENİ rozeti eklendi.',
-      'Doğrudan Telefon Bildirimi: Takibe Al dediğin kurumlar için yeni ilan veya haber çıkınca telefonuna bildirim düşer.',
-      'Tarım ve Orman DKMP (406 kadro), Kültür ve Turizm (16–30 Aralık), İÜC (59) ve ALKÜ (23) ilanları resmî kaynaklarla doğrulandı.',
-      'Nasıl Kullanılır? rehberine tüm sekmeler eklendi ve üst köşeye çıkış (✕) butonu konuldu.'
+      'Profiline (%100) uyan yeni resmî ilan çıktığında ve son başvuru gününe 24 saat kala otomatik telefon bildirimi eklendi.',
+      'Her ilanın içine özel "Unutulmaması Gereken Belgeler" tik listesi konuldu.',
+      'İlan detayından tek dokunuşla "Taban Puanı Gör (Atlas)" ve "Mülakat Dosyası" geçişi eklendi.',
+      'Canlı Akış ayrı sekmeye alındı ve tüm ilan bilgileri resmî kaynaklara göre güncellendi.'
     ];
 
     function closeWhatsNewOverlay(e) {
@@ -5769,7 +5875,14 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       if (seenVer === APP_RELEASE_VERSION) return;
 
       const onb = document.getElementById('onboardingModal');
-      if (onb && !onb.classList.contains('hidden')) return;
+      if (onb && !onb.classList.contains('hidden')) {
+        if (!window.__whatsNewAfterOnbHooked) {
+          window.__whatsNewAfterOnbHooked = true;
+          document.getElementById('skipOnboardingBtn')?.addEventListener('click', () => setTimeout(showWhatsNewIfNeeded, 250));
+          document.getElementById('onboardingForm')?.addEventListener('submit', () => setTimeout(showWhatsNewIfNeeded, 250));
+        }
+        return;
+      }
 
       const listEl = document.getElementById('whatsNewOverlayList');
       const verEl = document.getElementById('whatsNewVerLabel');
@@ -7915,11 +8028,21 @@ Ad Soyad: ${name}`
       }
     }
 
+    const PUSH_PROFILE_MATCH_KEY = 'kpss_push_profile_match_v1';
+    const PUSH_REMIND_24H_KEY = 'kpss_push_remind_24h_v1';
+
     async function syncPushSubscriptionToServer(showFeedback = true) {
       if (!currentPushSub) return;
       const base = getPushApiBase();
-      const allNews = false;
       const keywords = getNewsWatchlist().map(w => w.keyword).filter(Boolean);
+      let profMatch = true;
+      let rem24h = true;
+      try {
+        const pm = localStorage.getItem(PUSH_PROFILE_MATCH_KEY);
+        if (pm !== null) profMatch = pm === '1';
+        const r24 = localStorage.getItem(PUSH_REMIND_24H_KEY);
+        if (r24 !== null) rem24h = r24 === '1';
+      } catch (e) {}
       try {
         const res = await fetch(base + '/api/push/subscribe', {
           method: 'POST',
@@ -7927,7 +8050,15 @@ Ad Soyad: ${name}`
           body: JSON.stringify({
             subscription: currentPushSub.toJSON(),
             keywords,
-            notify_all_news: allNews
+            notify_all_news: false,
+            profile_match_enabled: profMatch,
+            remind_24h: rem24h,
+            profile: {
+              edu: state.profile.edu,
+              dept: state.profile.dept,
+              scoreType: state.profile.scoreType,
+              score: Number(state.profile.score) || 0
+            }
           })
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -8012,9 +8143,26 @@ Ad Soyad: ${name}`
         return;
       }
 
+      const pmChk = document.getElementById('pushAutoProfileMatch');
+      const r24Chk = document.getElementById('pushRemind24h');
       try {
-        if (chk) chk.checked = localStorage.getItem(PUSH_ALL_NEWS_KEY) === '1';
+        if (pmChk) {
+          const v = localStorage.getItem(PUSH_PROFILE_MATCH_KEY);
+          pmChk.checked = v === null ? true : v === '1';
+        }
+        if (r24Chk) {
+          const v = localStorage.getItem(PUSH_REMIND_24H_KEY);
+          r24Chk.checked = v === null ? true : v === '1';
+        }
       } catch (e) {}
+      pmChk?.addEventListener('change', () => {
+        try { localStorage.setItem(PUSH_PROFILE_MATCH_KEY, pmChk.checked ? '1' : '0'); } catch (e) {}
+        if (currentPushSub) syncPushSubscriptionToServer(true);
+      });
+      r24Chk?.addEventListener('change', () => {
+        try { localStorage.setItem(PUSH_REMIND_24H_KEY, r24Chk.checked ? '1' : '0'); } catch (e) {}
+        if (currentPushSub) syncPushSubscriptionToServer(true);
+      });
 
       if ('serviceWorker' in navigator && 'PushManager' in window) {
         try {
