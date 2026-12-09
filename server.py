@@ -151,6 +151,8 @@ def scrape_resmi_gazete() -> List[dict]:
             if not any(k in low for k in ["personel", "memur", "sözleşmeli", "alım", "kadro", "öğretim", "uzman"]):
                 continue
             href = a["href"].strip()
+            if not href or href == "#" or href.startswith("#"):
+                continue
             full_url = urllib.parse.urljoin(url, href)
             if full_url in seen_links:
                 continue
@@ -197,7 +199,7 @@ def scrape_resmi_gazete() -> List[dict]:
 
 def scrape_osym_kpss() -> List[dict]:
     url = "https://www.osym.gov.tr/SinavGrubu/Index/3"
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; KPSSHabercimBot/3.0)"}
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; KPSSHabercimBot/3.1)"}
     results: List[dict] = []
     try:
         with httpx.Client(timeout=10.0, follow_redirects=True) as client:
@@ -205,19 +207,24 @@ def scrape_osym_kpss() -> List[dict]:
             resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "html.parser")
         today_str = datetime.utcnow().strftime("%Y-%m-%d")
-        end_str = (datetime.utcnow() + timedelta(days=14)).strftime("%Y-%m-%d")
+        end_str = (datetime.utcnow() + timedelta(days=10)).strftime("%Y-%m-%d")
         seen_links = set()
 
         for a in soup.find_all("a", href=True):
+            href = a["href"].strip()
+            if not href or href == "#" or href.startswith("#") or "javascript:" in href.lower():
+                continue
             txt = " ".join(a.get_text(" ", strip=True).split())
             low = txt.lower()
-            if len(txt) < 15:
+            if len(txt) < 20:
                 continue
-            if not any(k in low for k in ["kpss", "yerleştirme", "tercih", "kılavuz", "başvuru"]):
+            # Yalnızca aktif başvuru / tercih alma duyurularını al; sonuç, sıralama, cevap anahtarı hariç
+            is_active_apply = any(k in low for k in ["başvuruların alınması", "tercih alınması", "tercihlerinin alınması"])
+            is_non_apply = any(k in low for k in ["sonuçları", "sıralama", "cevap", "kitapçığ", "giriş belge", "açıklandı"])
+            if not is_active_apply or is_non_apply:
                 continue
-            href = a["href"].strip()
             full_url = urllib.parse.urljoin("https://www.osym.gov.tr/", href)
-            if full_url in seen_links:
+            if full_url.rstrip("/") == "https://www.osym.gov.tr" or full_url in seen_links:
                 continue
             seen_links.add(full_url)
             uid = f"osym-{abs(hash(full_url)) % 1000000}"
@@ -227,12 +234,12 @@ def scrape_osym_kpss() -> List[dict]:
                 "title": txt[:100],
                 "source": "ÖSYM Resmî",
                 "city": "Türkiye Geneli",
-                "contractType": "Merkezi / ÖSYM Duyurusu",
+                "contractType": "Merkezi / ÖSYM Başvurusu",
                 "startDate": today_str,
                 "endDate": end_str,
                 "interview": False,
                 "ekpss": ("ekpss" in low),
-                "notice": "ÖSYM Duyuru",
+                "notice": "Aktif ÖSYM Başvurusu",
                 "noticeNote": "Doğrudan osym.gov.tr KPSS sayfasından çekildi.",
                 "officialUrl": full_url,
                 "positions": [{
@@ -241,7 +248,7 @@ def scrape_osym_kpss() -> List[dict]:
                     "quota": 1,
                     "edu": "lisans",
                     "depts": ["all"],
-                    "deptText": "ÖSYM KPSS kılavuz ve duyuru şartları geçerlidir.",
+                    "deptText": "ÖSYM KPSS kılavuz ve başvuru şartları geçerlidir.",
                     "code": "4001",
                     "scoreType": "P3",
                     "minScore": 60,
@@ -286,7 +293,7 @@ def scrape_live_kpss_rss() -> List[dict]:
             results.append({
                 "id": uid,
                 "institution": clean_title[:75],
-                "title": raw_title[:100],
+                "title": f"Kaynak: {raw_title.split(' - ')[-1].strip()}" if " - " in raw_title else "Kamu Alım Duyurusu",
                 "source": "Canlı Akış",
                 "city": city,
                 "contractType": "4/B Sözleşmeli / Kamu",
@@ -300,7 +307,7 @@ def scrape_live_kpss_rss() -> List[dict]:
                 "positions": [
                     {
                         "id": f"{uid}-pos",
-                        "title": clean_title[:60],
+                        "title": "Sözleşmeli / Kamu Personeli Alımı",
                         "quota": 1,
                         "edu": "lisans",
                         "depts": ["all"],
@@ -400,3 +407,442 @@ def download_pdf_file(token: str):
             "Cache-Control": "no-store",
         },
     )
+
+
+# =========================================================================
+# TELEGRAM ARKA PLAN BİLDİRİM & TAKİP MOTORU (v5)
+# =========================================================================
+import asyncio
+import json
+import os
+from pathlib import Path
+
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+WATCH_FILE = Path(__file__).parent / "watch_subscriptions.json"
+WATCH_SUBS: Dict[str, dict] = {}
+
+
+def _load_watch_subs():
+    global WATCH_SUBS
+    try:
+        if WATCH_FILE.exists():
+            data = json.loads(WATCH_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                WATCH_SUBS = data
+    except Exception:
+        WATCH_SUBS = {}
+
+
+def _save_watch_subs():
+    try:
+        WATCH_FILE.write_text(json.dumps(WATCH_SUBS, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+
+_load_watch_subs()
+
+
+def send_telegram_message(chat_id: str, text: str) -> bool:
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip() or TELEGRAM_BOT_TOKEN
+    if not token or not chat_id:
+        return False
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    try:
+        with httpx.Client(timeout=10.0) as client:
+            r = client.post(
+                url,
+                json={
+                    "chat_id": str(chat_id).strip(),
+                    "text": text,
+                    "parse_mode": "HTML",
+                    "disable_web_page_preview": False,
+                },
+            )
+            return r.status_code == 200
+    except Exception:
+        return False
+
+
+def refresh_postings_cache() -> List[dict]:
+    rg_items = scrape_resmi_gazete()
+    osym_items = scrape_osym_kpss()
+    live_items = scrape_live_kpss_rss()
+    CACHE["postings"] = BASELINE_POSTINGS + rg_items + osym_items + live_items
+    CACHE["ts"] = time.time()
+    return CACHE["postings"]
+
+
+def check_and_notify_subscribers() -> int:
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip() or TELEGRAM_BOT_TOKEN
+    if not token or not WATCH_SUBS:
+        return 0
+    postings = refresh_postings_cache()
+    sent_count = 0
+    for chat_id, sub in list(WATCH_SUBS.items()):
+        keywords = [k.strip().lower() for k in sub.get("keywords", []) if k and len(k.strip()) >= 3]
+        notify_all_news = bool(sub.get("notify_all_news", False))
+        sent_keys = set(sub.get("sent_keys", []))
+
+        for p in postings:
+            p_key = (p.get("officialUrl") or p.get("id") or "").strip()
+            if not p_key or p_key in sent_keys:
+                continue
+            source = p.get("source", "")
+            hay = f"{p.get('institution', '')} {p.get('title', '')}".lower()
+
+            matched_kw = None
+            for kw in keywords:
+                parts = [w for w in kw.split() if len(w) > 2]
+                if parts and all(w in hay for w in parts):
+                    matched_kw = kw
+                    break
+
+            should_send = False
+            if matched_kw:
+                should_send = True
+            elif notify_all_news and source == "Canlı Akış":
+                should_send = True
+
+            if should_send:
+                badge = "📢 Resmî İlan" if source != "Canlı Akış" else "📰 Canlı Akış Haberi"
+                inst = (p.get("institution") or "Kamu Alımı").replace("<", "").replace(">", "")
+                title = (p.get("title") or "").replace("<", "").replace(">", "")
+                link = (p.get("officialUrl") or "").strip()
+                msg = f"<b>{badge}</b>\n{inst}"
+                if title and title != inst:
+                    msg += f"\n<i>{title}</i>"
+                if matched_kw:
+                    msg += f"\n🔎 Takip: <code>{matched_kw}</code>"
+                if link:
+                    msg += f'\n🔗 <a href="{link}">İlana / Habere Git</a>'
+                if send_telegram_message(chat_id, msg):
+                    sent_keys.add(p_key)
+                    sent_count += 1
+
+        sub["sent_keys"] = list(sent_keys)[-300:]
+    _save_watch_subs()
+    return sent_count
+
+
+class WatchPayload(BaseModel):
+    chat_id: str
+    keywords: List[str] = []
+    notify_all_news: bool = False
+
+
+class WatchTestPayload(BaseModel):
+    chat_id: str
+
+
+@app.get("/api/watch/status")
+def watch_status():
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip() or TELEGRAM_BOT_TOKEN
+    return {
+        "telegram_configured": bool(token),
+        "subscribers_count": len(WATCH_SUBS),
+        "last_cache_ts": CACHE["ts"],
+    }
+
+
+@app.post("/api/watch")
+def upsert_watch(payload: WatchPayload):
+    cid = (payload.chat_id or "").strip()
+    if not cid:
+        raise HTTPException(status_code=400, detail="chat_id gerekli")
+    existing = WATCH_SUBS.get(cid, {})
+    WATCH_SUBS[cid] = {
+        "keywords": [k.strip() for k in payload.keywords if k and k.strip()][:50],
+        "notify_all_news": bool(payload.notify_all_news),
+        "sent_keys": existing.get("sent_keys", []),
+        "updated_at": time.time(),
+    }
+    _save_watch_subs()
+    return {"status": "ok", "keywords_count": len(WATCH_SUBS[cid]["keywords"])}
+
+
+@app.post("/api/watch/test")
+def test_watch(payload: WatchTestPayload):
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip() or TELEGRAM_BOT_TOKEN
+    if not token:
+        raise HTTPException(status_code=503, detail="Sunucuda TELEGRAM_BOT_TOKEN tanımlı değil.")
+    ok = send_telegram_message(
+        payload.chat_id,
+        "✅ <b>KPSS Habercim</b> Telegram bildiriminiz aktif! Takip ettiğiniz kurumlar için yeni ilan/haber çıktığında buradan bildirim alacaksınız."
+    )
+    if not ok:
+        raise HTTPException(status_code=400, detail="Mesaj gönderilemedi. Chat ID'yi ve bota /start verdiğinizi kontrol edin.")
+    return {"status": "sent"}
+
+
+@app.api_route("/api/watch/check-now", methods=["GET", "POST"])
+def trigger_watch_check():
+    sent = check_and_notify_subscribers()
+    return {"status": "ok", "notifications_sent": sent}
+
+
+@app.on_event("startup")
+async def start_background_watcher():
+    async def _loop():
+        while True:
+            try:
+                await asyncio.to_thread(check_and_notify_subscribers)
+            except Exception:
+                pass
+            await asyncio.sleep(300)
+    asyncio.create_task(_loop())
+
+
+# =========================================================================
+# DOĞRUDAN TELEFON BİLDİRİMİ (WEB PUSH + PWA) MOTORU (v6)
+# =========================================================================
+from fastapi.responses import HTMLResponse, JSONResponse
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives import serialization
+
+VAPID_FILE = Path(__file__).parent / "vapid_keys.json"
+PUSH_FILE = Path(__file__).parent / "push_subscriptions.json"
+PUSH_SUBS: Dict[str, dict] = {}
+
+
+def _load_or_create_vapid():
+    env_priv = os.getenv("VAPID_PRIVATE_KEY", "").strip()
+    env_pub = os.getenv("VAPID_PUBLIC_KEY", "").strip()
+    if env_priv and env_pub:
+        return env_priv, env_pub
+    try:
+        if VAPID_FILE.exists():
+            d = json.loads(VAPID_FILE.read_text(encoding="utf-8"))
+            if d.get("private_key") and d.get("public_key"):
+                return d["private_key"], d["public_key"]
+    except Exception:
+        pass
+    # Generate P-256 ECDSA keypair in base64url raw format for pywebpush + browser PushManager
+    priv_key = ec.generate_private_key(ec.SECP256R1())
+    priv_num = priv_key.private_numbers().private_value
+    priv_bytes = priv_num.to_bytes(32, "big")
+    pub_bytes = priv_key.public_key().public_bytes(
+        serialization.Encoding.X962,
+        serialization.PublicFormat.UncompressedPoint,
+    )
+    b64_priv = base64.urlsafe_b64encode(priv_bytes).rstrip(b"=").decode("ascii")
+    b64_pub = base64.urlsafe_b64encode(pub_bytes).rstrip(b"=").decode("ascii")
+    try:
+        VAPID_FILE.write_text(
+            json.dumps({"private_key": b64_priv, "public_key": b64_pub}, indent=2),
+            encoding="utf-8",
+        )
+    except Exception:
+        pass
+    return b64_priv, b64_pub
+
+
+VAPID_PRIVATE_KEY, VAPID_PUBLIC_KEY = _load_or_create_vapid()
+
+
+def _load_push_subs():
+    global PUSH_SUBS
+    try:
+        if PUSH_FILE.exists():
+            d = json.loads(PUSH_FILE.read_text(encoding="utf-8"))
+            if isinstance(d, dict):
+                PUSH_SUBS = d
+    except Exception:
+        PUSH_SUBS = {}
+
+
+def _save_push_subs():
+    try:
+        PUSH_FILE.write_text(json.dumps(PUSH_SUBS, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+
+_load_push_subs()
+
+
+def send_web_push(subscription: dict, title: str, body: str, url: str = "/app") -> str:
+    try:
+        from pywebpush import webpush, WebPushException
+    except ImportError:
+        return "missing_pywebpush"
+    try:
+        payload = json.dumps({"title": title, "body": body, "url": url}, ensure_ascii=False)
+        webpush(
+            subscription_info=subscription,
+            data=payload,
+            vapid_private_key=VAPID_PRIVATE_KEY,
+            vapid_claims={"sub": "mailto:bildirim@kpsshabercim.app"},
+        )
+        return "ok"
+    except WebPushException as ex:
+        if ex.response is not None and ex.response.status_code in (404, 410):
+            return "expired"
+        return "error"
+    except Exception:
+        return "error"
+
+
+def check_and_notify_push() -> int:
+    if not PUSH_SUBS:
+        return 0
+    postings = CACHE["postings"] if (time.time() - CACHE["ts"] < 120 and CACHE["postings"]) else refresh_postings_cache()
+    sent_count = 0
+    expired_endpoints = []
+    for endpoint, sub in list(PUSH_SUBS.items()):
+        keywords = [k.strip().lower() for k in sub.get("keywords", []) if k and len(k.strip()) >= 3]
+        notify_all_news = bool(sub.get("notify_all_news", False))
+        sent_keys = set(sub.get("sent_keys", []))
+        sub_obj = sub.get("subscription") or {}
+        if not sub_obj.get("endpoint"):
+            continue
+
+        for p in postings:
+            p_key = (p.get("officialUrl") or p.get("id") or "").strip()
+            if not p_key or p_key in sent_keys:
+                continue
+            source = p.get("source", "")
+            hay = f"{p.get('institution', '')} {p.get('title', '')}".lower()
+
+            matched_kw = None
+            for kw in keywords:
+                parts = [w for w in kw.split() if len(w) > 2]
+                if parts and all(w in hay for w in parts):
+                    matched_kw = kw
+                    break
+
+            should_send = bool(matched_kw) or (notify_all_news and source == "Canlı Akış")
+            if should_send:
+                badge = "Resmî İlan" if source != "Canlı Akış" else "Canlı Akış"
+                inst = p.get("institution") or "Kamu Alımı"
+                title = f"{badge}: {inst[:70]}"
+                body = p.get("title") or "Detaylar için dokunun."
+                link = (p.get("officialUrl") or "/app").strip()
+                res = send_web_push(sub_obj, title, body[:160], link)
+                if res == "ok":
+                    sent_keys.add(p_key)
+                    sent_count += 1
+                elif res == "expired":
+                    expired_endpoints.append(endpoint)
+                    break
+
+        sub["sent_keys"] = list(sent_keys)[-300:]
+
+    for ep in expired_endpoints:
+        PUSH_SUBS.pop(ep, None)
+    _save_push_subs()
+    return sent_count
+
+
+@app.get("/app")
+def serve_pwa_app():
+    app_file = Path(__file__).parent / "kadrobul.html"
+    if not app_file.exists():
+        raise HTTPException(status_code=404, detail="kadrobul.html not bundled")
+    return HTMLResponse(content=app_file.read_text(encoding="utf-8"))
+
+
+@app.get("/manifest.webmanifest")
+def serve_manifest():
+    return JSONResponse(
+        content={
+            "name": "KPSS Habercim",
+            "short_name": "KPSS Habercim",
+            "start_url": "/app",
+            "display": "standalone",
+            "background_color": "#0b0d17",
+            "theme_color": "#4f46e5",
+        },
+        media_type="application/manifest+json",
+    )
+
+
+@app.get("/sw.js")
+def serve_service_worker():
+    sw_code = """self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('push', (event) => {
+  let data = { title: 'KPSS Habercim', body: 'Yeni bir kamu alım duyurusu var.', url: '/app' };
+  try { if (event.data) data = Object.assign(data, event.data.json()); } catch (e) {}
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      tag: 'kpss-habercim-' + Date.now(),
+      data: { url: data.url || '/app' }
+    })
+  );
+});
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || '/app';
+  event.waitUntil(clients.openWindow(targetUrl));
+});
+"""
+    return Response(content=sw_code, media_type="application/javascript")
+
+
+@app.get("/api/push/vapid-public-key")
+def get_vapid_public_key():
+    return {"publicKey": VAPID_PUBLIC_KEY}
+
+
+class PushSubscribePayload(BaseModel):
+    subscription: dict
+    keywords: List[str] = []
+    notify_all_news: bool = False
+
+
+class PushTestPayload(BaseModel):
+    endpoint: str
+
+
+@app.post("/api/push/subscribe")
+def subscribe_push(payload: PushSubscribePayload):
+    ep = (payload.subscription or {}).get("endpoint", "").strip()
+    if not ep:
+        raise HTTPException(status_code=400, detail="Geçersiz push aboneliği")
+    existing = PUSH_SUBS.get(ep, {})
+    PUSH_SUBS[ep] = {
+        "subscription": payload.subscription,
+        "keywords": [k.strip() for k in payload.keywords if k and k.strip()][:50],
+        "notify_all_news": bool(payload.notify_all_news),
+        "sent_keys": existing.get("sent_keys", []),
+        "updated_at": time.time(),
+    }
+    _save_push_subs()
+    return {"status": "ok", "keywords_count": len(PUSH_SUBS[ep]["keywords"])}
+
+
+@app.post("/api/push/test")
+def test_push(payload: PushTestPayload):
+    sub = PUSH_SUBS.get((payload.endpoint or "").strip())
+    if not sub:
+        raise HTTPException(status_code=404, detail="Abonelik bulunamadı. Önce Telefona Bildirimi Aç'a basın.")
+    res = send_web_push(
+        sub["subscription"],
+        "KPSS Habercim Bildirim Testi",
+        "Doğrudan telefon bildiriminiz aktif! Takip ettiğiniz ilanlar buraya düşecek.",
+        "/app",
+    )
+    if res != "ok":
+        raise HTTPException(status_code=500, detail=f"Push gönderilemedi ({res}).")
+    return {"status": "sent"}
+
+
+@app.api_route("/api/push/check-now", methods=["GET", "POST"])
+def trigger_push_check():
+    tg_sent = check_and_notify_subscribers()
+    push_sent = check_and_notify_push()
+    return {"status": "ok", "push_sent": push_sent, "telegram_sent": tg_sent}
+
+
+@app.on_event("startup")
+async def start_push_background_watcher():
+    async def _push_loop():
+        while True:
+            try:
+                await asyncio.to_thread(check_and_notify_push)
+            except Exception:
+                pass
+            await asyncio.sleep(300)
+    asyncio.create_task(_push_loop())
