@@ -5852,7 +5852,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.09-v12';
+    const APP_RELEASE_VERSION = '2026.12.09-v13';
     const APP_CHANGELOG_ITEMS = [
       'Profiline (%100) uyan yeni resmî ilan çıktığında ve son başvuru gününe 24 saat kala otomatik telefon bildirimi eklendi.',
       'Her ilanın içine özel "Unutulmaması Gereken Belgeler" tik listesi konuldu.',
@@ -5874,15 +5874,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       try { seenVer = localStorage.getItem('kpss_seen_release_version') || ''; } catch (e) {}
       if (seenVer === APP_RELEASE_VERSION) return;
 
-      const onb = document.getElementById('onboardingModal');
-      if (onb && !onb.classList.contains('hidden')) {
-        if (!window.__whatsNewAfterOnbHooked) {
-          window.__whatsNewAfterOnbHooked = true;
-          document.getElementById('skipOnboardingBtn')?.addEventListener('click', () => setTimeout(showWhatsNewIfNeeded, 250));
-          document.getElementById('onboardingForm')?.addEventListener('submit', () => setTimeout(showWhatsNewIfNeeded, 250));
-        }
-        return;
-      }
+
 
       const listEl = document.getElementById('whatsNewOverlayList');
       const verEl = document.getElementById('whatsNewVerLabel');

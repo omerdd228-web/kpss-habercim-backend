@@ -798,7 +798,7 @@ def serve_pwa_app():
     app_file = Path(__file__).parent / "kadrobul.html"
     if not app_file.exists():
         raise HTTPException(status_code=404, detail="kadrobul.html not bundled")
-    return HTMLResponse(content=app_file.read_text(encoding="utf-8"))
+    return HTMLResponse(content=app_file.read_text(encoding="utf-8"), headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
 
 
 @app.get("/manifest.webmanifest")
