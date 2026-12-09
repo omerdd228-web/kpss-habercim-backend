@@ -4,7 +4,9 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from typing import Dict, List
 import httpx
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import Response
+import base64, re, secrets
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -222,3 +224,46 @@ def heartbeat(payload: HeartbeatPayload):
         "online_users": len(ACTIVE_SESSIONS),
         "total_visits": TOTAL_VISITS,
     }
+
+
+PDF_STORE = {}
+
+
+class PdfUploadPayload(BaseModel):
+    filename: str = "mulakat-dosyasi.pdf"
+    pdf_base64: str
+
+
+@app.post("/api/pdf-token")
+def create_pdf_token(payload: PdfUploadPayload):
+    now = time.time()
+    expired = [k for k, v in PDF_STORE.items() if now - v["ts"] > 300]
+    for k in expired:
+        del PDF_STORE[k]
+    try:
+        raw = base64.b64decode(payload.pdf_base64)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid base64 PDF")
+    if len(raw) > 8 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="PDF too large")
+    safe_name = re.sub(r"[^a-zA-Z0-9._-]", "-", payload.filename or "mulakat-dosyasi.pdf")
+    if not safe_name.lower().endswith(".pdf"):
+        safe_name += ".pdf"
+    token = secrets.token_urlsafe(16)
+    PDF_STORE[token] = {"bytes": raw, "filename": safe_name, "ts": now}
+    return {"token": token, "download_path": f"/api/pdf-file/{token}"}
+
+
+@app.get("/api/pdf-file/{token}")
+def download_pdf_file(token: str):
+    item = PDF_STORE.get(token)
+    if not item or time.time() - item["ts"] > 300:
+        raise HTTPException(status_code=404, detail="PDF link expired or not found")
+    return Response(
+        content=item["bytes"],
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{item["filename"]}"',
+            "Cache-Control": "no-store",
+        },
+    )
