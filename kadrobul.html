@@ -158,6 +158,10 @@
           <span class="text-zinc-400"><strong id="totalUsersHeader" class="text-zinc-200 tabular-nums">0</strong> kadro</span>
         </div>
 
+        <button id="themeToggleBtn" type="button" title="Gece / Gündüz Modu" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-zinc-700 transition">
+          <span id="themeToggleIcon">🌙</span>
+        </button>
+
         <button id="openSyncModalBtn" title="Yedekle & Sunucu API Şeması" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-zinc-700 transition">
           <i data-lucide="database" class="w-3.5 h-3.5 text-cyan-400"></i>
           <span class="hidden md:inline">Yedek / API</span>
@@ -2343,11 +2347,33 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
             <div class="relative p-4 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 flex flex-col items-center justify-center min-h-[220px]">
-              <button id="fotoClearBtn" type="button" aria-label="Fotoğrafı kaldır" title="Fotoğrafı Kaldır" style="touch-action: manipulation;" class="hidden absolute top-2 right-2 w-7 h-7 bg-transparent border-0 shadow-none text-zinc-500 hover:text-rose-600 active:scale-95 flex items-center justify-center text-sm font-bold transition cursor-pointer z-10">✕</button>
-              <canvas id="fotoPreviewCanvas" class="max-h-56 rounded-xl shadow-sm border border-zinc-200 hidden"></canvas>
+              <button id="fotoClearBtn" type="button" aria-label="Fotoğrafı kaldır" title="Fotoğrafı Kaldır" style="touch-action: manipulation;" class="hidden absolute top-2 right-2 w-7 h-7 bg-transparent border-0 shadow-none text-zinc-500 hover:text-rose-600 active:scale-95 flex items-center justify-center text-sm font-bold transition cursor-pointer z-20">✕</button>
+              <div class="relative inline-flex items-center justify-center">
+                <canvas id="fotoPreviewCanvas" class="max-h-56 rounded-xl shadow-sm border border-zinc-200 hidden"></canvas>
+                <svg id="fotoGuideOverlay" viewBox="0 0 150 200" class="hidden pointer-events-none absolute inset-0 w-full h-full">
+                  <ellipse cx="75" cy="72" rx="34" ry="44" fill="none" stroke="rgba(99,102,241,0.75)" stroke-width="2" stroke-dasharray="5 4" />
+                  <path d="M22 195 C26 142, 124 142, 128 195" fill="none" stroke="rgba(99,102,241,0.75)" stroke-width="2" stroke-dasharray="5 4" />
+                </svg>
+              </div>
               <div id="fotoEmptyState" class="text-center text-xs text-zinc-400">Önizleme için yukarıdan bir vesikalık fotoğraf seç.</div>
             </div>
             <div class="space-y-3">
+              <div class="p-3 rounded-2xl border border-zinc-200 bg-zinc-50 space-y-2">
+                <div class="flex items-center justify-between text-[11px] font-semibold text-zinc-700">
+                  <label for="fotoBrightnessRange">Parlaklık</label>
+                  <span id="fotoBrightnessVal">100%</span>
+                </div>
+                <input id="fotoBrightnessRange" type="range" min="75" max="135" value="100" class="w-full accent-violet-600" />
+                <div class="flex items-center justify-between text-[11px] font-semibold text-zinc-700">
+                  <label for="fotoContrastRange">Kontrast</label>
+                  <span id="fotoContrastVal">100%</span>
+                </div>
+                <input id="fotoContrastRange" type="range" min="80" max="135" value="100" class="w-full accent-violet-600" />
+                <label class="inline-flex items-center gap-2 text-[11px] text-zinc-700 cursor-pointer select-none pt-1">
+                  <input id="fotoGuideOverlayChk" type="checkbox" checked class="rounded border-zinc-300 text-violet-600" />
+                  <span>Baş–omuz hizalama çerçevesini göster</span>
+                </label>
+              </div>
               <div id="fotoInfoBox" class="p-4 rounded-2xl border border-zinc-200 bg-zinc-50 text-xs text-zinc-600">
                 Fotoğraf seçildiğinde çıktı boyutu (px) ve dosya büyüklüğü (KB) burada görünür; tüm işlem yalnızca kendi cihazında yapılır.
               </div>
@@ -4510,6 +4536,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
                 <span class="text-xs text-rose-600 font-semibold">${days} gün kaldı</span>
               </div>
               <p class="text-xs text-zinc-500 mt-1">${job.institution} · ${job.city} · Kaynak: ${job.source}</p>
+              ${(currentStatus === 'Başvuruldu' || currentStatus === 'Mülakat / Sonuç') ? `<p class="text-[11px] text-emerald-700 font-semibold mt-1">Tahmini Sonuç: ${(() => { try { const d = new Date(job.endDate + 'T12:00:00'); let added = 0; while (added < 15) { d.setDate(d.getDate() + 1); const wd = d.getDay(); if (wd !== 0 && wd !== 6) added++; } return '~' + d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch(e) { return '~15 iş günü'; } })()} · <a href="${job.officialUrl}" target="_blank" rel="noopener noreferrer" class="underline">Sonuç Kontrol ↗</a></p>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="downloadICS('${pos.id}')" title="Takvime Ekle" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-emerald-50 text-xs font-semibold text-zinc-700 inline-flex items-center gap-1 transition">
@@ -5297,6 +5324,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         <div class="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-700 leading-relaxed">
           <strong class="text-zinc-900">İlan Özeti & Özel Şart:</strong> ${pos.specialText}
         </div>
+        ${job.interview ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950"><strong>Mülakat Çağrı Tahmini:</strong> <strong>${pos.quota}</strong> kontenjan için genellikle <strong>${pos.quota * 3} – ${pos.quota * 4} aday</strong> (3×–4× katı) sözlü sınava çağrılır.</div>` : ''}
         <div>
           <h4 class="font-bold text-zinc-900 text-xs uppercase tracking-wider mb-2">Koşul Bazlı Profil Karşılaştırması</h4>
           <div class="border border-zinc-200 rounded-xl overflow-hidden divide-y divide-zinc-200">
@@ -5853,9 +5881,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.09-v14';
+    const APP_RELEASE_VERSION = '2026.12.09-v15';
     const APP_CHANGELOG_ITEMS = [
-      'Fotoğraf boyutlandırıcıya yüklenen resmi tek dokunuşla silip yenisini seçmek için ✕ (Kaldır) butonu eklendi.'
+      'Fotoğraf sekmesine parlaklık, kontrast ayarları ve vesikalık baş–omuz hizalama çerçevesi eklendi.',
+      'Mülakatlı ilanların detayına kaç adayın çağrılacağını (3×–4× kontenjan) gösteren tahmin kutusu eklendi.',
+      'Takip sekmesinde "Başvuruldu" ilanlar için tahmini sonuç tarihi (~15 iş günü) ve kontrol linki eklendi.',
+      'Üst menüye gece çalışanlar için Açık / Koyu Tema (🌙/☀️) anahtarı eklendi.'
     ];
 
     function closeWhatsNewOverlay(e) {
@@ -5866,6 +5897,24 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       document.getElementById('whatsNewOverlay')?.classList.add('hidden');
       try { localStorage.setItem('kpss_seen_release_version', APP_RELEASE_VERSION); } catch (err) {}
     }
+
+    (function initThemeToggle() {
+      const KEY = 'kpss_theme_mode_v1';
+      const applyTheme = (mode) => {
+        document.documentElement.setAttribute('data-theme', mode);
+        const icon = document.getElementById('themeToggleIcon');
+        if (icon) icon.textContent = mode === 'dark' ? '☀️' : '🌙';
+      };
+      let saved = 'light';
+      try { saved = localStorage.getItem(KEY) || 'light'; } catch (e) {}
+      applyTheme(saved);
+      document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = cur === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem(KEY, next); } catch (e) {}
+        applyTheme(next);
+      });
+    })();
 
     function showWhatsNewIfNeeded() {
       let seenVer = '';
@@ -9936,7 +9985,14 @@ Ad Soyad: ${name}`
         sh = loadedFotoImg.width / dstRatio;
         sy = (loadedFotoImg.height - sh) / 2;
       }
+      const br = document.getElementById('fotoBrightnessRange')?.value || '100';
+      const ct = document.getElementById('fotoContrastRange')?.value || '100';
+      ctx.filter = `brightness(${br}%) contrast(${ct}%)`;
       ctx.drawImage(loadedFotoImg, sx, sy, sw, sh, 0, 0, tw, th);
+      ctx.filter = 'none';
+      const guideEl = document.getElementById('fotoGuideOverlay');
+      const guideChk = document.getElementById('fotoGuideOverlayChk');
+      if (guideEl) guideEl.classList.toggle('hidden', !(guideChk && guideChk.checked));
 
       let q = 0.92;
       let dataUrl = canvas.toDataURL('image/jpeg', q);
@@ -9969,6 +10025,20 @@ Ad Soyad: ${name}`
       };
       reader.readAsDataURL(file);
     });
+    document.getElementById('fotoBrightnessRange')?.addEventListener('input', (e) => {
+      const v = document.getElementById('fotoBrightnessVal');
+      if (v) v.textContent = e.target.value + '%';
+      processFotoCanvas();
+    });
+    document.getElementById('fotoContrastRange')?.addEventListener('input', (e) => {
+      const v = document.getElementById('fotoContrastVal');
+      if (v) v.textContent = e.target.value + '%';
+      processFotoCanvas();
+    });
+    document.getElementById('fotoGuideOverlayChk')?.addEventListener('change', (e) => {
+      const g = document.getElementById('fotoGuideOverlay');
+      if (g && loadedFotoImg) g.classList.toggle('hidden', !e.target.checked);
+    });
     ['fotoPresetSelect', 'fotoMaxKbSelect'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('change', processFotoCanvas);
@@ -9989,6 +10059,11 @@ Ad Soyad: ${name}`
         canvas.classList.add('hidden');
       }
       document.getElementById('fotoClearBtn')?.classList.add('hidden');
+      document.getElementById('fotoGuideOverlay')?.classList.add('hidden');
+      const brEl = document.getElementById('fotoBrightnessRange'); if (brEl) brEl.value = '100';
+      const ctEl = document.getElementById('fotoContrastRange'); if (ctEl) ctEl.value = '100';
+      const brVal = document.getElementById('fotoBrightnessVal'); if (brVal) brVal.textContent = '100%';
+      const ctVal = document.getElementById('fotoContrastVal'); if (ctVal) ctVal.textContent = '100%';
       document.getElementById('fotoEmptyState')?.classList.remove('hidden');
       const dlBtn = document.getElementById('fotoDownloadBtn');
       if (dlBtn) dlBtn.disabled = true;
