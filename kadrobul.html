@@ -5642,6 +5642,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
 
       const TAP_TOUR_STEPS = [
       { icon: 'briefcase', title: 'İlanlar & Geri Sayım', desc: 'Profiline uyan tüm kamu ilanlarını Uygunsun, Kontrol Et veya Uymuyor olarak görür; yaklaşan son başvuru günlerini takip edersin.' },
+      { icon: 'rss', title: 'Canlı Akış Haberleri & Bildirim', desc: 'Basından düşen KPSS haberlerini gruplar; Takibe Al dediğin kurumlar için yeni ilan veya haber çıkınca telefonuna bildirim gönderir.' },
       { icon: 'sliders-horizontal', title: 'Profilim & Kişisel Alarmlar', desc: 'Sol panelden bilgilerini güncelledikçe tüm eşleşmeler anında yenilenir; kendi özel alarm kurallarını kaydedebilirsin.' },
       { icon: 'bar-chart-3', title: 'Atlas & Türkiye Haritası', desc: 'Harita üzerinden şehir seçip kadro yoğunluğunu görür, Canlı Puan Simülatörü ile farklı puan senaryolarını test edersin.' },
       { icon: 'calculator', title: 'Puan & Çalışma Takibi', desc: 'GY–GK netlerinden tahmini KPSS puanı hesaplar, deneme grafiğini çizer ve konu çalışma ilerlemeni takip edersin.' },
@@ -5685,7 +5686,16 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       { icon: 'repeat', title: 'Aralıklı Konu Tekrar Planlayıcı', desc: 'Çalıştığın konular için 3, 7 ve 21 günlük tekrar tarihlerini otomatik planlar.' },
       { icon: 'award', title: 'Görevde Yükselme & Unvan Değişikliği', desc: '4/A ve 4/B personelin şeflik, müdürlük ve unvan değişikliği sınav şartlarını özetler.' },
       { icon: 'trophy', title: 'Motivasyon & İlerleme Rozetleri', desc: 'Hazırlık adımlarını tamamladıkça rozetlerini açıp günlük motivasyonunu korumanı sağlar.' },
-      { icon: 'calendar-x-2', title: '4/B İstifa & 1 Yıl Bekleme Hesaplayıcı', desc: '4/B sözleşmeden ayrılma tarihine göre yeniden başvuru tarihini ve Ek-1 istisnalarını hesaplar.' }
+      { icon: 'calendar-x-2', title: '4/B İstifa & 1 Yıl Bekleme Hesaplayıcı', desc: '4/B sözleşmeden ayrılma tarihine göre yeniden başvuru tarihini ve Ek-1 istisnalarını hesaplar.' },
+      { icon: 'line-chart', title: 'Puan Grafiği & Kıyaslama', desc: 'KPSS puanını hedef kurumların geçmiş taban puanları ve aktif ilan alt sınırlarıyla grafikte karşılaştırır.' },
+      { icon: 'wallet', title: 'Başvuru & Mülakat Masrafı', desc: 'Sağlık raporu, noter, fotoğraf, ulaşım ve konaklama giderlerini %15 yedek payıyla birlikte hesaplar.' },
+      { icon: 'flame', title: 'Branş Analiz & Isı Haritası', desc: 'Türkçe, Matematik, Tarih, Coğrafya ve Vatandaşlık netlerini izler; zayıf dersten tek tıkla Mini Test açar.' },
+      { icon: 'user-check', title: 'İlk 30 Saniye & Beden Dili', desc: 'Mülakat giriş anı, duruş, göz teması ve zor sorularda toparlama cümlelerini kartlar hâlinde sunar.' },
+      { icon: 'file-text', title: 'Kuruma Özel Mülakat Dosyası', desc: 'Seçtiğin kurum ve kadro için tek sayfalık mülakat hazırlık dosyasını oluşturur, yazdırır veya PDF indirir.' },
+      { icon: 'image', title: 'Fotoğraf Kırpıcı & KB Küçültücü', desc: 'Kariyer Kapısı ve ÖSYM yüklemeleri için vesikalık fotoğrafını 3:4 veya 1:1 kırpar, 100–500 KB arasına düşürür.' },
+      { icon: 'git-compare', title: '4/A vs 4/B Karar Rehberi', desc: 'Puan yanması, 4/B’den 4/A’ya geçiş, 1 yıl istifa cezası ve 3+1 kuralı senaryolarını örneklerle açıklar.' },
+      { icon: 'share-2', title: 'Grup Paylaşım (WhatsApp / X)', desc: 'Aktif ilanları arkadaşlarınla veya KPSS çalışma gruplarıyla paylaşmak için hazır özet duyuru metni üretir.' },
+      { icon: 'hash', title: 'Nitelik Kodları Rehberi', desc: '4001, 3001, 2001, 6225, 7225 gibi ÖSYM tercih nitelik kodlarının anlamlarını ve şartlarını aramanı sağlar.' }
     ];
     let tapTourIdx = 0;
 
