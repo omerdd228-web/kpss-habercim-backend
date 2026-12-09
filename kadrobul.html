@@ -2342,7 +2342,8 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-            <div class="p-4 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 flex flex-col items-center justify-center min-h-[220px]">
+            <div class="relative p-4 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 flex flex-col items-center justify-center min-h-[220px]">
+              <button id="fotoClearBtn" type="button" aria-label="Fotoğrafı kaldır" title="Fotoğrafı Kaldır" style="touch-action: manipulation;" class="hidden absolute top-2 right-2 w-7 h-7 bg-transparent border-0 shadow-none text-zinc-500 hover:text-rose-600 active:scale-95 flex items-center justify-center text-sm font-bold transition cursor-pointer z-10">✕</button>
               <canvas id="fotoPreviewCanvas" class="max-h-56 rounded-xl shadow-sm border border-zinc-200 hidden"></canvas>
               <div id="fotoEmptyState" class="text-center text-xs text-zinc-400">Önizleme için yukarıdan bir vesikalık fotoğraf seç.</div>
             </div>
@@ -5852,12 +5853,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.09-v13';
+    const APP_RELEASE_VERSION = '2026.12.09-v14';
     const APP_CHANGELOG_ITEMS = [
-      'Profiline (%100) uyan yeni resmî ilan çıktığında ve son başvuru gününe 24 saat kala otomatik telefon bildirimi eklendi.',
-      'Her ilanın içine özel "Unutulmaması Gereken Belgeler" tik listesi konuldu.',
-      'İlan detayından tek dokunuşla "Taban Puanı Gör (Atlas)" ve "Mülakat Dosyası" geçişi eklendi.',
-      'Canlı Akış ayrı sekmeye alındı ve tüm ilan bilgileri resmî kaynaklara göre güncellendi.'
+      'Fotoğraf boyutlandırıcıya yüklenen resmi tek dokunuşla silip yenisini seçmek için ✕ (Kaldır) butonu eklendi.'
     ];
 
     function closeWhatsNewOverlay(e) {
@@ -9951,6 +9949,7 @@ Ad Soyad: ${name}`
 
       readyFotoDataUrl = dataUrl;
       canvas.classList.remove('hidden');
+      document.getElementById('fotoClearBtn')?.classList.remove('hidden');
       if (empty) empty.classList.add('hidden');
       if (dlBtn) dlBtn.disabled = false;
       if (info) {
@@ -9974,6 +9973,33 @@ Ad Soyad: ${name}`
       const el = document.getElementById(id);
       if (el) el.addEventListener('change', processFotoCanvas);
     });
+    function clearFotoSelection(e) {
+      if (e) {
+        if (e.type === 'touchend') e.preventDefault();
+        e.stopPropagation();
+      }
+      loadedFotoImg = null;
+      readyFotoDataUrl = '';
+      const inp = document.getElementById('fotoFileInput');
+      if (inp) inp.value = '';
+      const canvas = document.getElementById('fotoPreviewCanvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvas.classList.add('hidden');
+      }
+      document.getElementById('fotoClearBtn')?.classList.add('hidden');
+      document.getElementById('fotoEmptyState')?.classList.remove('hidden');
+      const dlBtn = document.getElementById('fotoDownloadBtn');
+      if (dlBtn) dlBtn.disabled = true;
+      const info = document.getElementById('fotoInfoBox');
+      if (info) info.textContent = 'Fotoğraf seçildiğinde çıktı boyutu (px) ve dosya büyüklüğü (KB) burada görünür; tüm işlem yalnızca kendi cihazında yapılır.';
+      showToast('Fotoğraf kaldırıldı, yeni fotoğraf seçebilirsin.');
+    }
+
+    document.getElementById('fotoClearBtn')?.addEventListener('click', clearFotoSelection);
+    document.getElementById('fotoClearBtn')?.addEventListener('touchend', clearFotoSelection, { passive: false });
+
     const fotoDownloadBtn = document.getElementById('fotoDownloadBtn');
     if (fotoDownloadBtn) fotoDownloadBtn.addEventListener('click', () => {
       if (!readyFotoDataUrl) return;
