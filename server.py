@@ -691,15 +691,18 @@ def check_and_notify_push() -> int:
     expired_endpoints = []
     for endpoint, sub in list(PUSH_SUBS.items()):
         keywords = [k.strip().lower() for k in sub.get("keywords", []) if k and len(k.strip()) >= 3]
-        notify_all_news = bool(sub.get("notify_all_news", False))
+        if not keywords:
+            continue
         sent_keys = set(sub.get("sent_keys", []))
+        sent_titles = set(sub.get("sent_titles", []))
         sub_obj = sub.get("subscription") or {}
         if not sub_obj.get("endpoint"):
             continue
 
         for p in postings:
             p_key = (p.get("officialUrl") or p.get("id") or "").strip()
-            if not p_key or p_key in sent_keys:
+            norm_title = re.sub(r"[^a-zçğıöşü0-9]", "", (p.get("institution") or p.get("title") or "").lower())[:45]
+            if not p_key or p_key in sent_keys or (norm_title and norm_title in sent_titles):
                 continue
             source = p.get("source", "")
             hay = f"{p.get('institution', '')} {p.get('title', '')}".lower()
@@ -711,8 +714,7 @@ def check_and_notify_push() -> int:
                     matched_kw = kw
                     break
 
-            should_send = bool(matched_kw) or (notify_all_news and source == "Canlı Akış")
-            if should_send:
+            if matched_kw:
                 badge = "Resmî İlan" if source != "Canlı Akış" else "Canlı Akış"
                 inst = p.get("institution") or "Kamu Alımı"
                 title = f"{badge}: {inst[:70]}"
@@ -721,12 +723,15 @@ def check_and_notify_push() -> int:
                 res = send_web_push(sub_obj, title, body[:160], link)
                 if res == "ok":
                     sent_keys.add(p_key)
+                    if norm_title:
+                        sent_titles.add(norm_title)
                     sent_count += 1
                 elif res == "expired":
                     expired_endpoints.append(endpoint)
                     break
 
         sub["sent_keys"] = list(sent_keys)[-300:]
+        sub["sent_titles"] = list(sent_titles)[-300:]
 
     for ep in expired_endpoints:
         PUSH_SUBS.pop(ep, None)

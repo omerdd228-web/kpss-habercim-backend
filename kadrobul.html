@@ -572,10 +572,6 @@
                   <button id="pushEnableBtn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition">Telefona Bildirimi Aç</button>
                   <button id="pushTestBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-100 text-sky-800 border border-sky-300 text-xs font-semibold transition">Test Bildirimi Gönder</button>
                 </div>
-                <label class="inline-flex items-center gap-2 text-[11px] text-sky-900 cursor-pointer select-none">
-                  <input id="pushNotifyAllNews" type="checkbox" class="rounded border-sky-300 text-sky-600" />
-                  <span>Sadece takiptekiler değil, tüm yeni <strong>Canlı Akış</strong> haberlerini de telefonuma gönder</span>
-                </label>
                 <div class="text-[10px] text-sky-700 leading-relaxed">
                   <strong>iPhone (Safari) notu:</strong> Bildirimlerin çalışması için önce paylaş menüsünden <strong>Ana Ekrana Ekle</strong> yapıp uygulamayı ana ekrandan açmalısın.
                 </div>
@@ -7733,7 +7729,7 @@ Ad Soyad: ${name}`
     async function syncPushSubscriptionToServer(showFeedback = true) {
       if (!currentPushSub) return;
       const base = getPushApiBase();
-      const allNews = localStorage.getItem(PUSH_ALL_NEWS_KEY) === '1';
+      const allNews = false;
       const keywords = getNewsWatchlist().map(w => w.keyword).filter(Boolean);
       try {
         const res = await fetch(base + '/api/push/subscribe', {
