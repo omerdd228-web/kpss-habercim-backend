@@ -1424,7 +1424,96 @@
             </div>
           </div>
           <div id="mehilSummaryBox" class="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-900"></div>
+
+          <!-- Güvenlik Soruşturması & Evrak Teslim Sayacı -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600"></i>
+                Tebligat, Evrak Teslim & Güvenlik Soruşturması Sayacı
+              </h3>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Otomatik Takip</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label for="atamaDocDeadlineInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Evrak Teslim Son Tarihi</label>
+                <input id="atamaDocDeadlineInput" type="date" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold" />
+              </div>
+              <div>
+                <label for="atamaSecStartInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Soruşturma / Arşiv Başlangıcı</label>
+                <input id="atamaSecStartInput" type="date" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold" />
+              </div>
+              <div>
+                <label for="atamaSecTypeSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">Kurum / İşlem Türü</label>
+                <select id="atamaSecTypeSelect" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold">
+                  <option value="arsiv">Arşiv Araştırması (30-45 gün)</option>
+                  <option value="guvenlik">Güvenlik Soruşturması (45-75 gün)</option>
+                  <option value="ozel">Yoğun / Özel Kurum (60-90 gün)</option>
+                </select>
+              </div>
+            </div>
+            <div id="atamaSecSummaryBox" class="text-xs text-slate-700"></div>
+          </div>
+
           <div id="postStepsList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- Yedek Sıra & Feragat İhtimali Takipçisi -->
+      <section id="tab-yedektakip" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
+                <i data-lucide="list-ordered" class="w-5 h-5 text-amber-600"></i>
+                Yedek Sıra & Feragat İhtimali Takipçisi
+              </h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Açıktan ve sözleşmeli alımlarda yedek sıranı, önceki alımlardaki feragat oranını ve şu ana kadar çağrılan aday sayısını girerek sıra gelme ihtimalini hesapla.</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Canlı Simülatör</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="lg:col-span-2">
+              <label for="ytKurumInput" class="block text-[11px] font-semibold text-zinc-600 mb-1">Kurum / İlan Adı</label>
+              <input id="ytKurumInput" type="text" placeholder="Örn: Adalet Bakanlığı Zabıt Katibi" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium" />
+            </div>
+            <div>
+              <label for="ytAsilInput" class="block text-[11px] font-semibold text-zinc-600 mb-1">Asıl Kontenjan</label>
+              <input id="ytAsilInput" type="number" min="1" max="5000" value="40" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div>
+              <label for="ytSiraInput" class="block text-[11px] font-semibold text-zinc-600 mb-1">Senin Yedek Sıran</label>
+              <input id="ytSiraInput" type="number" min="1" max="5000" value="6" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div>
+              <label for="ytCagrilanInput" class="block text-[11px] font-semibold text-zinc-600 mb-1">Çağrılan / Feragat Eden</label>
+              <input id="ytCagrilanInput" type="number" min="0" max="5000" value="2" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold" />
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200/80">
+            <div class="flex items-center gap-3 flex-wrap">
+              <label for="ytFeragatPctInput" class="text-xs font-semibold text-zinc-700">Tahmini Feragat Oranı (%):</label>
+              <input id="ytFeragatPctInput" type="number" min="1" max="80" value="20" class="w-20 rounded-xl border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-bold text-center" />
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="setYtFeragatPreset(10)" class="px-2 py-1 rounded-lg bg-white border border-zinc-200 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-100">%10 Düşük</button>
+                <button type="button" onclick="setYtFeragatPreset(20)" class="px-2 py-1 rounded-lg bg-white border border-zinc-200 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-100">%20 Orta</button>
+                <button type="button" onclick="setYtFeragatPreset(35)" class="px-2 py-1 rounded-lg bg-white border border-zinc-200 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-100">%35 Yüksek</button>
+              </div>
+            </div>
+            <button type="button" id="ytSaveRecordBtn" onclick="saveYedekRecord()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
+              <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+              Listeme Kaydet
+            </button>
+          </div>
+
+          <div id="ytResultBox" class="p-4 rounded-2xl border text-xs"></div>
+
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold text-zinc-700 uppercase tracking-wider">Kayıtlı Yedek Takiplerim</h3>
+            <div id="ytSavedList" class="space-y-2"></div>
+          </div>
         </div>
       </section>
 
@@ -2998,6 +3087,10 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     <button data-tab="atama" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="milestone" class="w-4 h-4"></i>
       <span>Atama</span>
+    </button>
+    <button data-tab="yedektakip" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="list-ordered" class="w-4 h-4"></i>
+      <span>Yedek Takip</span>
     </button>
     <button data-tab="mevzuat" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="landmark" class="w-4 h-4"></i>
@@ -6118,6 +6211,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       { icon: 'file-text', title: 'Kuruma Özel Mülakat Dosyası', desc: 'Seçtiğin kurum ve kadro için tek sayfalık mülakat hazırlık dosyasını oluşturur, yazdırır veya PDF indirir.' },
       { icon: 'folder-kanban', title: 'Evrak & Fotoğraf Atölyesi', desc: 'Tek sekmede PDF/belge birleştirme, vesikalık fotoğraf kırpma (100–500 KB) ve e-Devlet barkod doğrulama adımlarına ulaşabilirsin.' },
       { icon: 'git-compare', title: '4/A vs 4/B Karar Rehberi', desc: 'Puan yanması, 4/B’den 4/A’ya geçiş, 1 yıl istifa cezası ve 3+1 kuralı senaryolarını örneklerle açıklar.' },
+      { icon: 'list-ordered', title: 'Yedek Sıra & Feragat Takipçisi', desc: 'Açıktan veya sözleşmeli alımlarda yedek sıranı ve tahmini feragat oranını girerek çağrılma ihtimalini hesapla; +1 Çağrıldı ile ilerlemeyi takip et.' },
       { icon: 'share-2', title: 'Grup Paylaşım (WhatsApp / X)', desc: 'Aktif ilanları arkadaşlarınla veya KPSS çalışma gruplarıyla paylaşmak için hazır özet duyuru metni üretir.' }
     ];
     let tapTourIdx = 0;
@@ -6151,11 +6245,13 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v45';
+    const APP_RELEASE_VERSION = '2026.12.10-v46';
     const APP_CHANGELOG_ITEMS = [
       {
         date: '10 Aralık 2026',
         items: [
+          'Yedek Sıra & Feragat İhtimali Takipçisi: Açıktan ve sözleşmeli alımlarda yedek sıranı, kurumun feragat oranını ve çağrılan adayları girerek sıra gelme olasılığını canlı takip edebilirsin.',
+          'Atama Sekmesine Tebligat & Güvenlik Soruşturması Sayacı: Evrak teslim son tarihi ve arşiv/güvenlik soruşturması başlangıç tarihine göre kalan gün ve tahmini sonuç aralığı eklendi.',
           'KPSS Sınav Sabahı Çıkış Planlayıcısı: ÖSYM kapı kapanışı (10:00 / 14:30) kuralına göre geriye doğru uyanış, kesin evden çıkış, bina varış saati, risk uyarıları ve .ics takvim alarmı eklendi.',
           'Favori Sekme Sabitleme (Yıldızlama): Alt menüdeki herhangi bir sekmenin yanındaki ☆ simgesine basarak o sekmeyi İlanlar\'ın hemen yanına sabitleyebilirsin.',
           'Sunucu İlan Değişiklik Radarı: Kurumlar son başvuru tarihini veya kontenjanı güncellediğinde ilan kartında rozet ve telefon bildirimi gösterilir.',
@@ -7172,6 +7268,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     document.getElementById('trendRoleSelect').addEventListener('change', renderTrend);
 
     function renderAtama() {
+      renderAtamaSecTracker();
       const box = document.getElementById('postStepsList');
       const mehilBox = document.getElementById('mehilSummaryBox');
       const dateInp = document.getElementById('postPlaceDateInput');
@@ -7206,6 +7303,228 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       saveState();
       renderAtama();
     };
+    
+    const ATAMA_SEC_STORAGE_KEY = 'kpss_atama_tracker_v1';
+    function computeAtamaSecStatus(cfg, nowMs) {
+      const today = nowMs || Date.now();
+      const typeMap = {
+        arsiv: { label: 'Arşiv Araştırması', minDays: 30, maxDays: 45 },
+        guvenlik: { label: 'Güvenlik Soruşturması', minDays: 45, maxDays: 75 },
+        ozel: { label: 'Yoğun / Özel Kurum', minDays: 60, maxDays: 90 }
+      };
+      const meta = typeMap[cfg.secType] || typeMap.arsiv;
+      let docDaysLeft = null;
+      if (cfg.docDeadline) {
+        const dl = new Date(cfg.docDeadline + 'T23:59:59').getTime();
+        docDaysLeft = Math.ceil((dl - today) / 86400000);
+      }
+      let secElapsedDays = null;
+      let estMinDate = null;
+      let estMaxDate = null;
+      let pct = 0;
+      if (cfg.secStart) {
+        const st = new Date(cfg.secStart + 'T00:00:00').getTime();
+        secElapsedDays = Math.max(0, Math.floor((today - st) / 86400000));
+        estMinDate = new Date(st + meta.minDays * 86400000).toLocaleDateString('tr-TR');
+        estMaxDate = new Date(st + meta.maxDays * 86400000).toLocaleDateString('tr-TR');
+        pct = Math.min(100, Math.round((secElapsedDays / meta.maxDays) * 100));
+      }
+      return { meta, docDaysLeft, secElapsedDays, estMinDate, estMaxDate, pct };
+    }
+
+    function loadAtamaTracker() {
+      try { return JSON.parse(localStorage.getItem(ATAMA_SEC_STORAGE_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function saveAtamaTracker(obj) {
+      try { localStorage.setItem(ATAMA_SEC_STORAGE_KEY, JSON.stringify(obj)); } catch (e) {}
+    }
+
+    function renderAtamaSecTracker() {
+      const docEl = document.getElementById('atamaDocDeadlineInput');
+      const secEl = document.getElementById('atamaSecStartInput');
+      const typEl = document.getElementById('atamaSecTypeSelect');
+      const sumEl = document.getElementById('atamaSecSummaryBox');
+      if (!docEl || !secEl || !typEl || !sumEl) return;
+      const saved = loadAtamaTracker();
+      if (saved.docDeadline && !docEl.value) docEl.value = saved.docDeadline;
+      if (saved.secStart && !secEl.value) secEl.value = saved.secStart;
+      if (saved.secType) typEl.value = saved.secType;
+
+      const cfg = {
+        docDeadline: docEl.value || '',
+        secStart: secEl.value || '',
+        secType: typEl.value || 'arsiv'
+      };
+      saveAtamaTracker(cfg);
+      const st = computeAtamaSecStatus(cfg);
+      const parts = [];
+      if (st.docDaysLeft !== null) {
+        const badge = st.docDaysLeft < 0
+          ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">Evrak teslim süresi ${Math.abs(st.docDaysLeft)} gün geçti!</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">Evrak teslimine ${st.docDaysLeft} gün kaldı</span>`;
+        parts.push(`<div class="flex items-center gap-2 flex-wrap"><strong>Evrak Teslimi:</strong> ${badge}</div>`);
+      }
+      if (st.secElapsedDays !== null) {
+        parts.push(`
+          <div class="space-y-1.5 mt-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span><strong>${st.meta.label}:</strong> ${st.secElapsedDays}. günündesin</span>
+              <span class="text-slate-500">Tahmini sonuç: ${st.estMinDate} – ${st.estMaxDate}</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+              <div class="h-full bg-indigo-600 rounded-full transition-all" style="width:${st.pct}%"></div>
+            </div>
+          </div>
+        `);
+      }
+      if (!parts.length) {
+        sumEl.innerHTML = '<span class="text-slate-500">Evrak teslim son tarihini ve soruşturma başlangıcını seçtiğinde kalan gün sayacı ve tahmini tebligat aralığı burada görünür.</span>';
+      } else {
+        sumEl.innerHTML = parts.join('');
+      }
+    }
+
+    ['atamaDocDeadlineInput', 'atamaSecStartInput', 'atamaSecTypeSelect'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', renderAtamaSecTracker);
+    });
+
+    const YEDEK_STORAGE_KEY = 'kpss_yedek_takip_v1';
+    function computeYedekIhtimal(cfg) {
+      const asil = Math.max(1, parseInt(cfg.asil, 10) || 40);
+      const sira = Math.max(1, parseInt(cfg.sira, 10) || 1);
+      const parsedCag = parseInt(cfg.cagrilan, 10);
+      const cagrilan = Math.max(0, Number.isFinite(parsedCag) ? parsedCag : 0);
+      const feragatPct = Math.max(1, Math.min(80, parseInt(cfg.feragatPct, 10) || 20));
+
+      const kalanSira = Math.max(0, sira - cagrilan);
+      const tahminiToplamFeragat = Math.round(asil * (feragatPct / 100));
+      const tahminiKalanFeragat = Math.max(0, tahminiToplamFeragat - cagrilan);
+      const ihtimalPct = kalanSira === 0
+        ? 100
+        : Math.min(99, Math.round((tahminiKalanFeragat / kalanSira) * 100));
+
+      let statusText = 'Düşük / Sürpriz İhtimal';
+      let tone = 'rose';
+      if (kalanSira === 0) {
+        statusText = 'Sıra Sende / Çağrı Bekleniyor';
+        tone = 'emerald';
+      } else if (tahminiKalanFeragat >= kalanSira) {
+        statusText = 'Yüksek İhtimal (Tahmini feragat sıranı karşılıyor)';
+        tone = 'emerald';
+      } else if (ihtimalPct >= 55) {
+        statusText = 'Orta-Yüksek İhtimal';
+        tone = 'amber';
+      }
+      return { asil, sira, cagrilan, feragatPct, kalanSira, tahminiToplamFeragat, tahminiKalanFeragat, ihtimalPct, statusText, tone };
+    }
+
+    function loadYedekRecords() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(YEDEK_STORAGE_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function saveYedekRecords(arr) {
+      try { localStorage.setItem(YEDEK_STORAGE_KEY, JSON.stringify(arr)); } catch (e) {}
+    }
+
+    window.setYtFeragatPreset = function(pct) {
+      const el = document.getElementById('ytFeragatPctInput');
+      if (el) {
+        el.value = pct;
+        renderYedekTakip();
+      }
+    };
+
+    window.saveYedekRecord = function() {
+      const kurum = (document.getElementById('ytKurumInput')?.value || '').trim() || 'İsimsiz Kurum İlanı';
+      const asil = parseInt(document.getElementById('ytAsilInput')?.value || '40', 10) || 40;
+      const sira = parseInt(document.getElementById('ytSiraInput')?.value || '6', 10) || 6;
+      const parsedCag = parseInt(document.getElementById('ytCagrilanInput')?.value || '0', 10);
+      const cagrilan = Number.isFinite(parsedCag) ? parsedCag : 0;
+      const feragatPct = parseInt(document.getElementById('ytFeragatPctInput')?.value || '20', 10) || 20;
+      const list = loadYedekRecords();
+      list.unshift({ id: 'yt_' + Date.now(), kurum, asil, sira, cagrilan, feragatPct });
+      saveYedekRecords(list.slice(0, 20));
+      showToast('Yedek kaydın listeye eklendi.');
+      renderYedekTakip();
+    };
+
+    window.bumpYedekCalled = function(id) {
+      const list = loadYedekRecords();
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      item.cagrilan = (parseInt(item.cagrilan, 10) || 0) + 1;
+      saveYedekRecords(list);
+      renderYedekTakip();
+    };
+
+    window.deleteYedekRecord = function(id) {
+      const list = loadYedekRecords().filter(x => x.id !== id);
+      saveYedekRecords(list);
+      renderYedekTakip();
+    };
+
+    function renderYedekTakip() {
+      const box = document.getElementById('ytResultBox');
+      const listEl = document.getElementById('ytSavedList');
+      if (!box || !listEl) return;
+
+      const calc = computeYedekIhtimal({
+        asil: document.getElementById('ytAsilInput')?.value,
+        sira: document.getElementById('ytSiraInput')?.value,
+        cagrilan: document.getElementById('ytCagrilanInput')?.value,
+        feragatPct: document.getElementById('ytFeragatPctInput')?.value
+      });
+
+      const toneClasses = {
+        emerald: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+        amber: 'bg-amber-50 border-amber-200 text-amber-900',
+        rose: 'bg-rose-50 border-rose-200 text-rose-900'
+      }[calc.tone];
+
+      box.className = 'p-4 rounded-2xl border text-xs ' + toneClasses;
+      box.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-extrabold">${calc.statusText} — Tahmini Olasılık: %${calc.ihtimalPct}</div>
+            <p class="mt-1 opacity-90">Önünde kalan yedek: <strong>${calc.kalanSira} kişi</strong> | %${calc.feragatPct} feragat varsayımıyla beklenen toplam boşalma: <strong>${calc.tahminiToplamFeragat}</strong> (kalan tahmini feragat: <strong>${calc.tahminiKalanFeragat}</strong>).</p>
+          </div>
+          <div class="text-2xl font-black tracking-tight">%${calc.ihtimalPct}</div>
+        </div>
+      `;
+
+      const records = loadYedekRecords();
+      if (!records.length) {
+        listEl.innerHTML = '<div class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200/80 text-xs text-zinc-500">Henüz kayıtlı yedek listen yok. Yukarıdan kurum bilgilerini girip "Listeme Kaydet" butonuna basabilirsin.</div>';
+      } else {
+        listEl.innerHTML = records.map(r => {
+          const rc = computeYedekIhtimal(r);
+          return `
+            <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-zinc-900">${r.kurum}</div>
+                <div class="text-[11px] text-zinc-600 mt-0.5">Asıl: ${rc.asil} • Sıran: ${rc.sira}. yedek • Çağrılan: ${rc.cagrilan} • Kalan: <strong>${rc.kalanSira}</strong> • İhtimal: <strong>%${rc.ihtimalPct}</strong></div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="bumpYedekCalled('${r.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">+1 Çağrıldı</button>
+                <button type="button" onclick="deleteYedekRecord('${r.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-zinc-200 text-zinc-600 hover:text-rose-600 text-[11px] font-semibold">Sil</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    }
+
+    ['ytAsilInput', 'ytSiraInput', 'ytCagrilanInput', 'ytFeragatPctInput'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', renderYedekTakip);
+    });
+    renderYedekTakip();
+    renderAtamaSecTracker();
+
     document.getElementById('postPlaceDateInput').addEventListener('change', (e) => {
       state.postPlaceDate = e.target.value;
       saveState();
@@ -10755,7 +11074,7 @@ ${url}`;
       'ilanlar', 'canliakis', 'tercih', 'basvurularim', 'evrak', 'kodbul', 'karsilastir', 'puan',
       'atlas', 'duyuru', 'takvim', 'sinavsabah', 'siralama', 'trend', 'puangrafik', 'bildirim',
       'mulakatdosya', 'prova', 'rehber', 'mulakat', 'ozgecmis', 'bedendili', 'karar4ab', 'kontrol', 'iptal',
-      'butce', 'yanhaklar', 'atama', 'mevzuat', 'tayin', 'ceza4b', 'izinler', 'dilekce', 'ilkgun', 'masraf',
+      'butce', 'yanhaklar', 'atama', 'yedektakip', 'mevzuat', 'tayin', 'ceza4b', 'izinler', 'dilekce', 'ilkgun', 'masraf',
       'tasinma', 'yol', 'nobet', 'mesai', 'lojman', 'yukselme',
       'hedefnet', 'brans', 'soru', 'tekrar', 'quiz', 'pdfkitap', 'sesli', 'paylasim', 'rozet', 'kurulum'
     ];
