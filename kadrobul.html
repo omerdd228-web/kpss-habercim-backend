@@ -651,6 +651,7 @@
               <button data-filter="no_age" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 transition">Yaş Sınırsız</button>
               <button data-filter="no_yds" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 transition">YDS Şartsız</button>
               <button data-filter="ekpss" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 transition">EKPSS</button>
+              <button data-filter="upcoming" id="upcomingFilterChip" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">⏳ Yakında Açılacak (0)</button>
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5">
@@ -4601,12 +4602,37 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     }
     purgeExpiredPostings();
 
+    function daysUntilStart(startDateStr, nowMs) {
+      if (!startDateStr) return 0;
+      const now = nowMs ? new Date(nowMs) : new Date();
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const [y, m, d] = startDateStr.split('-').map(n => parseInt(n, 10));
+      if (!y || !m || !d) return 0;
+      const startMidnight = new Date(y, m - 1, d).getTime();
+      return Math.ceil((startMidnight - todayMidnight) / 86400000);
+    }
+
+    function isJobUpcoming(job, nowMs) {
+      return !!(job && job.startDate && daysUntilStart(job.startDate, nowMs) > 0);
+    }
+
     function renderJobs() {
       purgeExpiredPostings();
+      const upChip = document.getElementById('upcomingFilterChip');
+      if (upChip) {
+        const upCount = JOB_POSTINGS.filter(j => isJobUpcoming(j)).length;
+        upChip.textContent = `⏳ Yakında Açılacak (${upCount})`;
+      }
       const container = document.getElementById('jobsContainer');
       const q = state.search.trim().toLowerCase();
 
       let evaluatedJobs = JOB_POSTINGS.map(job => {
+        const upcoming = isJobUpcoming(job);
+        if (state.statusFilter === 'upcoming') {
+          if (!upcoming) return null;
+        } else {
+          if (upcoming) return null;
+        }
         const days = daysRemaining(job.endDate);
         const totalQuota = job.positions.reduce((acc, p) => acc + p.quota, 0);
 
@@ -6365,11 +6391,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v48';
+    const APP_RELEASE_VERSION = '2026.12.10-v49';
     const APP_CHANGELOG_ITEMS = [
       {
         date: '10 Aralık 2026',
         items: [
+          'Başlamamış İlanlar Ayrıldı: Başvuru tarihi henüz gelmemiş ilanlar (ör. 16 Aralık) varsayılan aktif listeden çıkarılıp "Yakında Açılacak" filtresine taşındı.',
           'KPSS Puan Geçerlilik & Tek/Çift Yıl Takipçisi: Puanının 2 yıllık geçerlilik bitiş tarihini ve A/B grubu tek/çift yıl kurallarını takip et.',
           'Kurumların Geçmiş Mülakat Soru Havuzu: Bakanlık ve kurum bazlı geçmiş sözlü sorularını filtrele, çalıştıklarını işaretle ve kendi notlarını ekle.',
           'Yedek Sıra & Feragat İhtimali Takipçisi: Açıktan ve sözleşmeli alımlarda yedek sıranı, kurumun feragat oranını ve çağrılan adayları girerek sıra gelme olasılığını canlı takip edebilirsin.',
