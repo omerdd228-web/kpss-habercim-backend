@@ -2499,6 +2499,105 @@
         </div>
       </section>
 
+      <!-- TAB: KPSS SINAV SABAHI GERİ SAYIM & ÇIKIŞ PLANLAYICISI -->
+      <section id="tab-sinavsabah" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
+                <i data-lucide="alarm-clock" class="w-5 h-5 text-rose-600"></i>
+                KPSS Sınav Sabahı Geri Sayım &amp; Çıkış Planlayıcısı
+              </h2>
+              <p class="text-xs text-zinc-500 mt-0.5">ÖSYM kapı kapanışı (<strong>10:00</strong> / <strong>14:30</strong>) kuralına göre geriye doğru kesin evden çıkış, uyanış ve bina varış saatini hesapla.</p>
+            </div>
+            <button id="ssExportIcsBtn" type="button" onclick="exportSinavSabahIcs()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-orange-600 hover:opacity-95 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 self-start">
+              <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+              <span>Takvime Alarm Ekle (.ics)</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 p-4 rounded-2xl bg-zinc-50 border border-zinc-200">
+            <div>
+              <label for="ssExamDate" class="block text-[11px] font-bold text-zinc-700 mb-1">Sınav Tarihi</label>
+              <input id="ssExamDate" type="date" class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div>
+              <label for="ssSessionSelect" class="block text-[11px] font-bold text-zinc-700 mb-1">Oturum &amp; Kapı Kapanışı</label>
+              <select id="ssSessionSelect" class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <option value="10:00">Sabah Oturumu — Sınav 10:15 (Kapı Kapanışı: 10:00)</option>
+                <option value="14:30">Öğleden Sonra — Sınav 14:45 (Kapı Kapanışı: 14:30)</option>
+              </select>
+            </div>
+            <div>
+              <label for="ssArrivalBuffer" class="block text-[11px] font-bold text-zinc-700 mb-1">Bina Önü Güvenlik &amp; Arama Payı</label>
+              <select id="ssArrivalBuffer" class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <option value="15">15 dk (Riskli — Önerilmez)</option>
+                <option value="30" selected>30 dk (Standart)</option>
+                <option value="45">45 dk (Güvenli — Önerilen)</option>
+                <option value="60">60 dk (Maksimum Tedbir)</option>
+              </select>
+            </div>
+            <div>
+              <label for="ssTravelMins" class="block text-[11px] font-bold text-zinc-700 mb-1">Normal Yol Süresi (Dakika)</label>
+              <input id="ssTravelMins" type="number" min="1" max="300" value="35" class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-bold text-zinc-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div>
+              <label for="ssTrafficBuffer" class="block text-[11px] font-bold text-zinc-700 mb-1">Sınav Sabahı Trafik / Aktarma Payı (Dk)</label>
+              <input id="ssTrafficBuffer" type="number" min="0" max="120" value="20" class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-bold text-zinc-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div>
+              <label for="ssPrepMins" class="block text-[11px] font-bold text-zinc-700 mb-1">Uyanış &amp; Kahvaltı Hazırlık Süresi (Dk)</label>
+              <input id="ssPrepMins" type="number" min="15" max="180" value="45" class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-bold text-zinc-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+          </div>
+
+          <div id="ssRiskWarning" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 font-medium"></div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-300">
+              <div class="text-[11px] font-bold text-rose-700 uppercase">Evden Kesin Çıkış</div>
+              <div id="ssExitTimeOut" class="text-2xl font-extrabold text-rose-900 tabular-nums mt-1">--:--</div>
+              <div id="ssExitDayNote" class="text-[11px] text-rose-700 mt-0.5">Hedef çıkış saati</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+              <div class="text-[11px] font-bold text-indigo-700 uppercase">Uyanma Saati</div>
+              <div id="ssWakeTimeOut" class="text-2xl font-extrabold text-indigo-900 tabular-nums mt-1">--:--</div>
+              <div class="text-[11px] text-indigo-700 mt-0.5">Hazırlık &amp; kahvaltı</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <div class="text-[11px] font-bold text-emerald-700 uppercase">Bina Önü Varış</div>
+              <div id="ssArriveTimeOut" class="text-2xl font-extrabold text-emerald-900 tabular-nums mt-1">--:--</div>
+              <div class="text-[11px] text-emerald-700 mt-0.5">Kimlik &amp; arama sırası</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-zinc-900 text-white border border-zinc-700">
+              <div class="text-[11px] font-bold text-zinc-300 uppercase">Çıkışa Kalan Süre</div>
+              <div id="ssCountdownOut" class="text-lg sm:text-xl font-extrabold text-emerald-400 tabular-nums mt-1">--</div>
+              <div id="ssDoorCloseOut" class="text-[11px] text-zinc-300 mt-0.5">Kapı kapanışı: 10:00</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl border border-zinc-200 bg-zinc-50/70 space-y-2.5">
+              <div class="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
+                <i data-lucide="clock" class="w-4 h-4 text-violet-600"></i>
+                <span>Adım Adım Sınav Sabahı Akışı</span>
+              </div>
+              <div id="ssTimelineList" class="space-y-2 text-xs"></div>
+            </div>
+            <div class="p-4 rounded-2xl border border-zinc-200 bg-zinc-50/70 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
+                  <i data-lucide="check-square" class="w-4 h-4 text-emerald-600"></i>
+                  <span>Kapıdan Çıkmadan Son Kontrol</span>
+                </span>
+                <span id="ssCheckProgress" class="text-[11px] font-bold text-emerald-700">0 / 4 hazır</span>
+              </div>
+              <div id="ssChecklistBox" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB: TOPLULUK PAYLAŞIM KARTI ÜRETİCİ -->
       <section id="tab-paylasim" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
@@ -2831,6 +2930,10 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     <button data-tab="takvim" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="calendar-clock" class="w-4 h-4"></i>
       <span>Takvim</span>
+    </button>
+    <button data-tab="sinavsabah" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="alarm-clock" class="w-4 h-4"></i>
+      <span>Sınav Sabahı</span>
     </button>
     <button data-tab="siralama" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
@@ -3712,6 +3815,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       interviewDone: {},
       notes: {},
       studyProgress: {},
+      pinnedTabs: [],
       viewedIds: [],
       stats: { activeTabs: 1, totalQuotas: 0, viewedCount: 0 }
     };
@@ -3760,6 +3864,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         if (parsed.interviewDone && typeof parsed.interviewDone === 'object') state.interviewDone = parsed.interviewDone;
         if (parsed.notes && typeof parsed.notes === 'object') state.notes = parsed.notes;
         if (parsed.studyProgress && typeof parsed.studyProgress === 'object') state.studyProgress = parsed.studyProgress;
+        if (Array.isArray(parsed.pinnedTabs)) state.pinnedTabs = parsed.pinnedTabs;
       } catch (e) { /* ignore */ }
     }
     loadPersistedState();
@@ -3778,7 +3883,8 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         examLogs: state.examLogs,
         interviewDone: state.interviewDone,
         notes: state.notes,
-        studyProgress: state.studyProgress
+        studyProgress: state.studyProgress,
+        pinnedTabs: state.pinnedTabs
       });
       try { localStorage.setItem('kpss_habercim_v3', payload); } catch (e) {}
       try { window.name = 'KPSS_HABERCIM:' + payload; } catch (e) {}
@@ -4361,6 +4467,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
           ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-purple-50 text-purple-700 border border-purple-100">Sözlü / Mülakatlı</span>`
           : `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-teal-50 text-teal-700 border border-teal-100">Mülakatsız (KPSS Sıralaması)</span>`;
 
+        const changeBadge = job.changeNote
+          ? `<span title="Sunucu değişiklik radarı" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 inline-flex items-center gap-1">🔄 ${job.changeNote}</span>`
+          : '';
         const noticeBadge = job.notice
           ? `<span title="${job.noticeNote}" class="px-2 py-0.5 rounded-md text-[11px] font-bold ${job.notice === 'Süre Uzatıldı' ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-rose-100 text-rose-800 border border-rose-300'} inline-flex items-center gap-1"><i data-lucide="bell-ring" class="w-3 h-3"></i>${job.notice}</span>`
           : '';
@@ -4423,7 +4532,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
                   <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-zinc-900 text-white">${job.source}</span>
                   <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-100 text-zinc-700">${job.contractType}</span>
                   ${interviewBadge}
-                  ${noticeBadge}
+                  ${noticeBadge}${changeBadge}
                 </div>
                 <h3 class="text-base sm:text-lg font-bold text-zinc-900">${job.institution}</h3>
                 <p class="text-xs text-zinc-500 flex flex-wrap items-center gap-2 mt-0.5">
@@ -5975,6 +6084,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       { icon: 'volume-2', title: 'Sesli İlan Dinleme', desc: 'Seçtiğin ilanın şartlarını, kontenjanını ve son gün bilgisini Türkçe sesli olarak dinleyebilirsin.' },
       { icon: 'file-text', title: 'PDF Tercih & Evrak El Kitabı', desc: 'Profilini, 30\'lu tercih sıranı, evrak hazırlık durumunu ve notlarını tek bir PDF kitapçığı olarak yazdırabilirsin.' },
       { icon: 'calendar-clock', title: 'Sınav Takvimi & Deneme Günlüğü', desc: 'Yaklaşan KPSS atama ve sınav tarihlerine geri sayımı izler, çözdüğün denemelerin net ve tahmini puan gelişimini kaydedersin.' },
+      { icon: 'alarm-clock', title: 'KPSS Sınav Sabahı Çıkış Planlayıcısı', desc: 'ÖSYM kapı kapanışı (10:00 / 14:30) kuralına göre yol, trafik ve güvenlik payını düşerek kesin evden çıkış saatini hesaplar ve .ics alarmı indirir.' },
       { icon: 'trending-up', title: 'Taban Puan Trendi', desc: 'Kadro bazlı son 3 atama döneminin taban puanlarını kendi puanınla kıyaslayıp güvenli veya riskli aralığı görürsün.' },
       { icon: 'milestone', title: 'Atama Sonrası Yol Haritası', desc: 'Kazandıktan sonraki sağlık raporu, evrak teslimi, güvenlik soruşturması ve 15 günlük mehil müddeti tarihlerini takip edersin.' },
       { icon: 'key-round', title: 'Otomatik Nitelik Kodu Bulucu', desc: 'Bölümün, sürücü belgen ve sertifikalarına göre kazandığın ÖSYM nitelik kodlarını otomatik çıkarıp açık ilanlarla eşleştirirsin.' },
@@ -6041,11 +6151,14 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v44';
+    const APP_RELEASE_VERSION = '2026.12.10-v45';
     const APP_CHANGELOG_ITEMS = [
       {
         date: '10 Aralık 2026',
         items: [
+          'KPSS Sınav Sabahı Çıkış Planlayıcısı: ÖSYM kapı kapanışı (10:00 / 14:30) kuralına göre geriye doğru uyanış, kesin evden çıkış, bina varış saati, risk uyarıları ve .ics takvim alarmı eklendi.',
+          'Favori Sekme Sabitleme (Yıldızlama): Alt menüdeki herhangi bir sekmenin yanındaki ☆ simgesine basarak o sekmeyi İlanlar\'ın hemen yanına sabitleyebilirsin.',
+          'Sunucu İlan Değişiklik Radarı: Kurumlar son başvuru tarihini veya kontenjanı güncellediğinde ilan kartında rozet ve telefon bildirimi gösterilir.',
           'Hızlı Erişim Alt Menü Sıralaması: İlanlar ilk sırada kalacak şekilde Canlı Akış, Tercihler, Takip, Evrak & Fotoğraf, Kod Bul, Kıyasla ve Puan sekmeleri en öne alındı.',
           'Evrak & Fotoğraf Atölyesi: PDF Birleştirici, Fotoğraf Kırpıcı ve e-Devlet Barkod Kontrol araçları tek sekme altında birleştirildi.',
           'Tarayıcı İçi Evrak & PDF Birleştirici: PDF, JPG, PNG ve WEBP belgelerini sunucuya yüklemeden cihaz içinde sıraya koyup tek PDF olarak indirme aracı eklendi.',
@@ -10633,6 +10746,297 @@ ${url}`;
       if (subKey === 'barkod' && typeof renderBarkod === 'function') renderBarkod();
       if (typeof lucide !== 'undefined') lucide.createIcons();
     };
+
+
+    // =========================================================================
+    // FAVORİ SEKME SABİTLEME (YILDIZLAMA)
+    // =========================================================================
+    const BASE_DOCK_ORDER = [
+      'ilanlar', 'canliakis', 'tercih', 'basvurularim', 'evrak', 'kodbul', 'karsilastir', 'puan',
+      'atlas', 'duyuru', 'takvim', 'sinavsabah', 'siralama', 'trend', 'puangrafik', 'bildirim',
+      'mulakatdosya', 'prova', 'rehber', 'mulakat', 'ozgecmis', 'bedendili', 'karar4ab', 'kontrol', 'iptal',
+      'butce', 'yanhaklar', 'atama', 'mevzuat', 'tayin', 'ceza4b', 'izinler', 'dilekce', 'ilkgun', 'masraf',
+      'tasinma', 'yol', 'nobet', 'mesai', 'lojman', 'yukselme',
+      'hedefnet', 'brans', 'soru', 'tekrar', 'quiz', 'pdfkitap', 'sesli', 'paylasim', 'rozet', 'kurulum'
+    ];
+
+    window.togglePinTab = function(tabId) {
+      if (!tabId || tabId === 'ilanlar') return;
+      if (!Array.isArray(state.pinnedTabs)) state.pinnedTabs = [];
+      const idx = state.pinnedTabs.indexOf(tabId);
+      if (idx !== -1) {
+        state.pinnedTabs.splice(idx, 1);
+        showToast('Sekme sabitlemesi kaldırıldı.');
+      } else {
+        state.pinnedTabs.push(tabId);
+        showToast('Sekme İlanlar yanına sabitlendi!');
+      }
+      saveState();
+      renderPinnedDockOrder();
+    };
+
+    function renderPinnedDockOrder() {
+      const nav = document.getElementById('bottomDockNav');
+      if (!nav) return;
+      const pinned = Array.isArray(state.pinnedTabs) ? state.pinnedTabs : [];
+      const pinnedSet = new Set(pinned);
+      const btns = Array.from(nav.querySelectorAll('button.nav-tab[data-tab]'));
+      const btnMap = new Map();
+      btns.forEach(btn => {
+        const tid = btn.getAttribute('data-tab');
+        btnMap.set(tid, btn);
+        if (tid !== 'ilanlar') {
+          let star = btn.querySelector('.pin-star-btn');
+          if (!star) {
+            star = document.createElement('span');
+            star.className = 'pin-star-btn ml-0.5 text-[11px] leading-none opacity-75 hover:opacity-100 cursor-pointer select-none';
+            star.setAttribute('role', 'button');
+            star.setAttribute('title', 'Başa Sabitle / Kaldır');
+            star.addEventListener('click', (e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              window.togglePinTab(tid);
+            });
+            btn.appendChild(star);
+          }
+          const isPinned = pinnedSet.has(tid);
+          star.textContent = isPinned ? '★' : '☆';
+          star.style.color = isPinned ? '#fbbf24' : '';
+        }
+      });
+      const orderedIds = [
+        'ilanlar',
+        ...pinned.filter(id => id !== 'ilanlar' && btnMap.has(id)),
+        ...BASE_DOCK_ORDER.filter(id => id !== 'ilanlar' && !pinnedSet.has(id) && btnMap.has(id))
+      ];
+      orderedIds.forEach(id => {
+        const b = btnMap.get(id);
+        if (b) nav.appendChild(b);
+      });
+    }
+
+    // =========================================================================
+    // KPSS SINAV SABAHI GERİ SAYIM & ÇIKIŞ PLANLAYICISI
+    // =========================================================================
+    const SS_STORAGE_KEY = 'kpss_sinav_sabah_v1';
+    const SS_CHECK_ITEMS = [
+      { id: 'giris_belgesi', label: 'Sınav Giriş Belgesi (renkli veya net siyah-beyaz çıktı)' },
+      { id: 'kimlik', label: 'Geçerli Fotoğraflı T.C. Kimlik Kartı / Nüfus Cüzdanı veya Pasaport' },
+      { id: 'su', label: 'Etiketi çıkarılmış şeffaf pet şişede su' },
+      { id: 'yasak_kontrol', label: 'Saat, küpe, yüzük, anahtar, cüzdan ve telefon evde/emanette bırakıldı' }
+    ];
+
+    function minsToHHMM(totalMins) {
+      const norm = ((totalMins % 1440) + 1440) % 1440;
+      const h = Math.floor(norm / 60);
+      const m = norm % 60;
+      return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+    }
+
+    function computeSinavSabahPlan(cfg) {
+      const [dh, dm] = (cfg.doorClose || '10:00').split(':').map(n => parseInt(n, 10) || 0);
+      const doorCloseMins = dh * 60 + dm;
+      const examStartMins = doorCloseMins + 15;
+      const arrivalBuffer = Math.max(10, Math.min(120, parseInt(cfg.arrivalBuffer, 10) || 30));
+      const travelMins = Math.max(1, Math.min(300, parseInt(cfg.travelMins, 10) || 35));
+      const parsedTraffic = parseInt(cfg.trafficBuffer, 10);
+      const trafficBuffer = Math.max(0, Math.min(120, Number.isFinite(parsedTraffic) ? parsedTraffic : 20));
+      const prepMins = Math.max(15, Math.min(180, parseInt(cfg.prepMins, 10) || 45));
+
+      const arriveMins = doorCloseMins - arrivalBuffer;
+      const exitMins = arriveMins - travelMins - trafficBuffer;
+      const wakeMins = exitMins - prepMins;
+
+      return {
+        doorCloseMins,
+        examStartMins,
+        arrivalBuffer,
+        travelMins,
+        trafficBuffer,
+        prepMins,
+        arriveMins,
+        exitMins,
+        wakeMins,
+        doorCloseHHMM: minsToHHMM(doorCloseMins),
+        examStartHHMM: minsToHHMM(examStartMins),
+        arriveHHMM: minsToHHMM(arriveMins),
+        exitHHMM: minsToHHMM(exitMins),
+        wakeHHMM: minsToHHMM(wakeMins),
+        prevNightExit: exitMins < 0
+      };
+    }
+
+    function loadSinavSabahState() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(SS_STORAGE_KEY) || '{}') || {}; } catch (e) {}
+      return {
+        examDate: saved.examDate || '2026-09-06',
+        doorClose: saved.doorClose || '10:00',
+        arrivalBuffer: saved.arrivalBuffer ?? 30,
+        travelMins: saved.travelMins ?? 35,
+        trafficBuffer: saved.trafficBuffer ?? 20,
+        prepMins: saved.prepMins ?? 45,
+        checks: saved.checks || {}
+      };
+    }
+
+    function saveSinavSabahState(st) {
+      try { localStorage.setItem(SS_STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
+    }
+
+    function renderSinavSabah() {
+      const dateEl = document.getElementById('ssExamDate');
+      const sessEl = document.getElementById('ssSessionSelect');
+      const arrEl = document.getElementById('ssArrivalBuffer');
+      const trvEl = document.getElementById('ssTravelMins');
+      const trfEl = document.getElementById('ssTrafficBuffer');
+      const prpEl = document.getElementById('ssPrepMins');
+      if (!dateEl || !sessEl) return;
+
+      const st = loadSinavSabahState();
+      const cfg = {
+        examDate: dateEl.value || st.examDate,
+        doorClose: sessEl.value || st.doorClose,
+        arrivalBuffer: arrEl.value || st.arrivalBuffer,
+        travelMins: trvEl.value || st.travelMins,
+        trafficBuffer: trfEl.value || st.trafficBuffer,
+        prepMins: prpEl.value || st.prepMins,
+        checks: st.checks
+      };
+      saveSinavSabahState(cfg);
+
+      const plan = computeSinavSabahPlan(cfg);
+      document.getElementById('ssExitTimeOut').textContent = plan.exitHHMM;
+      document.getElementById('ssExitDayNote').textContent = plan.prevNightExit ? 'Dikkat: Önceki gece çıkış!' : 'Kesin evden çıkış saati';
+      document.getElementById('ssWakeTimeOut').textContent = plan.wakeHHMM;
+      document.getElementById('ssArriveTimeOut').textContent = plan.arriveHHMM;
+      document.getElementById('ssDoorCloseOut').textContent = `Kapı kapanışı: ${plan.doorCloseHHMM} · Sınav: ${plan.examStartHHMM}`;
+
+      const riskBox = document.getElementById('ssRiskWarning');
+      const warnings = [];
+      if (plan.arrivalBuffer < 25) warnings.push('Bina önü güvenlik ve arama sırası için en az 30–45 dk pay bırakmanız önerilir.');
+      if (plan.trafficBuffer < 15) warnings.push('Sınav sabahı okul çevrelerinde yoğun trafik olur; en az 15–20 dk trafik payı ekleyin.');
+      if (plan.prevNightExit) warnings.push('Toplam yol süresi nedeniyle çıkış saati önceki güne sarkıyor; sınav binasına yakın konaklama planlamanız önerilir.');
+      if (warnings.length > 0) {
+        riskBox.classList.remove('hidden');
+        riskBox.innerHTML = '<strong>Kritik Zaman Uyarısı:</strong> ' + warnings.join(' ');
+      } else {
+        riskBox.classList.add('hidden');
+      }
+
+      // Live countdown to exit time
+      const cdEl = document.getElementById('ssCountdownOut');
+      if (cfg.examDate) {
+        const target = new Date(`${cfg.examDate}T${plan.exitHHMM}:00`);
+        if (plan.prevNightExit) target.setDate(target.getDate() - 1);
+        const diffMs = target.getTime() - Date.now();
+        if (diffMs <= 0) {
+          cdEl.textContent = 'Süre Doldu / Geçti';
+        } else {
+          const totalSec = Math.floor(diffMs / 1000);
+          const d = Math.floor(totalSec / 86400);
+          const h = Math.floor((totalSec % 86400) / 3600);
+          const m = Math.floor((totalSec % 3600) / 60);
+          cdEl.textContent = `${d}g ${h}sa ${m}dk`;
+        }
+      }
+
+      // Timeline
+      const tlEl = document.getElementById('ssTimelineList');
+      const steps = [
+        { time: plan.wakeHHMM, title: 'Uyanış & Kahvaltı', desc: `${plan.prepMins} dk hazırlık ve son belge kontrolü`, cls: 'bg-indigo-100 text-indigo-800' },
+        { time: plan.exitHHMM, title: 'Evden Kesin Çıkış', desc: `${plan.travelMins} dk yol + ${plan.trafficBuffer} dk trafik payı`, cls: 'bg-rose-100 text-rose-800 font-bold' },
+        { time: plan.arriveHHMM, title: 'Sınav Binası Önü', desc: `Güvenlik araması ve salon kontrolü (${plan.arrivalBuffer} dk pay)`, cls: 'bg-emerald-100 text-emerald-800' },
+        { time: plan.doorCloseHHMM, title: 'Bina Kapısı Kapanışı (KESİN SINIR)', desc: 'Bu saatten sonra binaya giriş yasaktır', cls: 'bg-zinc-900 text-white font-bold' },
+        { time: plan.examStartHHMM, title: 'Sınav Başlangıcı', desc: 'Başarılar!', cls: 'bg-violet-100 text-violet-800' }
+      ];
+      tlEl.innerHTML = steps.map(s => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-zinc-200">
+          <div>
+            <div class="font-bold text-zinc-900">${s.title}</div>
+            <div class="text-[11px] text-zinc-500">${s.desc}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs tabular-nums flex-shrink-0 ${s.cls}">${s.time}</span>
+        </div>
+      `).join('');
+
+      // Checklist
+      const chkBox = document.getElementById('ssChecklistBox');
+      let doneCnt = 0;
+      chkBox.innerHTML = SS_CHECK_ITEMS.map(item => {
+        const checked = !!cfg.checks[item.id];
+        if (checked) doneCnt++;
+        return `
+          <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-zinc-200 cursor-pointer select-none">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSinavSabahCheck('${item.id}', this.checked)" class="mt-0.5 rounded border-zinc-300 text-emerald-600" />
+            <span class="${checked ? 'line-through text-zinc-400' : 'text-zinc-800'}">${item.label}</span>
+          </label>
+        `;
+      }).join('');
+      document.getElementById('ssCheckProgress').textContent = `${doneCnt} / ${SS_CHECK_ITEMS.length} hazır`;
+    }
+
+    window.toggleSinavSabahCheck = function(id, checked) {
+      const st = loadSinavSabahState();
+      st.checks[id] = !!checked;
+      saveSinavSabahState(st);
+      renderSinavSabah();
+    };
+
+    window.exportSinavSabahIcs = function() {
+      const st = loadSinavSabahState();
+      const plan = computeSinavSabahPlan(st);
+      const dtBase = (st.examDate || '2026-09-06').replace(/-/g, '');
+      const exitCompact = plan.exitHHMM.replace(':', '') + '00';
+      const doorCompact = plan.doorCloseHHMM.replace(':', '') + '00';
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//KPSS Habercim//Sinav Sabahi//TR',
+        'BEGIN:VEVENT',
+        `UID:kpss-sinav-sabah-${dtBase}@kpsshabercim`,
+        `DTSTAMP:${dtBase}T060000Z`,
+        `DTSTART:${dtBase}T${exitCompact}`,
+        `DTEND:${dtBase}T${doorCompact}`,
+        `SUMMARY:KPSS Sınav Sabahı — Evden Kesin Çıkış (${plan.exitHHMM})`,
+        `DESCRIPTION:Uyanış: ${plan.wakeHHMM} | Çıkış: ${plan.exitHHMM} | Bina Varış: ${plan.arriveHHMM} | Kapı Kapanışı: ${plan.doorCloseHHMM}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT30M',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:KPSS çıkış saatine 30 dakika kaldı!',
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `KPSS_Sinav_Sabahi_${st.examDate || '2026'}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      showToast('Sınav sabahı çıkış alarmı (.ics) indirildi!');
+    };
+
+    (function initSinavSabahAndPins() {
+      renderPinnedDockOrder();
+      const st = loadSinavSabahState();
+      const setV = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      setV('ssExamDate', st.examDate);
+      setV('ssSessionSelect', st.doorClose);
+      setV('ssArrivalBuffer', st.arrivalBuffer);
+      setV('ssTravelMins', st.travelMins);
+      setV('ssTrafficBuffer', st.trafficBuffer);
+      setV('ssPrepMins', st.prepMins);
+      ['ssExamDate', 'ssSessionSelect', 'ssArrivalBuffer', 'ssTravelMins', 'ssTrafficBuffer', 'ssPrepMins'].forEach(id => {
+        const el = document.getElementById(id);
+        el?.addEventListener('input', renderSinavSabah);
+        el?.addEventListener('change', renderSinavSabah);
+      });
+      renderSinavSabah();
+      setInterval(renderSinavSabah, 30000);
+    })();
 
   </script>
 

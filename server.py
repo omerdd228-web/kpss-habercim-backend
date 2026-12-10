@@ -715,6 +715,7 @@ def get_postings(force: bool = False):
         CACHE["postings"] = _merge_unique_postings([
             BASELINE_POSTINGS, kk_items, igov_items, rg_items, osym_items, live_items
         ])
+        _annotate_posting_changes(CACHE["postings"])
         CACHE["ts"] = now
     today_tr = _today_tr_iso()
     active_postings = [p for p in CACHE["postings"] if not p.get("endDate") or p.get("endDate") >= today_tr]
@@ -846,6 +847,7 @@ def refresh_postings_cache() -> List[dict]:
     osym_items = scrape_osym_kpss()
     live_items = scrape_live_kpss_rss()
     CACHE["postings"] = BASELINE_POSTINGS + rg_items + osym_items + live_items
+    _annotate_posting_changes(CACHE["postings"])
     CACHE["ts"] = time.time()
     return CACHE["postings"]
 
@@ -979,6 +981,70 @@ from cryptography.hazmat.primitives import serialization
 
 VAPID_FILE = Path(__file__).parent / "vapid_keys.json"
 PUSH_FILE = Path(__file__).parent / "push_subscriptions.json"
+POSTING_HISTORY_FILE = Path(__file__).parent / "posting_history.json"
+POSTING_HISTORY: Dict[str, dict] = {}
+
+
+def _load_posting_history():
+    global POSTING_HISTORY
+    if POSTING_HISTORY_FILE.exists():
+        try:
+            d = json.loads(POSTING_HISTORY_FILE.read_text(encoding="utf-8"))
+            if isinstance(d, dict):
+                POSTING_HISTORY = d
+        except Exception:
+            POSTING_HISTORY = {}
+
+
+def _save_posting_history():
+    try:
+        POSTING_HISTORY_FILE.write_text(json.dumps(POSTING_HISTORY, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _annotate_posting_changes(postings: List[dict]) -> None:
+    history_changed = False
+    for p in postings:
+        if p.get("source") == "Canlı Akış":
+            continue
+        p_key = (p.get("officialUrl") or p.get("id") or "").strip()
+        if not p_key:
+            continue
+        cur_end = (p.get("endDate") or "").strip()
+        cur_title = (p.get("title") or "").strip()
+        cur_quota = sum(int(pos.get("quota") or 0) for pos in (p.get("positions") or []))
+        prev = POSTING_HISTORY.get(p_key)
+        if prev:
+            note = None
+            if cur_end and prev.get("endDate") and cur_end != prev.get("endDate"):
+                note = f"Son gün güncellendi ({prev['endDate']} → {cur_end})"
+            elif cur_quota > 0 and prev.get("quota", 0) > 0 and cur_quota != prev.get("quota"):
+                note = f"Kontenjan güncellendi ({prev['quota']} → {cur_quota})"
+            elif cur_title and prev.get("title") and cur_title != prev.get("title"):
+                note = "İlan metni/başlığı güncellendi"
+            if note:
+                p["changeNote"] = note
+                p["changedAt"] = datetime.utcnow().strftime("%Y-%m-%d %H:%M")
+                prev["lastChangeNote"] = note
+                prev["changedAt"] = p["changedAt"]
+                history_changed = True
+            elif prev.get("lastChangeNote"):
+                p["changeNote"] = prev["lastChangeNote"]
+                p["changedAt"] = prev.get("changedAt", "")
+            if prev.get("endDate") != cur_end or prev.get("quota") != cur_quota or prev.get("title") != cur_title:
+                prev["endDate"] = cur_end
+                prev["quota"] = cur_quota
+                prev["title"] = cur_title
+                history_changed = True
+        else:
+            POSTING_HISTORY[p_key] = {"endDate": cur_end, "quota": cur_quota, "title": cur_title}
+            history_changed = True
+    if history_changed:
+        _save_posting_history()
+
+
+_load_posting_history()
 PUSH_SUBS: Dict[str, dict] = {}
 
 
@@ -1079,6 +1145,7 @@ def check_and_notify_push() -> int:
         sent_titles = set(sub.get("sent_titles", []))
         sent_24h_keys = set(sub.get("sent_24h_keys", []))
         sent_result_keys = set(sub.get("sent_result_keys", []))
+        sent_change_keys = set(sub.get("sent_change_keys", []))
         sub_obj = sub.get("subscription") or {}
         if not sub_obj.get("endpoint"):
             continue
@@ -1152,6 +1219,25 @@ def check_and_notify_push() -> int:
                     expired_endpoints.append(endpoint)
                     break
 
+            # 1b) İlan değişiklik / düzeltme radarı bildirimi
+            chg_note = p.get("changeNote")
+            if chg_note and source != "Canlı Akış" and (matched_kw or prof_matched):
+                chg_key = f"{p_key}:{chg_note}"
+                if chg_key not in sent_change_keys:
+                    inst = p.get("institution") or "Kamu Alımı"
+                    res = send_web_push(
+                        sub_obj,
+                        f"İlan Güncellendi: {inst[:60]}",
+                        f"{chg_note} — {p.get('title', '')[:95]}",
+                        (p.get("officialUrl") or "/app").strip(),
+                    )
+                    if res == "ok":
+                        sent_change_keys.add(chg_key)
+                        sent_count += 1
+                    elif res == "expired":
+                        expired_endpoints.append(endpoint)
+                        break
+
             # 2) Son 24 saat hatırlatması (resmî ilanlar için)
             if remind_24h and source != "Canlı Akış" and (matched_kw or prof_matched) and p.get("endDate") and p_key not in sent_24h_keys:
                 try:
@@ -1206,6 +1292,7 @@ def check_and_notify_push() -> int:
         sub["sent_titles"] = list(sent_titles)[-300:]
         sub["sent_24h_keys"] = list(sent_24h_keys)[-300:]
         sub["sent_result_keys"] = list(sent_result_keys)[-300:]
+        sub["sent_change_keys"] = list(sent_change_keys)[-300:]
 
     for ep in expired_endpoints:
         PUSH_SUBS.pop(ep, None)
@@ -1308,6 +1395,7 @@ def subscribe_push(payload: PushSubscribePayload):
         "sent_titles": existing.get("sent_titles", []),
         "sent_24h_keys": existing.get("sent_24h_keys", []),
         "sent_result_keys": existing.get("sent_result_keys", []),
+        "sent_change_keys": existing.get("sent_change_keys", []),
         "updated_at": time.time(),
     }
     _save_push_subs()
