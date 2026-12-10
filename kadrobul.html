@@ -430,6 +430,35 @@
               </div>
             </div>
 
+            <details id="extraScoresDetails" class="rounded-xl border border-zinc-200 bg-zinc-50/70 p-2.5">
+              <summary class="cursor-pointer select-none flex items-center justify-between text-[11px] font-bold text-zinc-700">
+                <span>Çoklu Puan Profili (YDS / Alan / Ek KPSS)</span>
+                <span id="extraScoresSummaryBadge" class="text-[10px] font-semibold text-violet-600">Opsiyonel</span>
+              </summary>
+              <div class="mt-2 pt-2 border-t border-zinc-200/80 grid grid-cols-2 gap-2">
+                <div>
+                  <label for="profExtraP3" class="block text-[10px] font-semibold text-zinc-600 mb-0.5">KPSS P3</label>
+                  <input id="profExtraP3" type="number" min="0" max="100" step="0.1" placeholder="Örn. 78.4" class="w-full rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label for="profExtraP93" class="block text-[10px] font-semibold text-zinc-600 mb-0.5">KPSS P93</label>
+                  <input id="profExtraP93" type="number" min="0" max="100" step="0.1" placeholder="Örn. 75.0" class="w-full rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label for="profExtraP94" class="block text-[10px] font-semibold text-zinc-600 mb-0.5">KPSS P94</label>
+                  <input id="profExtraP94" type="number" min="0" max="100" step="0.1" placeholder="Örn. 74.0" class="w-full rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label for="profExtraYds" class="block text-[10px] font-semibold text-zinc-600 mb-0.5">YDS / YÖKDİL</label>
+                  <input id="profExtraYds" type="number" min="0" max="100" step="0.5" placeholder="Örn. 70" class="w-full rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div class="col-span-2">
+                  <label for="profExtraAlan" class="block text-[10px] font-semibold text-zinc-600 mb-0.5">KPSS Alan / P48</label>
+                  <input id="profExtraAlan" type="number" min="0" max="100" step="0.1" placeholder="Varsa A Grubu / Alan puanın" class="w-full rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+              </div>
+            </details>
+
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label for="profAge" class="block text-xs font-semibold text-zinc-700 mb-1">Yaşın</label>
@@ -638,38 +667,6 @@
           </div>
         </div>
 
-        <!-- Kişisel Alarm Kuralları -->
-        <div class="bg-white rounded-3xl p-4 border border-zinc-200/80 shadow-sm space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                <i data-lucide="bell-ring" class="w-4 h-4"></i>
-              </span>
-              <div>
-                <h3 class="text-xs font-bold text-zinc-900">Kişisel Alarm Kurallarım</h3>
-                <p class="text-[11px] text-zinc-500">Özel kriter kaydet, uyan ilanları tek tıkla filtrele</p>
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <input id="alarmNameInput" type="text" placeholder="Alarm adı (ör. Ankara 70-)" class="rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <select id="alarmCitySelect" class="rounded-xl border border-zinc-200 bg-zinc-50 px-2 py-1.5 text-xs">
-                <option value="ALL">Tüm Şehirler</option>
-                <option value="Ankara">Ankara</option>
-                <option value="İstanbul">İstanbul</option>
-                <option value="Antalya">Antalya</option>
-                <option value="Sivas">Sivas</option>
-                <option value="İzmir">İzmir</option>
-              </select>
-              <input id="alarmMaxScore" type="number" min="50" max="100" value="75" title="Maksimum taban puan" class="w-16 rounded-xl border border-zinc-200 bg-zinc-50 px-2 py-1.5 text-xs tabular-nums" />
-              <label class="inline-flex items-center gap-1 text-[11px] text-zinc-700 cursor-pointer px-1">
-                <input id="alarmNoInterview" type="checkbox" checked class="rounded border-zinc-300 text-emerald-600" />
-                <span>Mülakatsız</span>
-              </label>
-              <button id="addAlarmBtn" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white hover:opacity-95 text-white text-xs font-semibold transition">Alarm Ekle</button>
-            </div>
-          </div>
-          <div id="alarmsContainer" class="flex flex-wrap gap-2"></div>
-        </div>
 
         <div id="jobsContainer" class="space-y-4"></div>
       </section>
@@ -729,6 +726,10 @@
                   <label class="flex items-start gap-2 text-[11px] text-sky-900 cursor-pointer select-none">
                     <input id="pushRemind24h" type="checkbox" checked class="mt-0.5 rounded border-sky-300 text-sky-600" />
                     <span>Başvuru bitimine <strong>24 saat kala</strong> hatırlatma bildirimi gönder</span>
+                  </label>
+                  <label class="flex items-start gap-2 text-[11px] text-sky-900 cursor-pointer select-none">
+                    <input id="pushResultWeek" type="checkbox" checked class="mt-0.5 rounded border-sky-300 text-sky-600" />
+                    <span><strong>Başvuruldu</strong> işaretlediğin ilanlar için tahmini <strong>sonuç haftasında</strong> (~15 iş günü) telefon bildirimi gönder</span>
                   </label>
                 </div>
                 <div id="pushDeniedHelp" class="hidden rounded-xl p-2.5 bg-rose-50 border border-rose-200 text-[11px] text-rose-900 leading-relaxed">
@@ -926,8 +927,12 @@
               </h2>
               <p class="text-xs text-zinc-500 mt-0.5">İlanlardan eklediğin kadroları yukarı/aşağı taşıyarak en fazla 30 sıralı tercih taslağı oluştur.</p>
             </div>
-            <div class="flex items-center gap-2 self-start">
+            <div class="flex flex-wrap items-center gap-2 self-start">
               <span id="prefCounterTag" class="px-3 py-1 rounded-xl bg-violet-50 text-violet-700 border border-violet-200 text-xs font-bold tabular-nums">0 / 30 Tercih</span>
+              <button id="smartSortPrefBtn" type="button" class="px-3 py-1.5 rounded-xl border border-violet-300 bg-violet-50 hover:bg-violet-100 text-violet-800 text-xs font-semibold transition inline-flex items-center gap-1" title="Yüksek Şans → Dengeli → Sürpriz sırasına göre diz">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Akıllı Sırala</span>
+              </button>
               <button id="printPrefReportBtn" type="button" class="px-3 py-1.5 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-800 text-xs font-semibold transition inline-flex items-center gap-1">
                 <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                 <span>Yazdır / PDF</span>
@@ -3744,12 +3749,13 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       gender: 'unspecified',
       license: 'B',
       certs: { '6225': true, yds: false, military: true, travel: true },
+      extraScores: { P3: '', P93: '', P94: '', YDS: '', ALAN: '' },
       city: 'ALL',
       hideIncompatible: false
     };
 
     let state = {
-      profile: { ...DEFAULT_PROFILE, certs: { ...DEFAULT_PROFILE.certs } },
+      profile: { ...DEFAULT_PROFILE, certs: { ...DEFAULT_PROFILE.certs }, extraScores: { ...DEFAULT_PROFILE.extraScores } },
       onboarded: false,
       theme: 'light',
       accentKey: 'violet',
@@ -3783,7 +3789,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       if (!raw) return;
       try {
         const parsed = JSON.parse(raw);
-        if (parsed.profile) state.profile = { ...DEFAULT_PROFILE, ...parsed.profile, certs: { ...DEFAULT_PROFILE.certs, ...(parsed.profile.certs || {}) } };
+        if (parsed.profile) state.profile = { ...DEFAULT_PROFILE, ...parsed.profile, certs: { ...DEFAULT_PROFILE.certs, ...(parsed.profile.certs || {}) }, extraScores: { ...DEFAULT_PROFILE.extraScores, ...(parsed.profile.extraScores || {}) } };
         if (typeof parsed.onboarded === 'boolean') state.onboarded = parsed.onboarded;
         if (parsed.theme === 'dark' || parsed.theme === 'light') state.theme = parsed.theme;
         if (parsed.accentKey) state.accentKey = parsed.accentKey;
@@ -3899,13 +3905,35 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       if (!deptOk) hasFail = true;
       checks.push({ label: 'Bölüm / Nitelik (' + pos.code + ')', requirement: pos.deptText, userVal: DEPT_LABELS[prof.dept] || prof.dept, status: deptOk ? 'ok' : 'fail' });
 
+      const exScores = prof.extraScores || {};
+      const getBestScore = (targetType) => {
+        const candidates = [];
+        if (prof.scoreType === targetType && Number(prof.score) > 0) candidates.push(Number(prof.score));
+        const exVal = exScores[targetType];
+        if (exVal !== '' && exVal !== null && exVal !== undefined && !isNaN(Number(exVal)) && Number(exVal) > 0) {
+          candidates.push(Number(exVal));
+        }
+        if (targetType.startsWith('P') && targetType !== 'P3' && targetType !== 'P93' && targetType !== 'P94') {
+          const alanVal = exScores.ALAN;
+          if (alanVal !== '' && alanVal !== null && alanVal !== undefined && !isNaN(Number(alanVal)) && Number(alanVal) > 0) {
+            candidates.push(Number(alanVal));
+          }
+        }
+        return candidates.length > 0 ? Math.max(...candidates) : null;
+      };
+      const bestPosScore = pos.scoreType === 'NONE' ? null : getBestScore(pos.scoreType);
+      const ydsScoreVal = (exScores.YDS !== '' && exScores.YDS !== null && exScores.YDS !== undefined && !isNaN(Number(exScores.YDS))) ? Number(exScores.YDS) : null;
+
       if (pos.scoreType === 'NONE') {
         checks.push({ label: 'KPSS Şartı', requirement: 'KPSS puanı aranmamaktadır', userVal: prof.scoreType === 'NONE' ? 'KPSS Yok' : `${prof.scoreType}: ${prof.score}`, status: 'ok' });
       } else {
-        const typeMatch = prof.scoreType === pos.scoreType;
-        const scoreOk = typeMatch && Number(prof.score) >= pos.minScore;
+        const scoreOk = bestPosScore !== null && bestPosScore >= pos.minScore;
         if (!scoreOk) hasFail = true;
-        checks.push({ label: `KPSS (${pos.scoreType})`, requirement: `En az ${pos.minScore} puan`, userVal: prof.scoreType === 'NONE' ? 'KPSS Puanı Girilmedi' : `${prof.scoreType}: ${prof.score}`, status: scoreOk ? 'ok' : 'fail' });
+        const userScoreLabel = bestPosScore !== null ? `${pos.scoreType}: ${bestPosScore}` : (prof.scoreType === 'NONE' ? 'KPSS Puanı Girilmedi' : `${prof.scoreType}: ${prof.score}`);
+        checks.push({ label: `KPSS (${pos.scoreType})`, requirement: `En az ${pos.minScore} puan`, userVal: userScoreLabel, status: scoreOk ? 'ok' : 'fail' });
+      }
+      if (ydsScoreVal !== null && ydsScoreVal > 0) {
+        checks.push({ label: 'YDS / YÖKDİL Profili', requirement: 'Dil puanı avantajı / şartı', userVal: `YDS: ${ydsScoreVal} puan`, status: 'ok' });
       }
 
       if (pos.maxAge) {
@@ -3957,7 +3985,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       if (hasFail) overall = 'unsuitable';
       else if (hasWarn) overall = 'check';
 
-      const scoreMargin = pos.scoreType === 'NONE' ? 0 : (prof.scoreType === pos.scoreType ? Number((prof.score - pos.minScore).toFixed(1)) : -99);
+      const scoreMargin = pos.scoreType === 'NONE' ? 0 : (bestPosScore !== null ? Number((bestPosScore - pos.minScore).toFixed(1)) : -99);
       return { overall, checks, cityMatch, scoreMargin };
     }
 
@@ -4145,6 +4173,16 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       document.getElementById('profDept').value = p.dept;
       document.getElementById('profScoreType').value = p.scoreType;
       document.getElementById('profScore').value = p.score;
+      const ex = p.extraScores || {};
+      const setEx = (id, val) => { const el = document.getElementById(id); if (el) el.value = (val !== undefined && val !== null) ? val : ''; };
+      setEx('profExtraP3', ex.P3);
+      setEx('profExtraP93', ex.P93);
+      setEx('profExtraP94', ex.P94);
+      setEx('profExtraYds', ex.YDS);
+      setEx('profExtraAlan', ex.ALAN);
+      const exCount = ['P3', 'P93', 'P94', 'YDS', 'ALAN'].filter(k => ex[k] !== '' && ex[k] !== null && ex[k] !== undefined && !isNaN(Number(ex[k])) && Number(ex[k]) > 0).length;
+      const exBadge = document.getElementById('extraScoresSummaryBadge');
+      if (exBadge) exBadge.textContent = exCount > 0 ? `${exCount} ek puan kayıtlı` : 'Opsiyonel';
       document.getElementById('profAge').value = p.age;
       document.getElementById('profHeight').value = p.height || 175;
       document.getElementById('profWeight').value = p.weight || 72;
@@ -4441,6 +4479,37 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       lucide.createIcons();
     }
 
+    function getPrefChanceTier(pos, job, prof) {
+      const ev = evaluatePosition(pos, job, prof);
+      if (ev.overall === 'unsuitable' || (pos.scoreType !== 'NONE' && ev.scoreMargin < 0)) {
+        return { label: 'Sürpriz', rank: 2, cls: 'bg-amber-50 text-amber-800 border-amber-200', ev };
+      }
+      if (pos.scoreType === 'NONE' || ev.scoreMargin >= 5 || (ev.scoreMargin >= 3 && (pos.quota || 1) >= 5)) {
+        return { label: 'Yüksek Şans', rank: 0, cls: 'bg-emerald-50 text-emerald-800 border-emerald-200', ev };
+      }
+      return { label: 'Dengeli', rank: 1, cls: 'bg-sky-50 text-sky-800 border-sky-200', ev };
+    }
+
+    function smartSortPreferences() {
+      if (state.prefIds.length < 2) {
+        showToast('Akıllı sıralama için listede en az 2 tercih olmalıdır.');
+        return;
+      }
+      state.prefIds.sort((aId, bId) => {
+        const fa = findPositionById(aId);
+        const fb = findPositionById(bId);
+        if (!fa || !fb) return 0;
+        const ta = getPrefChanceTier(fa.pos, fa.job, state.profile);
+        const tb = getPrefChanceTier(fb.pos, fb.job, state.profile);
+        if (ta.rank !== tb.rank) return ta.rank - tb.rank;
+        if (tb.ev.scoreMargin !== ta.ev.scoreMargin) return tb.ev.scoreMargin - ta.ev.scoreMargin;
+        return (fb.pos.quota || 0) - (ta.pos.quota || 0);
+      });
+      saveState();
+      renderPrefList();
+      showToast('Tercihler Yüksek Şans → Dengeli → Sürpriz sırasına göre dizildi.');
+    }
+
     function renderPrefList() {
       const container = document.getElementById('prefListContainer');
       document.getElementById('prefCounterTag').textContent = `${state.prefIds.length} / 30 Tercih`;
@@ -4456,11 +4525,17 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         return;
       }
 
-      container.innerHTML = state.prefIds.map((id, idx) => {
+      const counts = { high: 0, balanced: 0, surprise: 0 };
+      const rowsHtml = state.prefIds.map((id, idx) => {
         const found = findPositionById(id);
         if (!found) return '';
         const { job, pos } = found;
-        const ev = evaluatePosition(pos, job, state.profile);
+        const tier = getPrefChanceTier(pos, job, state.profile);
+        const ev = tier.ev;
+        if (tier.rank === 0) counts.high++;
+        else if (tier.rank === 1) counts.balanced++;
+        else counts.surprise++;
+        const marginText = pos.scoreType === 'NONE' ? '' : (ev.scoreMargin > -90 ? ` · Fark: ${ev.scoreMargin >= 0 ? '+' : ''}${ev.scoreMargin}` : '');
         return `
           <div class="p-3.5 rounded-2xl border border-zinc-200 bg-zinc-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -4469,8 +4544,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="font-bold text-sm text-zinc-900">${pos.title}</span>
                   ${statusBadgeHTML(ev.overall)}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${tier.cls}">${tier.label}</span>
                 </div>
-                <p class="text-xs text-zinc-500">${job.institution} · ${job.city} · ${pos.scoreType === 'NONE' ? 'KPSS Yok' : `${pos.scoreType} ≥ ${pos.minScore}`}</p>
+                <p class="text-xs text-zinc-500">${job.institution} · ${job.city} · ${pos.scoreType === 'NONE' ? 'KPSS Yok' : `${pos.scoreType} ≥ ${pos.minScore}`}${marginText}</p>
               </div>
             </div>
             <div class="flex items-center gap-1.5 self-end sm:self-center">
@@ -4487,6 +4563,16 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
           </div>
         `;
       }).join('');
+
+      const summaryBar = `
+        <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-[11px] font-semibold">
+          <span class="text-zinc-600">Tercih Dağılımı:</span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">${counts.high} Yüksek Şans</span>
+          <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">${counts.balanced} Dengeli</span>
+          <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">${counts.surprise} Sürpriz</span>
+        </div>
+      `;
+      container.innerHTML = summaryBar + rowsHtml;
       lucide.createIcons();
     }
 
@@ -4781,51 +4867,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       { id: 'iq5', cat: 'Etik & Tarafsızlık', q: 'Kamu görevlisi olarak tarafsızlık ilkesini günlük iş süreçlerinizde nasıl korursunuz?', tip: 'Kişisel görüşleri dışarıda bırakıp yalnızca yürürlükteki mevzuat ve eşit muamele ilkesiyle hareket edeceğinizi belirtin.' }
     ];
 
-    function renderAlarms() {
-      const container = document.getElementById('alarmsContainer');
-      if (!container) return;
-      if (state.alarms.length === 0) {
-        container.innerHTML = `<span class="text-[11px] text-zinc-400">Henüz kayıtlı alarm kuralı yok.</span>`;
-        return;
-      }
-      container.innerHTML = state.alarms.map(al => {
-        let matchCount = 0;
-        JOB_POSTINGS.forEach(j => {
-          if (al.city !== 'ALL' && j.city !== al.city) return;
-          if (al.noInterview && j.interview) return;
-          j.positions.forEach(p => {
-            if (p.minScore <= al.maxScore) matchCount++;
-          });
-        });
-        return `
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs text-amber-900">
-            <button onclick="applyAlarm('${al.id}')" class="font-semibold hover:underline flex items-center gap-1">
-              <span>${al.name}</span>
-              <span class="px-1.5 py-0.2 rounded-full bg-amber-200/80 text-[10px] font-bold">${matchCount}</span>
-            </button>
-            <button onclick="deleteAlarm('${al.id}')" class="text-amber-600 hover:text-rose-600 ml-0.5" title="Sil">✕</button>
-          </div>
-        `;
-      }).join('');
-    }
 
-    window.applyAlarm = function(id) {
-      const al = state.alarms.find(a => a.id === id);
-      if (!al) return;
-      state.profile.city = al.city;
-      state.statusFilter = al.noInterview ? 'no_interview' : 'all';
-      syncProfileInputs();
-      saveState();
-      renderJobs();
-      if (typeof renderLiveNews === 'function') renderLiveNews();
-      showToast(`"${al.name}" alarm filtresi uygulandı.`);
-    };
-
-    window.deleteAlarm = function(id) {
-      state.alarms = state.alarms.filter(a => a.id !== id);
-      saveState();
-      renderAlarms();
-    };
 
     let turkeyMapLoaded = false;
     async function renderTurkeyMap() {
@@ -5106,7 +5148,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     function renderAll() {
       purgeExpiredPostings();
       updateKPIsAndBadges();
-      renderAlarms();
       renderJobs();
       renderAtlas();
       renderTurkeyMap();
@@ -5187,17 +5228,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       document.getElementById(id).addEventListener('input', updateCalculator);
     });
 
-    document.getElementById('addAlarmBtn').addEventListener('click', () => {
-      const name = document.getElementById('alarmNameInput').value.trim() || 'Özel Alarm';
-      const city = document.getElementById('alarmCitySelect').value;
-      const maxScore = parseInt(document.getElementById('alarmMaxScore').value, 10) || 75;
-      const noInterview = document.getElementById('alarmNoInterview').checked;
-      state.alarms.push({ id: 'al-' + Date.now(), name, city, maxScore, noInterview });
-      document.getElementById('alarmNameInput').value = '';
-      saveState();
-      renderAlarms();
-      showToast('Kişisel alarm kuralı kaydedildi.');
-    });
+
 
     document.getElementById('logExamBtn').addEventListener('click', () => {
       const score = updateCalculator();
@@ -5259,6 +5290,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       document.getElementById(id).addEventListener('change', renderSalaryCalc);
     });
 
+    document.getElementById('smartSortPrefBtn')?.addEventListener('click', smartSortPreferences);
     document.getElementById('printPrefReportBtn').addEventListener('click', () => {
       if (state.prefIds.length === 0) {
         showToast('Yazdırmak için önce tercih listene kadro ekle.');
@@ -5353,6 +5385,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     window.updateSavedStatus = function(posId, newStatus) {
       state.saved[posId] = newStatus;
       saveState();
+      if (typeof syncPushSubscriptionToServer === 'function') syncPushSubscriptionToServer(false);
       showToast(`Başvuru durumu "${newStatus}" olarak güncellendi.`);
     };
 
@@ -5402,7 +5435,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         <button onclick="openDetailModal('${pos.id}')" class="px-3.5 py-2 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-100 text-xs font-semibold text-zinc-800 transition">
           ← Şartlara Geri Dön
         </button>
-        <button onclick="state.saved['${pos.id}']='Başvuruldu'; saveState(); renderAll(); openDetailModal('${pos.id}'); showToast('Başvuruldu olarak işaretlendi!');" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white hover:opacity-95 text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
+        <button onclick="state.saved['${pos.id}']='Başvuruldu'; saveState(); if (typeof syncPushSubscriptionToServer === 'function') syncPushSubscriptionToServer(false); renderAll(); openDetailModal('${pos.id}'); showToast('Başvuruldu olarak işaretlendi!');" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white hover:opacity-95 text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
           <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
           <span>Başvurumu Tamamladım</span>
         </button>
@@ -5656,6 +5689,21 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       state.profile.dept = document.getElementById('profDept').value;
       state.profile.scoreType = document.getElementById('profScoreType').value;
       state.profile.score = parseFloat(document.getElementById('profScore').value) || 0;
+      const readEx = (id) => {
+        const v = document.getElementById(id)?.value?.trim();
+        return (v !== undefined && v !== '' && !isNaN(Number(v))) ? Number(v) : '';
+      };
+      state.profile.extraScores = {
+        P3: readEx('profExtraP3'),
+        P93: readEx('profExtraP93'),
+        P94: readEx('profExtraP94'),
+        YDS: readEx('profExtraYds'),
+        ALAN: readEx('profExtraAlan')
+      };
+      if (Number(state.profile.extraScores.YDS) >= 50) {
+        const ydsChk = document.getElementById('certYds');
+        if (ydsChk) ydsChk.checked = true;
+      }
       state.profile.age = parseInt(document.getElementById('profAge').value, 10) || 25;
       state.profile.height = parseInt(document.getElementById('profHeight').value, 10) || 175;
       state.profile.weight = parseInt(document.getElementById('profWeight').value, 10) || 72;
@@ -5671,6 +5719,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       saveState();
       renderAll();
       if (window.innerWidth < 1024 && typeof closeProfileSidebar === 'function') closeProfileSidebar();
+      if (typeof syncPushSubscriptionToServer === 'function') syncPushSubscriptionToServer(false);
       showToast('Profil ve kriterlerin uygulandı.');
     });
 
@@ -5908,13 +5957,13 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       { icon: 'briefcase', title: 'İlanlar & Güvenli Resmî Bağlantı', desc: 'Yalnızca başvuru süresi geçmemiş resmî (.gov.tr / .edu.tr) ilanları görürsün. Başvuru butonları doğrudan resmî siteyi yeni sekmede açar; e-Devlet bilgilerin uygulamadan geçmez.' },
       { icon: 'key-round', title: 'Kod Bul & Kod Anlatıcısı', desc: 'İlanlardaki 2001, 3001, 4001, 6225, 7225 gibi 4 haneli ÖSYM nitelik kodlarının ne işe yaradığını sade dille öğrenir, profilinle kazandığın kodları görürsün.' },
       { icon: 'rss', title: 'Canlı Akış Haberleri & Bildirim', desc: 'Basından ve haber sitelerinden düşen KPSS duyurularını ayrı sekmede toplar; Takibe Al dediğin kurumlar için telefonuna doğrudan bildirim gönderir.' },
-      { icon: 'sliders-horizontal', title: 'Profilim & Kişisel Alarmlar', desc: 'Sol panelden bilgilerini güncelledikçe tüm eşleşmeler anında yenilenir; kendi özel alarm kurallarını kaydedebilirsin.' },
+      { icon: 'sliders-horizontal', title: 'Çoklu Puan Profili (KPSS / YDS / Alan)', desc: 'Sol panelde ana KPSS puanına ek olarak P3, P93, P94, YDS/YÖKDİL ve Alan puanlarını kaydedebilirsin; tüm ilanlar en uygun puanına göre otomatik eşleşir.' },
       { icon: 'bar-chart-3', title: 'Atlas & Türkiye Haritası', desc: 'Harita üzerinden şehir seçip kadro yoğunluğunu görür, Canlı Puan Simülatörü ile farklı puan senaryolarını test edersin.' },
       { icon: 'calculator', title: 'Puan & Çalışma Takibi', desc: 'GY–GK netlerinden tahmini KPSS puanı hesaplar, deneme grafiğini çizer ve konu çalışma ilerlemeni takip edersin.' },
-      { icon: 'list-ordered', title: 'Tercihler (30\'lu Sıra)', desc: 'ÖSYM tercih dönemi için en fazla 30 kadroyu öncelik sırasına dizip tek tıkla kopyalar veya Yazdır / PDF raporu alırsın.' },
+      { icon: 'list-ordered', title: 'Akıllı 30\'lu Tercih Sıralama Asistanı', desc: 'Tercihlerini Akıllı Sırala butonuyla Yüksek Şans → Dengeli → Sürpriz sırasına dizebilir, tek tıkla kopyalayıp PDF / Excel çıktısı alabilirsin.' },
       { icon: 'scale', title: 'Kıyasla & Başvuru Takibi', desc: 'İki ilanı yan yana kıyaslar, başvuru aşamalarını, evrak hazırlık kasasını ve .ics takvim hatırlatıcılarını yönetirsin.' },
       { icon: 'wallet', title: 'Rehber, Mevzuat & Bütçe', desc: 'Sözlü mülakat soruları, 657/4-B mevzuat cevapları, il bazlı maaş-geçim bütçesi ve ÖSYM nitelik kodları hep elinin altında.' },
-      { icon: 'bell', title: 'Bildirim Merkezi', desc: 'Yeni ilanlar ve kapanan başvurular için tarayıcı bildirim tercihlerini ayarlayıp test bildirimi gönderebilirsin.' },
+      { icon: 'bell', title: 'Bildirim & Sonuç Haftası Hatırlatması', desc: 'Yeni ilanlar, son 24 saat ve Başvuruldu işaretlediğin ilanların tahmini sonuç haftası (~15 iş günü) için telefonuna doğrudan bildirim alabilirsin.' },
       { icon: 'timer', title: '90 Sn Mülakat Provası', desc: 'Komisyon sorularına karşı 90 saniyelik geri sayım sayacıyla gerçek zamanlı konuşma provası yapabilirsin.' },
       { icon: 'building-2', title: 'Kurum Yan Hakları', desc: 'Bakanlık, üniversite ve belediye kurumlarının yemekhane, servis, lojman ve şehir yaşam notlarını incelersin.' },
       { icon: 'smartphone', title: 'Kurulum (Ana Ekrana Ekle)', desc: 'KPSS Habercim\'i telefon veya bilgisayarının ana ekranına ekleyebilir ya da tek dosyada indirebilirsin.' },
@@ -5992,9 +6041,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v33';
+    const APP_RELEASE_VERSION = '2026.12.10-v34';
     const APP_CHANGELOG_ITEMS = [
-      'Takip, Kıyasla ve Tercihler sekme rozetlerinin artık listede bulunmayan eski/hayalet kayıtları sayması düzeltildi; liste boşsa rozet de sıfırlanıyor.'
+      'Çoklu Puan Profili eklendi: Ana KPSS puanına ek olarak P3, P93, P94, YDS/YÖKDİL ve Alan puanlarını kaydedebilir, ilanların en uygun puanınla otomatik eşleşmesini görebilirsin.',
+      'Akıllı 30\'lu Tercih Sıralama Asistanı eklendi: Tercih sekmesindeki "Akıllı Sırala" butonu listeni Yüksek Şans → Dengeli → Sürpriz sırasına göre dizer ve dağılımı gösterir.',
+      'Sonuç Haftası Telefon Bildirimi eklendi: Başvuruldu olarak işaretlediğin ilanlar için tahmini sonuç haftasında (~15 iş günü) telefonuna doğrudan bildirim gönderilir.',
+      'İlanlar sekmesindeki "Kişisel Alarm Kurallarım" bölümü kaldırılarak ekran sadeleştirildi.'
     ];
 
     function closeWhatsNewOverlay(e) {
@@ -8270,6 +8322,7 @@ Ad Soyad: ${name}`
 
     const PUSH_PROFILE_MATCH_KEY = 'kpss_push_profile_match_v1';
     const PUSH_REMIND_24H_KEY = 'kpss_push_remind_24h_v1';
+    const PUSH_RESULT_WEEK_KEY = 'kpss_push_result_week_v1';
 
     async function syncPushSubscriptionToServer(showFeedback = true) {
       if (!currentPushSub) return;
@@ -8277,12 +8330,28 @@ Ad Soyad: ${name}`
       const keywords = getNewsWatchlist().map(w => w.keyword).filter(Boolean);
       let profMatch = true;
       let rem24h = true;
+      let resWeek = true;
       try {
         const pm = localStorage.getItem(PUSH_PROFILE_MATCH_KEY);
         if (pm !== null) profMatch = pm === '1';
         const r24 = localStorage.getItem(PUSH_REMIND_24H_KEY);
         if (r24 !== null) rem24h = r24 === '1';
+        const rw = localStorage.getItem(PUSH_RESULT_WEEK_KEY);
+        if (rw !== null) resWeek = rw === '1';
       } catch (e) {}
+      const appliedJobs = Object.entries(state.saved || {})
+        .filter(([, st]) => st === 'Başvuruldu' || st === 'Mülakat / Sonuç')
+        .map(([posId]) => {
+          const found = findPositionById(posId);
+          if (!found || !found.job || !found.job.endDate) return null;
+          return {
+            id: found.job.id,
+            institution: found.job.institution,
+            endDate: found.job.endDate,
+            officialUrl: found.job.officialUrl || '/app'
+          };
+        })
+        .filter(Boolean);
       try {
         const res = await fetch(base + '/api/push/subscribe', {
           method: 'POST',
@@ -8293,11 +8362,14 @@ Ad Soyad: ${name}`
             notify_all_news: false,
             profile_match_enabled: profMatch,
             remind_24h: rem24h,
+            result_week: resWeek,
+            applied_jobs: appliedJobs,
             profile: {
               edu: state.profile.edu,
               dept: state.profile.dept,
               scoreType: state.profile.scoreType,
-              score: Number(state.profile.score) || 0
+              score: Number(state.profile.score) || 0,
+              extraScores: state.profile.extraScores || {}
             }
           })
         });
@@ -8384,6 +8456,7 @@ Ad Soyad: ${name}`
 
       const pmChk = document.getElementById('pushAutoProfileMatch');
       const r24Chk = document.getElementById('pushRemind24h');
+      const rwChk = document.getElementById('pushResultWeek');
       try {
         if (pmChk) {
           const v = localStorage.getItem(PUSH_PROFILE_MATCH_KEY);
@@ -8393,6 +8466,10 @@ Ad Soyad: ${name}`
           const v = localStorage.getItem(PUSH_REMIND_24H_KEY);
           r24Chk.checked = v === null ? true : v === '1';
         }
+        if (rwChk) {
+          const v = localStorage.getItem(PUSH_RESULT_WEEK_KEY);
+          rwChk.checked = v === null ? true : v === '1';
+        }
       } catch (e) {}
       pmChk?.addEventListener('change', () => {
         try { localStorage.setItem(PUSH_PROFILE_MATCH_KEY, pmChk.checked ? '1' : '0'); } catch (e) {}
@@ -8400,6 +8477,10 @@ Ad Soyad: ${name}`
       });
       r24Chk?.addEventListener('change', () => {
         try { localStorage.setItem(PUSH_REMIND_24H_KEY, r24Chk.checked ? '1' : '0'); } catch (e) {}
+        if (currentPushSub) syncPushSubscriptionToServer(true);
+      });
+      rwChk?.addEventListener('change', () => {
+        try { localStorage.setItem(PUSH_RESULT_WEEK_KEY, rwChk.checked ? '1' : '0'); } catch (e) {}
         if (currentPushSub) syncPushSubscriptionToServer(true);
       });
 

@@ -1071,11 +1071,14 @@ def check_and_notify_push() -> int:
         prof = sub.get("profile") or {}
         profile_match_enabled = bool(sub.get("profile_match_enabled", False)) and bool(prof.get("edu"))
         remind_24h = bool(sub.get("remind_24h", True))
-        if not keywords and not profile_match_enabled:
+        result_week = bool(sub.get("result_week", True))
+        applied_jobs = sub.get("applied_jobs") or []
+        if not keywords and not profile_match_enabled and not (result_week and applied_jobs):
             continue
         sent_keys = set(sub.get("sent_keys", []))
         sent_titles = set(sub.get("sent_titles", []))
         sent_24h_keys = set(sub.get("sent_24h_keys", []))
+        sent_result_keys = set(sub.get("sent_result_keys", []))
         sub_obj = sub.get("subscription") or {}
         if not sub_obj.get("endpoint"):
             continue
@@ -1092,6 +1095,7 @@ def check_and_notify_push() -> int:
                 p_score = float(prof.get("score") or 0)
             except Exception:
                 p_score = 0.0
+            extra_scores = prof.get("extraScores") or {}
             for pos in (posting.get("positions") or []):
                 if (pos.get("edu") or "").lower() != p_edu:
                     continue
@@ -1100,7 +1104,17 @@ def check_and_notify_push() -> int:
                     continue
                 stype = (pos.get("scoreType") or "P3").upper()
                 min_sc = float(pos.get("minScore") or 0)
-                if stype == "NONE" or (stype == p_stype and p_score >= min_sc):
+                cand_scores = []
+                if stype == p_stype and p_score > 0:
+                    cand_scores.append(p_score)
+                try:
+                    ex_val = float(extra_scores.get(stype) or 0)
+                    if ex_val > 0:
+                        cand_scores.append(ex_val)
+                except Exception:
+                    pass
+                best_sc = max(cand_scores) if cand_scores else None
+                if stype == "NONE" or (best_sc is not None and best_sc >= min_sc):
                     return True
             return False
 
@@ -1160,9 +1174,38 @@ def check_and_notify_push() -> int:
                 except Exception:
                     pass
 
+        # 3) Başvurulan ilanlar için tahmini sonuç haftası bildirimi (~15 iş günü / 14-22 takvim günü)
+        if result_week and applied_jobs and endpoint not in expired_endpoints:
+            for aj in applied_jobs:
+                end_str = (aj.get("endDate") or "").strip()
+                if not end_str:
+                    continue
+                try:
+                    end_date_obj = datetime.strptime(end_str, "%Y-%m-%d").date()
+                    days_since_end = (now_dt.date() - end_date_obj).days
+                    if 14 <= days_since_end <= 22:
+                        inst = (aj.get("institution") or "Kamu Kurumu").strip()
+                        r_key = f"{aj.get('id') or inst}:{end_str}"
+                        if r_key not in sent_result_keys:
+                            res = send_web_push(
+                                sub_obj,
+                                f"Sonuç Haftası: {inst[:60]}",
+                                f"Başvuru bitişinden {days_since_end} gün geçti (~15 iş günü). Sonuç duyurularını kontrol et.",
+                                (aj.get("officialUrl") or "/app").strip(),
+                            )
+                            if res == "ok":
+                                sent_result_keys.add(r_key)
+                                sent_count += 1
+                            elif res == "expired":
+                                expired_endpoints.append(endpoint)
+                                break
+                except Exception:
+                    pass
+
         sub["sent_keys"] = list(sent_keys)[-300:]
         sub["sent_titles"] = list(sent_titles)[-300:]
         sub["sent_24h_keys"] = list(sent_24h_keys)[-300:]
+        sub["sent_result_keys"] = list(sent_result_keys)[-300:]
 
     for ep in expired_endpoints:
         PUSH_SUBS.pop(ep, None)
@@ -1229,6 +1272,8 @@ class PushSubscribePayload(BaseModel):
     profile: dict = None
     profile_match_enabled: bool = False
     remind_24h: bool = True
+    result_week: bool = True
+    applied_jobs: List[dict] = []
 
 
 class PushTestPayload(BaseModel):
@@ -1248,9 +1293,21 @@ def subscribe_push(payload: PushSubscribePayload):
         "profile": payload.profile or existing.get("profile") or {},
         "profile_match_enabled": bool(payload.profile_match_enabled),
         "remind_24h": bool(payload.remind_24h),
+        "result_week": bool(payload.result_week),
+        "applied_jobs": [
+            {
+                "id": str(j.get("id") or "")[:80],
+                "institution": str(j.get("institution") or "Kamu Kurumu")[:120],
+                "endDate": str(j.get("endDate") or "")[:10],
+                "officialUrl": str(j.get("officialUrl") or "/app")[:240],
+            }
+            for j in (payload.applied_jobs or [])[:40]
+            if isinstance(j, dict) and j.get("endDate")
+        ],
         "sent_keys": existing.get("sent_keys", []),
         "sent_titles": existing.get("sent_titles", []),
         "sent_24h_keys": existing.get("sent_24h_keys", []),
+        "sent_result_keys": existing.get("sent_result_keys", []),
         "updated_at": time.time(),
     }
     _save_push_subs()
