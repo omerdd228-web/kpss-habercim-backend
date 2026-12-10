@@ -3008,14 +3008,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       <i data-lucide="calculator" class="w-4 h-4"></i>
       <span>Puan</span>
     </button>
-    <button data-tab="atlas" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-      <span>Atlas</span>
-    </button>
-    <button data-tab="duyuru" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="radio" class="w-4 h-4"></i>
-      <span>Duyuru</span>
-    </button>
     <button data-tab="takvim" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="calendar-clock" class="w-4 h-4"></i>
       <span>Takvim</span>
@@ -3023,6 +3015,22 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     <button data-tab="sinavsabah" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="alarm-clock" class="w-4 h-4"></i>
       <span>Sınav Sabahı</span>
+    </button>
+    <button data-tab="atama" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="milestone" class="w-4 h-4"></i>
+      <span>Atama</span>
+    </button>
+    <button data-tab="yedektakip" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="list-ordered" class="w-4 h-4"></i>
+      <span>Yedek Takip</span>
+    </button>
+    <button data-tab="atlas" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+      <span>Atlas</span>
+    </button>
+    <button data-tab="duyuru" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="radio" class="w-4 h-4"></i>
+      <span>Duyuru</span>
     </button>
     <button data-tab="siralama" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
@@ -3083,14 +3091,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     <button data-tab="yanhaklar" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="building-2" class="w-4 h-4"></i>
       <span>Yan Haklar</span>
-    </button>
-    <button data-tab="atama" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="milestone" class="w-4 h-4"></i>
-      <span>Atama</span>
-    </button>
-    <button data-tab="yedektakip" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="list-ordered" class="w-4 h-4"></i>
-      <span>Yedek Takip</span>
     </button>
     <button data-tab="mevzuat" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="landmark" class="w-4 h-4"></i>
@@ -6245,7 +6245,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v46';
+    const APP_RELEASE_VERSION = '2026.12.10-v47';
     const APP_CHANGELOG_ITEMS = [
       {
         date: '10 Aralık 2026',
@@ -11071,12 +11071,7 @@ ${url}`;
     // FAVORİ SEKME SABİTLEME (YILDIZLAMA)
     // =========================================================================
     const BASE_DOCK_ORDER = [
-      'ilanlar', 'canliakis', 'tercih', 'basvurularim', 'evrak', 'kodbul', 'karsilastir', 'puan',
-      'atlas', 'duyuru', 'takvim', 'sinavsabah', 'siralama', 'trend', 'puangrafik', 'bildirim',
-      'mulakatdosya', 'prova', 'rehber', 'mulakat', 'ozgecmis', 'bedendili', 'karar4ab', 'kontrol', 'iptal',
-      'butce', 'yanhaklar', 'atama', 'yedektakip', 'mevzuat', 'tayin', 'ceza4b', 'izinler', 'dilekce', 'ilkgun', 'masraf',
-      'tasinma', 'yol', 'nobet', 'mesai', 'lojman', 'yukselme',
-      'hedefnet', 'brans', 'soru', 'tekrar', 'quiz', 'pdfkitap', 'sesli', 'paylasim', 'rozet', 'kurulum'
+      'ilanlar', 'canliakis', 'tercih', 'basvurularim', 'evrak', 'kodbul', 'karsilastir', 'puan', 'takvim', 'sinavsabah', 'atama', 'yedektakip', 'atlas', 'duyuru', 'siralama', 'trend', 'puangrafik', 'bildirim', 'mulakatdosya', 'prova', 'rehber', 'mulakat', 'ozgecmis', 'bedendili', 'karar4ab', 'kontrol', 'iptal', 'butce', 'yanhaklar', 'mevzuat', 'tayin', 'ceza4b', 'izinler', 'dilekce', 'ilkgun', 'masraf', 'tasinma', 'yol', 'nobet', 'mesai', 'lojman', 'yukselme', 'hedefnet', 'brans', 'soru', 'tekrar', 'quiz', 'pdfkitap', 'sesli', 'paylasim', 'rozet', 'kurulum'
     ];
 
     window.togglePinTab = function(tabId) {
