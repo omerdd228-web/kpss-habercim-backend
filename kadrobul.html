@@ -6053,9 +6053,24 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v38';
+    const APP_RELEASE_VERSION = '2026.12.10-v39';
     const APP_CHANGELOG_ITEMS = [
-      'Tercihler sekmesindeki "Akıllı Sırala" algoritması ve buton tetiklemesi yenilendi: Tam uygun, mülakatsız ve yüksek puan farkı olan Yüksek Şans kadrolar her zaman en üste, şartı tutmayan veya düşük şanslı Sürpriz kadrolar en alta dizilir.'
+      {
+        date: '10 Aralık 2026',
+        items: [
+          'Çoklu Puan Profili: Ana KPSS puanına ek olarak P3, P93, P94, YDS/YÖKDİL ve Alan/P48 puanlarını kaydedebilir, ilanların en uygun puanınla otomatik eşleşmesini görebilirsin.',
+          'Akıllı 30\'lu Tercih Asistanı: "Uygunları Otomatik Doldur" ve yenilenen "Akıllı Sırala" butonlarıyla Yüksek Şans (tam uygun & mülakatsız) → Dengeli → Sürpriz sıralaması eklendi.',
+          'Sonuç Haftası Telefon Bildirimi: Başvuruldu işaretlediğin ilanlar için ~15 iş günü sonra sonuç haftası hatırlatması gönderilir.',
+          'Ekran Sadeleştirme: "Kişisel Alarm Kurallarım" kartı ve Kod Bul ile çakışan ayrı "Nitelikler" sekmesi kaldırıldı.'
+        ]
+      },
+      {
+        date: '9 Aralık 2026',
+        items: [
+          'e-Devlet Güvenlik Uyarısı: Başvuru butonlarının üzerine e-Devlet bilgilerinin uygulamadan geçmediğini belirten şeffaf güvenlik notu eklendi.',
+          'Temiz Liste & Rozet Düzeltmesi: Takip, Kıyasla, Tercihler ve Evrak Hazırlık kasasının otomatik dolması kaldırıldı; rozet sayaçları yalnızca geçerli kayıtları sayacak şekilde düzeltildi ve Takip sekmesine "Tümünü Temizle" eklendi.'
+        ]
+      }
     ];
 
     function closeWhatsNewOverlay(e) {
@@ -6103,9 +6118,20 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       const verEl = document.getElementById('whatsNewVerLabel');
       if (verEl) verEl.textContent = 'Yeni Güncelleme · ' + APP_RELEASE_VERSION;
       if (listEl) {
-        listEl.innerHTML = APP_CHANGELOG_ITEMS.map(item =>
-          `<li class="flex items-start gap-2.5"><span class="text-emerald-400 font-bold mt-0.5">•</span><span>${item}</span></li>`
-        ).join('');
+        listEl.innerHTML = APP_CHANGELOG_ITEMS.map(entry => {
+          if (typeof entry === 'string') {
+            return `<li class="flex items-start gap-2.5"><span class="text-emerald-400 font-bold mt-0.5">•</span><span>${entry}</span></li>`;
+          }
+          const subItems = (entry.items || []).map(txt =>
+            `<li class="flex items-start gap-2.5"><span class="text-emerald-400 font-bold mt-0.5">•</span><span>${txt}</span></li>`
+          ).join('');
+          return `
+            <li class="space-y-1.5 pt-1 first:pt-0">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-xs font-bold">${entry.date}</div>
+              <ul class="space-y-1.5 pl-0.5">${subItems}</ul>
+            </li>
+          `;
+        }).join('');
       }
       document.getElementById('whatsNewOverlay')?.classList.remove('hidden');
       if (typeof lucide !== 'undefined') lucide.createIcons();
