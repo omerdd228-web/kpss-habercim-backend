@@ -3762,7 +3762,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       compareIds: [],
       prefIds: [],
       saved: {},
-      docsReady: { doc_diploma: true, doc_kpss: true },
+      docsReady: {},
       alarms: [
         { id: 'al-1', name: 'Mülakatsız (≤70)', city: 'ALL', maxScore: 70, noInterview: true }
       ],
@@ -3797,6 +3797,11 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
             state.prefIds = state.prefIds.filter(id => !oldSeeds.includes(id));
             oldSeeds.forEach(id => { delete state.saved[id]; });
             localStorage.setItem('kpss_cleared_seed_v31', '1');
+            saveState();
+          }
+          if (localStorage.getItem('kpss_cleared_docs_v32') !== '1') {
+            state.docsReady = {};
+            localStorage.setItem('kpss_cleared_docs_v32', '1');
             saveState();
           }
         } catch (err) {}
@@ -5980,9 +5985,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v31';
+    const APP_RELEASE_VERSION = '2026.12.10-v32';
     const APP_CHANGELOG_ITEMS = [
-      'Takip listesinde önceki sürümden kalan tüm örnek kayıtlar durumuna bakılmaksızın temizlendi ve tek tıkla "Tümünü Temizle" butonu eklendi.'
+      'Takip sekmesindeki Başvuru Evrak Hazırlık Kasası’nın kendiliğinden bazı belgeleri "Hazır" işaretlemesi kaldırıldı; artık tüm belgeler boş başlıyor.'
     ];
 
     function closeWhatsNewOverlay(e) {
