@@ -3791,12 +3791,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         if (Array.isArray(parsed.prefIds)) state.prefIds = parsed.prefIds;
         if (parsed.saved && typeof parsed.saved === 'object') state.saved = parsed.saved;
         try {
-          if (localStorage.getItem('kpss_cleared_seed_v30') !== '1') {
+          if (localStorage.getItem('kpss_cleared_seed_v31') !== '1') {
             const oldSeeds = ['alku-buro', 'icisleri_buro'];
             state.compareIds = state.compareIds.filter(id => !oldSeeds.includes(id));
             state.prefIds = state.prefIds.filter(id => !oldSeeds.includes(id));
-            oldSeeds.forEach(id => { if (state.saved[id] === 'Kaydedildi') delete state.saved[id]; });
-            localStorage.setItem('kpss_cleared_seed_v30', '1');
+            oldSeeds.forEach(id => { delete state.saved[id]; });
+            localStorage.setItem('kpss_cleared_seed_v31', '1');
             saveState();
           }
         } catch (err) {}
@@ -4679,7 +4679,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     function renderSaved() {
       renderDocChecklist();
       const container = document.getElementById('savedContainer');
-      const ids = Object.keys(state.saved);
+      const ids = Object.keys(state.saved).filter(id => !!findPositionById(id));
       if (ids.length === 0) {
         container.innerHTML = `
           <div class="py-12 text-center border-2 border-dashed border-zinc-200 rounded-2xl">
@@ -4693,7 +4693,11 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       }
 
       const statuses = ['Kaydedildi', 'Başvuruldu', 'Evrak Bekliyor', 'Mülakat / Sonuç'];
-      container.innerHTML = ids.map(id => {
+      container.innerHTML = `
+        <div class="flex justify-end mb-2">
+          <button type="button" onclick="state.saved={}; saveState(); renderAll(); showToast('Takip listesi temizlendi.');" class="px-3 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">Tümünü Temizle</button>
+        </div>
+      ` + ids.map(id => {
         const found = findPositionById(id);
         if (!found) return '';
         const { job, pos } = found;
@@ -5976,10 +5980,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v30';
+    const APP_RELEASE_VERSION = '2026.12.10-v31';
     const APP_CHANGELOG_ITEMS = [
-      'Önceki sürümlerden tarayıcı belleğinde kalan örnek Kıyasla, Tercih ve Takip kayıtları tek seferde otomatik temizlendi.',
-      'İlan sayfasına bakmak için resmî bağlantıya tıklandığında ilanın otomatik olarak Takip listesine eklenmesi durduruldu; artık sadece sen istersen ekleniyor.'
+      'Takip listesinde önceki sürümden kalan tüm örnek kayıtlar durumuna bakılmaksızın temizlendi ve tek tıkla "Tümünü Temizle" butonu eklendi.'
     ];
 
     function closeWhatsNewOverlay(e) {
