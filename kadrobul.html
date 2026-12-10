@@ -929,6 +929,10 @@
             </div>
             <div class="flex flex-wrap items-center gap-2 self-start">
               <span id="prefCounterTag" class="px-3 py-1 rounded-xl bg-violet-50 text-violet-700 border border-violet-200 text-xs font-bold tabular-nums">0 / 30 Tercih</span>
+              <button id="autoFillPrefBtn" type="button" class="px-3 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition inline-flex items-center gap-1" title="Profiline uygun açık kadroları en fazla 30 taneye kadar otomatik ekler">
+                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                <span>Uygunları Otomatik Doldur</span>
+              </button>
               <button id="smartSortPrefBtn" type="button" class="px-3 py-1.5 rounded-xl border border-violet-300 bg-violet-50 hover:bg-violet-100 text-violet-800 text-xs font-semibold transition inline-flex items-center gap-1" title="Yüksek Şans → Dengeli → Sürpriz sırasına göre diz">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                 <span>Akıllı Sırala</span>
@@ -4468,6 +4472,49 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       return { label: 'Dengeli', rank: 1, cls: 'bg-sky-50 text-sky-800 border-sky-200', ev };
     }
 
+    function autoFillPreferences() {
+      const slots = 30 - state.prefIds.length;
+      if (slots <= 0) {
+        showToast('Tercih listen zaten 30 kadro ile dolu.');
+        return;
+      }
+      const existingSet = new Set(state.prefIds);
+      const candidates = [];
+      JOB_POSTINGS.forEach(job => {
+        if (daysRemaining(job.endDate) < 0) return;
+        (job.positions || []).forEach(pos => {
+          if (existingSet.has(pos.id)) return;
+          const tier = getPrefChanceTier(pos, job, state.profile);
+          if (tier.ev.overall === 'unsuitable' || !tier.ev.cityMatch) return;
+          candidates.push({ id: pos.id, tier, quota: pos.quota || 0 });
+        });
+      });
+      if (candidates.length === 0) {
+        showToast('Profil ve şehir kriterine uyan yeni açık kadro bulunamadı.');
+        return;
+      }
+      candidates.sort((a, b) => {
+        if (a.tier.rank !== b.tier.rank) return a.tier.rank - b.tier.rank;
+        if (b.tier.ev.scoreMargin !== a.tier.ev.scoreMargin) return b.tier.ev.scoreMargin - a.tier.ev.scoreMargin;
+        return b.quota - a.quota;
+      });
+      const toAdd = candidates.slice(0, slots).map(c => c.id);
+      state.prefIds.push(...toAdd);
+      state.prefIds.sort((aId, bId) => {
+        const fa = findPositionById(aId);
+        const fb = findPositionById(bId);
+        if (!fa || !fb) return 0;
+        const ta = getPrefChanceTier(fa.pos, fa.job, state.profile);
+        const tb = getPrefChanceTier(fb.pos, fb.job, state.profile);
+        if (ta.rank !== tb.rank) return ta.rank - tb.rank;
+        if (tb.ev.scoreMargin !== ta.ev.scoreMargin) return tb.ev.scoreMargin - ta.ev.scoreMargin;
+        return (fb.pos.quota || 0) - (ta.pos.quota || 0);
+      });
+      saveState();
+      renderAll();
+      showToast(`${toAdd.length} uygun kadro eklendi ve akıllı sıralandı.`);
+    }
+
     function smartSortPreferences() {
       if (state.prefIds.length < 2) {
         showToast('Akıllı sıralama için listede en az 2 tercih olmalıdır.');
@@ -4493,10 +4540,14 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       document.getElementById('prefCounterTag').textContent = `${state.prefIds.length} / 30 Tercih`;
       if (state.prefIds.length === 0) {
         container.innerHTML = `
-          <div class="py-12 text-center border-2 border-dashed border-zinc-200 rounded-2xl">
+          <div class="py-12 text-center border-2 border-dashed border-zinc-200 rounded-2xl px-4">
             <i data-lucide="list-ordered" class="w-8 h-8 text-zinc-300 mx-auto mb-2"></i>
             <p class="font-semibold text-zinc-700 text-sm">Tercih listen şu an boş</p>
-            <p class="text-xs text-zinc-400 mt-1">İlanlar sekmesindeki sıralı liste simgesine tıklayarak buraya en fazla 30 kadro ekleyebilirsin.</p>
+            <p class="text-xs text-zinc-400 mt-1">İlanlar sekmesinden tek tek ekleyebilir veya profiline uyan kadroları tek tıkla doldurabilirsin.</p>
+            <button type="button" onclick="autoFillPreferences()" class="mt-3 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+              <span>Uygunları Otomatik Doldur</span>
+            </button>
           </div>
         `;
         lucide.createIcons();
@@ -5249,6 +5300,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       document.getElementById(id).addEventListener('change', renderSalaryCalc);
     });
 
+    document.getElementById('autoFillPrefBtn')?.addEventListener('click', autoFillPreferences);
     document.getElementById('smartSortPrefBtn')?.addEventListener('click', smartSortPreferences);
     document.getElementById('printPrefReportBtn').addEventListener('click', () => {
       if (state.prefIds.length === 0) {
@@ -5918,7 +5970,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       { icon: 'sliders-horizontal', title: 'Çoklu Puan Profili (KPSS / YDS / Alan)', desc: 'Sol panelde ana KPSS puanına ek olarak P3, P93, P94, YDS/YÖKDİL ve Alan puanlarını kaydedebilirsin; tüm ilanlar en uygun puanına göre otomatik eşleşir.' },
       { icon: 'bar-chart-3', title: 'Atlas & Türkiye Haritası', desc: 'Harita üzerinden şehir seçip kadro yoğunluğunu görür, Canlı Puan Simülatörü ile farklı puan senaryolarını test edersin.' },
       { icon: 'calculator', title: 'Puan & Çalışma Takibi', desc: 'GY–GK netlerinden tahmini KPSS puanı hesaplar, deneme grafiğini çizer ve konu çalışma ilerlemeni takip edersin.' },
-      { icon: 'list-ordered', title: 'Akıllı 30\'lu Tercih Sıralama Asistanı', desc: 'Tercihlerini Akıllı Sırala butonuyla Yüksek Şans → Dengeli → Sürpriz sırasına dizebilir, tek tıkla kopyalayıp PDF / Excel çıktısı alabilirsin.' },
+      { icon: 'list-ordered', title: 'Akıllı 30\'lu Tercih Sıralama Asistanı', desc: 'Uygunları Otomatik Doldur ile profiline uyan açık kadroları tek tıkla taslağa ekleyip Akıllı Sırala ile Yüksek Şans → Dengeli → Sürpriz sırasına dizebilirsin.' },
       { icon: 'scale', title: 'Kıyasla & Başvuru Takibi', desc: 'İki ilanı yan yana kıyaslar, başvuru aşamalarını, evrak hazırlık kasasını ve .ics takvim hatırlatıcılarını yönetirsin.' },
       { icon: 'wallet', title: 'Rehber, Mevzuat & Bütçe', desc: 'Sözlü mülakat soruları, 657/4-B mevzuat cevapları, il bazlı maaş-geçim bütçesi ve ÖSYM nitelik kodları hep elinin altında.' },
       { icon: 'bell', title: 'Bildirim & Sonuç Haftası Hatırlatması', desc: 'Yeni ilanlar, son 24 saat ve Başvuruldu işaretlediğin ilanların tahmini sonuç haftası (~15 iş günü) için telefonuna doğrudan bildirim alabilirsin.' },
@@ -5998,9 +6050,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v35';
+    const APP_RELEASE_VERSION = '2026.12.10-v36';
     const APP_CHANGELOG_ITEMS = [
-      'Kod Bul sekmesiyle çakışan ayrı "Nitelikler" sekmesi kaldırılarak alt menü ve rehber sadeleştirildi.'
+      'Tercihler sekmesine "Uygunları Otomatik Doldur" butonu eklendi: Mevcut listeni bozmadan profiline ve şehir tercihine uyan açık kadroları 30\'a kadar ekleyip Yüksek Şans → Dengeli → Sürpriz sırasıyla dizer.'
     ];
 
     function closeWhatsNewOverlay(e) {
