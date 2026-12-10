@@ -1465,16 +1465,50 @@
         </div>
       </section>
 
-      <!-- TAB: BÖLÜMDEN OTOMATİK NİTELİK KODU BULUCU -->
+      <!-- TAB: BÖLÜMDEN OTOMATİK NİTELİK KODU BULUCU & KOD ANLATICISI -->
       <section id="tab-kodbul" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
           <div>
             <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
               <i data-lucide="key-round" class="w-5 h-5 text-amber-600"></i>
-              Bölümden Otomatik Nitelik Kodu Bulucu
+              Kod Bul & Nitelik Kodu Anlatıcısı
             </h2>
-            <p class="text-xs text-zinc-500 mt-0.5">Profilindeki eğitim düzeyi, bölüm, sürücü belgesi ve sertifikalara göre otomatik kazandığın ÖSYM nitelik kodlarını ve eşleşen ilanları gör.</p>
+            <p class="text-xs text-zinc-500 mt-0.5">ÖSYM nitelik kodlarının ne işe yaradığını sade dille öğren; profiline göre otomatik kazandığın kodları ve başvurabileceğin ilanları gör.</p>
           </div>
+
+          <!-- İnteraktif Kod Anlatıcısı -->
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-amber-900 flex items-center gap-1.5">
+                  <i data-lucide="book-open" class="w-4 h-4 text-amber-700"></i>
+                  <span>Bu Kod Ne İşe Yarar? (Kod Anlatıcısı)</span>
+                </div>
+                <p class="text-[11px] text-amber-800 mt-0.5">İlanda gördüğün 4 haneli kodu yaz veya aşağıdaki popüler kodlara dokun; kimin başvurabileceğini ve hangi belgenin istendiğini hemen gör.</p>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="kodAnlaticiInput" type="text" placeholder="Kod yaz (ör. 4001, 6225, 3001, 7225, 6510)..." class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div id="kodAnlaticiPills" class="flex flex-wrap gap-1.5">
+              <button type="button" data-kod="2001" class="kod-pill px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-[11px] font-bold text-amber-900 hover:bg-amber-100 transition">2001 (Lise)</button>
+              <button type="button" data-kod="3001" class="kod-pill px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-[11px] font-bold text-amber-900 hover:bg-amber-100 transition">3001 (Ön Lisans)</button>
+              <button type="button" data-kod="4001" class="kod-pill px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-[11px] font-bold text-amber-900 hover:bg-amber-100 transition">4001 (Lisans)</button>
+              <button type="button" data-kod="6225" class="kod-pill px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-[11px] font-bold text-amber-900 hover:bg-amber-100 transition">6225 (Bilgisayar)</button>
+              <button type="button" data-kod="6510" class="kod-pill px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-[11px] font-bold text-amber-900 hover:bg-amber-100 transition">6510 (B Ehliyet)</button>
+              <button type="button" data-kod="7225" class="kod-pill px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-[11px] font-bold text-amber-900 hover:bg-amber-100 transition">7225 (Güvenlik)</button>
+              <button type="button" data-kod="7300" class="kod-pill px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-[11px] font-bold text-amber-900 hover:bg-amber-100 transition">7300 (Vardiya)</button>
+              <button type="button" data-kod="1101" class="kod-pill px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-[11px] font-bold text-amber-900 hover:bg-amber-100 transition">1101 / 1103 (Cinsiyet)</button>
+            </div>
+            <div id="kodAnlaticiResult" class="p-3.5 rounded-xl bg-white border border-amber-200 text-xs space-y-1.5"></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px]">
+              <div class="p-2.5 rounded-xl bg-white border border-zinc-200"><strong class="text-zinc-900 block">2000–2999</strong><span class="text-zinc-600">Lise (Ortaöğretim) mezuniyet kodları</span></div>
+              <div class="p-2.5 rounded-xl bg-white border border-zinc-200"><strong class="text-zinc-900 block">3000–3999</strong><span class="text-zinc-600">Ön Lisans (2 yıllık) bölüm kodları</span></div>
+              <div class="p-2.5 rounded-xl bg-white border border-zinc-200"><strong class="text-zinc-900 block">4000–4999</strong><span class="text-zinc-600">Lisans (4 yıllık) bölüm kodları</span></div>
+              <div class="p-2.5 rounded-xl bg-white border border-zinc-200"><strong class="text-zinc-900 block">6000–7999</strong><span class="text-zinc-600">Sertifika, ehliyet, yaş ve çalışma şartları</span></div>
+            </div>
+          </div>
+
           <div id="kodbulProfileSummary" class="p-4 rounded-2xl bg-zinc-50 border border-zinc-200 text-xs"></div>
           <div id="kodbulCodesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           <div class="pt-2 border-t border-zinc-200 space-y-2">
@@ -2796,6 +2830,10 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       <i data-lucide="briefcase" class="w-4 h-4"></i>
       <span>İlanlar</span>
     </button>
+    <button data-tab="kodbul" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="key-round" class="w-4 h-4"></i>
+      <span>Kod Bul</span>
+    </button>
     <button data-tab="canliakis" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="rss" class="w-4 h-4"></i>
       <span>Canlı Akış</span>
@@ -2875,10 +2913,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     <button data-tab="atama" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="milestone" class="w-4 h-4"></i>
       <span>Atama</span>
-    </button>
-    <button data-tab="kodbul" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="key-round" class="w-4 h-4"></i>
-      <span>Kod Bul</span>
     </button>
     <button data-tab="siralama" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
@@ -5863,8 +5897,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     document.getElementById('closeProfileDrawer')?.addEventListener('click', window.closeProfileSidebar);
 
       const TAP_TOUR_STEPS = [
-      { icon: 'briefcase', title: 'İlanlar & Geri Sayım', desc: 'Profiline uyan tüm kamu ilanlarını Uygunsun, Kontrol Et veya Uymuyor olarak görür; yaklaşan son başvuru günlerini takip edersin.' },
-      { icon: 'rss', title: 'Canlı Akış Haberleri & Bildirim', desc: 'Basından düşen KPSS haberlerini gruplar; Takibe Al dediğin kurumlar için yeni ilan veya haber çıkınca telefonuna bildirim gönderir.' },
+      { icon: 'briefcase', title: 'İlanlar & Canlı İlan Çek', desc: 'Yalnızca başvuru süresi geçmemiş resmî (.gov.tr / .edu.tr) ilanları görürsün; "Canlı İlan Çek" ile Kariyer Kapısı, ilan.gov.tr ve Resmî Gazete\'yi anında tararsın.' },
+      { icon: 'key-round', title: 'Kod Bul & Kod Anlatıcısı', desc: 'İlanlardaki 2001, 3001, 4001, 6225, 7225 gibi 4 haneli ÖSYM nitelik kodlarının ne işe yaradığını sade dille öğrenir, profilinle kazandığın kodları görürsün.' },
+      { icon: 'rss', title: 'Canlı Akış Haberleri & Bildirim', desc: 'Basından ve haber sitelerinden düşen KPSS duyurularını ayrı sekmede toplar; Takibe Al dediğin kurumlar için telefonuna doğrudan bildirim gönderir.' },
       { icon: 'sliders-horizontal', title: 'Profilim & Kişisel Alarmlar', desc: 'Sol panelden bilgilerini güncelledikçe tüm eşleşmeler anında yenilenir; kendi özel alarm kurallarını kaydedebilirsin.' },
       { icon: 'bar-chart-3', title: 'Atlas & Türkiye Haritası', desc: 'Harita üzerinden şehir seçip kadro yoğunluğunu görür, Canlı Puan Simülatörü ile farklı puan senaryolarını test edersin.' },
       { icon: 'calculator', title: 'Puan & Çalışma Takibi', desc: 'GY–GK netlerinden tahmini KPSS puanı hesaplar, deneme grafiğini çizer ve konu çalışma ilerlemeni takip edersin.' },
@@ -5949,9 +5984,11 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v26';
+    const APP_RELEASE_VERSION = '2026.12.10-v27';
     const APP_CHANGELOG_ITEMS = [
-      'Haber sitelerine yönlendiren tüm duyurular İlanlar sekmesinden alınıp doğrudan Canlı Akış sekmesine taşındı; İlanlar’da artık yalnızca resmî (.gov.tr / .edu.tr) bağlantılar gösteriliyor.'
+      'Kod Bul sekmesi alt menüde doğrudan İlanlar sekmesinin yanına taşındı.',
+      'Kod Bul sekmesinin içine "Bu Kod Ne İşe Yarar? (Kod Anlatıcısı)" eklendi; 2001, 3001, 4001, 6225, 6510, 7225, 7300 gibi tüm kodların anlamı ve gereken belgeler sade dille anlatılıyor.',
+      'Yeni eklenen özellikler Nasıl Kullanılır? rehberine de eklendi.'
     ];
 
     function closeWhatsNewOverlay(e) {
@@ -6998,12 +7035,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         if (p.dept === 'makine_tek') earned.push({ code: '2061', title: 'Makine Teknolojisi alanı lise mezuniyeti', reason: 'Bölüm eşleşmesi' });
       }
 
-      if (p.certs && p.certs.computer) earned.push({ code: '6225', title: 'MEB onaylı Bilgisayar İşletmeni Sertifikası', reason: 'Sertifika seçili' });
+      if (p.certs && p.certs['6225']) earned.push({ code: '6225', title: 'MEB onaylı Bilgisayar İşletmeni Sertifikası', reason: 'Sertifika seçili' });
       if (p.certs && p.certs.yds) earned.push({ code: 'YDS', title: 'Geçerli Yabancı Dil (YDS/YÖKDİL) belgesi', reason: 'Sertifika seçili' });
-      if (p.license && p.license !== 'NONE') earned.push({ code: '6505 / 6514', title: `${p.license} sınıfı sürücü belgesine sahip olmak`, reason: `Ehliyet: ${p.license}` });
+      if (p.license && p.license !== 'none' && p.license !== 'NONE') earned.push({ code: '6510 / 6514', title: `${p.license} sınıfı sürücü belgesine sahip olmak`, reason: `Ehliyet: ${p.license}` });
       earned.push({ code: '7225 / 7300', title: 'Güvenlik soruşturması & vardiyalı çalışma şartı', reason: 'Genel atama kodu' });
 
-      sum.innerHTML = `<strong>Profil Özeti:</strong> ${EDU_LABELS[p.edu]} · ${DEPT_LABELS[p.dept] || p.dept} · Ehliyet: ${p.license === 'NONE' ? 'Yok' : p.license}`;
+      sum.innerHTML = `<strong>Profil Özeti:</strong> ${EDU_LABELS[p.edu] || p.edu} · ${DEPT_LABELS[p.dept] || p.dept} · Ehliyet: ${(p.license === 'none' || p.license === 'NONE') ? 'Yok' : p.license}`;
       grid.innerHTML = earned.map(c => `
         <div class="p-3.5 rounded-2xl border border-zinc-200 bg-zinc-50 space-y-1">
           <div class="flex items-center justify-between gap-2">
@@ -7015,8 +7052,8 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
 
       const matchingPositions = [];
       JOB_POSTINGS.forEach(j => j.positions.forEach(pos => {
-        const res = evaluatePosition(j, pos);
-        if (res.status !== 'RED') matchingPositions.push({ j, pos, res });
+        const res = evaluatePosition(pos, j, state.profile);
+        if (res.overall !== 'unsuitable') matchingPositions.push({ j, pos, res });
       }));
       matches.innerHTML = matchingPositions.slice(0, 6).map(({ j, pos, res }) => `
         <div class="p-3 rounded-2xl border border-zinc-200 bg-white flex flex-wrap items-center justify-between gap-2">
@@ -7027,6 +7064,67 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
           <button type="button" onclick="openPositionDetail('${pos.id}')" class="px-3 py-1.5 rounded-xl bg-violet-600 text-white text-[11px] font-bold">${res.status === 'GREEN' ? 'Uygunsun · İncele' : 'Detayı Gör'}</button>
         </div>`).join('') || '<div class="text-xs text-zinc-500">Mevcut profilinle eşleşen açık ilan bulunamadı.</div>';
     }
+
+    const KOD_EXPLAINER_DB = {
+      '2001': { title: '2001 — Herhangi Bir Ortaöğretim (Lise) Mezunu', who: 'Düz lise, meslek lisesi veya imam hatip fark etmeksizin tüm lise mezunları başvurabilir.', doc: 'Lise diploması veya e-Devlet mezuniyet belgesi.' },
+      '3001': { title: '3001 — Herhangi Bir Ön Lisans Mezunu', who: 'Bölüm fark etmeksizin 2 yıllık herhangi bir ön lisans programından mezun olan herkes başvurabilir.', doc: 'Ön lisans diploması veya YÖK mezun belgesi.' },
+      '4001': { title: '4001 — Herhangi Bir Lisans Mezunu (Düz Memurluk)', who: '4 yıllık herhangi bir fakülteden mezun olan tüm lisans adayları başvurabilir.', doc: 'Lisans diploması veya e-Devlet mezuniyet belgesi.' },
+      '6225': { title: '6225 — MEB Onaylı Bilgisayar İşletmeni Sertifikası', who: 'MEB onaylı bilgisayar sertifikası olanlar VEYA lise/üniversitede zorunlu/seçmeli bilgisayar dersi alıp bunu transkriptle belgeleyenler.', doc: 'Bilgisayar İşletmenliği Sertifikası veya dersi gösteren onaylı Transkript.' },
+      '6505': { title: '6505 / 6506 — A / A2 Sınıfı Sürücü Belgesi', who: 'Motosiklet sınıfı ehliyete sahip olan adaylar.', doc: 'Geçerli sürücü belgesi fotokopisi.' },
+      '6510': { title: '6510 — B Sınıfı Sürücü Belgesi (En Yaygın)', who: 'Otomobil kullanabilen B sınıfı ehliyet sahibi adaylar (bazı kurumlar en az 2 yıllık tecrübe ister).', doc: 'Geçerli B sınıfı ehliyet.' },
+      '6514': { title: '6514 — C / D / E Sınıfı Ağır Vasıta Ehliyeti', who: 'Kamyon, otobüs veya ağır vasıta sınıfı ehliyeti olan şoför adayları.', doc: 'İlgili sınıf ehliyet + gerekiyorsa SRC / Psikoteknik belgesi.' },
+      '7225': { title: '7225 — Güvenlik Soruşturması ve Arşiv Araştırması', who: 'Tüm adaylar başvurabilir; atama aşamasında kurum tarafından emniyet/arşiv araştırması yapılır.', doc: 'Başvuruda ek belge gerekmez; atama sonrası Güvenlik Soruşturması Formu doldurulur.' },
+      '7257': { title: '7257 — Seyahat / Arazi Çalışmasına Elverişli Olmak', who: 'İl dışı görevlendirme veya saha/arazi çalışmasına engeli olmayan adaylar.', doc: 'Sağlık ve görev beyanı.' },
+      '7300': { title: '7300 — Vardiyalı / Nöbet Usulü Çalışma Şartı', who: 'Gece nöbeti ve dönüşümlü vardiya düzeninde çalışmayı kabul eden adaylar (genelde hastane, yurt, koruma kadroları).', doc: 'Başvuru sırasında şartı kabul etmiş sayılırsınız.' },
+      '1101': { title: '1101 — Yalnızca Erkek Adaylar Başvurabilir', who: 'İlan niteliği gereği sadece erkek adayların tercih edebileceği kadrolar.', doc: 'Nüfus kayıt bilgisi.' },
+      '1103': { title: '1103 — Yalnızca Kadın Adaylar Başvurabilir', who: 'İlan niteliği gereği sadece kadın adayların tercih edebileceği kadrolar.', doc: 'Nüfus kayıt bilgisi.' },
+      '4421': { title: '4421 — İktisat / Ekonomi Lisans Mezunu', who: 'İktisat, Ekonomi ve Maliye ilişkili lisans bölümlerinden mezun olanlar.', doc: 'Lisans diploması.' },
+      '4431': { title: '4431 — İşletme Lisans Mezunu', who: 'İşletme ve eşdeğer yönetim lisans bölümlerinden mezun olanlar.', doc: 'Lisans diploması.' },
+      '4611': { title: '4611 — İnşaat Mühendisliği Lisans Mezunu', who: 'İnşaat Mühendisliği lisans programından mezun adaylar.', doc: 'Mühendislik diploması.' },
+      '4639': { title: '4639 — Makine Mühendisliği Lisans Mezunu', who: 'Makine Mühendisliği lisans programından mezun adaylar.', doc: 'Mühendislik diploması.' },
+      '3173': { title: '3173 — Büro Yönetimi ve Yönetici Asistanlığı (Ön Lisans)', who: 'Büro Yönetimi / Sekreterlik ön lisans mezunları.', doc: 'Ön lisans diploması.' },
+      '3047': { title: '3047 — Sağlık Teknikerliği / Hemşirelik Ön Lisans', who: 'İlgili sağlık hizmetleri ön lisans mezunları.', doc: 'Ön lisans diploması.' }
+    };
+
+    function explainQualCode(raw) {
+      const box = document.getElementById('kodAnlaticiResult');
+      if (!box) return;
+      const q = String(raw || '').trim();
+      if (!q) {
+        const d = KOD_EXPLAINER_DB['4001'];
+        box.innerHTML = `<div class="font-bold text-amber-900">${d.title}</div><div><strong>Kimler Başvurabilir:</strong> ${d.who}</div><div><strong>Gerekli Belge:</strong> ${d.doc}</div>`;
+        return;
+      }
+      const cleanNum = q.replace(/[^0-9]/g, '');
+      const hit = KOD_EXPLAINER_DB[cleanNum] || Object.entries(KOD_EXPLAINER_DB).find(([k, v]) => k.includes(q) || v.title.toLowerCase().includes(q.toLowerCase()))?.[1];
+      if (hit) {
+        box.innerHTML = `<div class="font-bold text-amber-900">${hit.title}</div><div><strong>Kimler Başvurabilir:</strong> ${hit.who}</div><div><strong>Gerekli Belge:</strong> ${hit.doc}</div>`;
+        return;
+      }
+      const n = parseInt(cleanNum, 10);
+      if (n >= 2000 && n <= 2999) {
+        box.innerHTML = `<div class="font-bold text-amber-900">${cleanNum} — Ortaöğretim (Lise) Bölüm / Alan Kodu</div><div><strong>Ne İşe Yarar:</strong> Yalnızca bu koda karşılık gelen lise alanı/dalından mezun adayların başvurabileceğini belirtir (2001 ise tüm liseleri kapsar).</div>`;
+      } else if (n >= 3000 && n <= 3999) {
+        box.innerHTML = `<div class="font-bold text-amber-900">${cleanNum} — Ön Lisans (2 Yıllık) Bölüm Kodu</div><div><strong>Ne İşe Yarar:</strong> Yalnızca ilgili 2 yıllık ön lisans programından mezun adayların başvurabileceğini gösterir (3001 tüm ön lisansları kapsar).</div>`;
+      } else if (n >= 4000 && n <= 4999) {
+        box.innerHTML = `<div class="font-bold text-amber-900">${cleanNum} — Lisans (4 Yıllık) Bölüm Kodu</div><div><strong>Ne İşe Yarar:</strong> Yalnızca bu koda bağlı 4 yıllık lisans bölümünden mezun olanların başvurabileceğini gösterir (4001 tüm lisansları kapsar).</div>`;
+      } else if (n >= 6000 && n <= 7999) {
+        box.innerHTML = `<div class="font-bold text-amber-900">${cleanNum} — Özel Şart / Sertifika / Çalışma Düzeni Kodu</div><div><strong>Ne İşe Yarar:</strong> Ehliyet, sertifika, yabancı dil, yaş, cinsiyet, güvenlik soruşturması veya vardiya gibi ek bir şartı zorunlu kılar.</div>`;
+      } else {
+        box.innerHTML = `<div class="font-semibold text-zinc-700">"${q}" için özel açıklama: 2xxx kodları Lise, 3xxx kodları Ön Lisans, 4xxx kodları Lisans, 6xxx–7xxx kodları ise sertifika ve özel şartları ifade eder.</div>`;
+      }
+    }
+
+    document.getElementById('kodAnlaticiInput')?.addEventListener('input', (e) => explainQualCode(e.target.value));
+    document.querySelectorAll('.kod-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.kod || '';
+        const inp = document.getElementById('kodAnlaticiInput');
+        if (inp) inp.value = k;
+        explainQualCode(k);
+      });
+    });
+    explainQualCode('4001');
 
     // =========================================================================
     // 11. SIRALAMA TAHMİNCİSİ, MAAŞ KIYASLAYICI, TAYİN REHBERİ, KONTROL LİSTESİ
