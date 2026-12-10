@@ -1356,3 +1356,37 @@ async def start_push_background_watcher():
                 pass
             await asyncio.sleep(300)
     asyncio.create_task(_push_loop())
+
+# =============================================================================
+# GERÇEK CANLI ZİYARETÇİ SAYACI (/api/presence - 60 sn aktif pencere)
+# =============================================================================
+ACTIVE_VISITORS: Dict[str, float] = {}
+
+
+class PresencePingPayload(BaseModel):
+    session_id: str = ""
+
+
+def _cleanup_active_visitors(now_ts: float) -> int:
+    stale = [k for k, ts in ACTIVE_VISITORS.items() if now_ts - ts > 60.0]
+    for k in stale:
+        ACTIVE_VISITORS.pop(k, None)
+    return len(ACTIVE_VISITORS)
+
+
+@app.post("/api/presence")
+def ping_presence(payload: PresencePingPayload):
+    now_ts = time.time()
+    sid = re.sub(r"[^a-zA-Z0-9_-]", "", (payload.session_id or "").strip())[:64]
+    if sid:
+        ACTIVE_VISITORS[sid] = now_ts
+    count = _cleanup_active_visitors(now_ts)
+    return {"active_users": max(1, count)}
+
+
+@app.get("/api/presence")
+def get_presence():
+    now_ts = time.time()
+    count = _cleanup_active_visitors(now_ts)
+    return {"active_users": max(1, count)}
+

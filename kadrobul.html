@@ -292,7 +292,7 @@
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
           </span>
-          <span class="text-zinc-300"><strong id="liveOnlineHeader" class="text-white tabular-nums">1</strong> oturum</span>
+          <span class="text-zinc-300"><strong id="liveOnlineHeader" class="text-white tabular-nums">1</strong> çevrimiçi</span>
           <span class="text-zinc-600">·</span>
           <span class="text-zinc-400"><strong id="totalUsersHeader" class="text-zinc-200 tabular-nums">0</strong> kadro</span>
         </div>
@@ -341,7 +341,7 @@
         <div class="glass-pill rounded-xl px-3.5 py-2.5 text-center sm:text-left">
           <div class="flex items-center justify-center sm:justify-start gap-1.5 text-[11px] text-zinc-300">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Aktif Oturum</span>
+            <span>Canlı Ziyaretçi</span>
           </div>
           <p id="liveOnlineCard" class="text-lg sm:text-xl font-extrabold text-white tabular-nums mt-0.5">1</p>
         </div>
@@ -3830,21 +3830,60 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       try { window.name = 'KPSS_HABERCIM:' + payload; } catch (e) {}
     }
 
-    const TAB_ID = 'tab_' + Math.random().toString(36).slice(2, 9);
-    function updateTabPresence() {
+    const TAB_ID = (() => {
       try {
-        const now = Date.now();
-        const raw = localStorage.getItem('kpss_habercim_tabs');
-        const tabs = raw ? JSON.parse(raw) : {};
-        tabs[TAB_ID] = now;
-        Object.keys(tabs).forEach(k => {
-          if (now - tabs[k] > 12000) delete tabs[k];
-        });
-        localStorage.setItem('kpss_habercim_tabs', JSON.stringify(tabs));
-        state.stats.activeTabs = Math.max(1, Object.keys(tabs).length);
+        let sid = sessionStorage.getItem('kpss_presence_sid');
+        if (!sid) {
+          sid = 'v_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+          sessionStorage.setItem('kpss_presence_sid', sid);
+        }
+        return sid;
       } catch (e) {
-        state.stats.activeTabs = 1;
+        return 'v_' + Math.random().toString(36).slice(2, 10);
       }
+    })();
+
+    let lastServerPresenceTs = 0;
+    async function syncServerPresence(force = false) {
+      if (typeof location !== 'undefined' && location.protocol === 'file:') return;
+      const now = Date.now();
+      if (!force && now - lastServerPresenceTs < 15000) return;
+      lastServerPresenceTs = now;
+      try {
+        const base = (typeof getPushApiBase === 'function')
+          ? getPushApiBase()
+          : ((location.hostname && location.hostname.includes('onrender.com')) ? location.origin : 'https://kpss-habercim-backend.onrender.com');
+        const res = await fetch(base + '/api/presence', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_id: TAB_ID })
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data.active_users === 'number' && data.active_users > 0) {
+          state.stats.activeTabs = data.active_users;
+          updateTelemetryUI();
+        }
+      } catch (e) {}
+    }
+
+    function updateTabPresence() {
+      if (lastServerPresenceTs === 0) {
+        try {
+          const now = Date.now();
+          const raw = localStorage.getItem('kpss_habercim_tabs');
+          const tabs = raw ? JSON.parse(raw) : {};
+          tabs[TAB_ID] = now;
+          Object.keys(tabs).forEach(k => {
+            if (now - tabs[k] > 12000) delete tabs[k];
+          });
+          localStorage.setItem('kpss_habercim_tabs', JSON.stringify(tabs));
+          state.stats.activeTabs = Math.max(1, Object.keys(tabs).length);
+        } catch (e) {
+          state.stats.activeTabs = 1;
+        }
+      }
+      syncServerPresence(false);
     }
 
     function updateTelemetryUI() {
@@ -3860,10 +3899,11 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     }
 
     updateTabPresence();
+    syncServerPresence(true);
     setInterval(() => {
       updateTabPresence();
       updateTelemetryUI();
-    }, 5000);
+    }, 15000);
 
     // =========================================================================
     // 3. MATCHING ENGINE
@@ -6053,11 +6093,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v39';
+    const APP_RELEASE_VERSION = '2026.12.10-v40';
     const APP_CHANGELOG_ITEMS = [
       {
         date: '10 Aralık 2026',
         items: [
+          'Gerçek Canlı Ziyaretçi Sayacı: Üstteki ve ana ekrandaki sayaç artık sunucu üzerinden sitedeki gerçek anlık ziyaretçi sayısını (/api/presence) gösterir.',
           'Çoklu Puan Profili: Ana KPSS puanına ek olarak P3, P93, P94, YDS/YÖKDİL ve Alan/P48 puanlarını kaydedebilir, ilanların en uygun puanınla otomatik eşleşmesini görebilirsin.',
           'Akıllı 30\'lu Tercih Asistanı: "Uygunları Otomatik Doldur" ve yenilenen "Akıllı Sırala" butonlarıyla Yüksek Şans (tam uygun & mülakatsız) → Dengeli → Sürpriz sıralaması eklendi.',
           'Sonuç Haftası Telefon Bildirimi: Başvuruldu işaretlediğin ilanlar için ~15 iş günü sonra sonuç haftası hatırlatması gönderilir.',
