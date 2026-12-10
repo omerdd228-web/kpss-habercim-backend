@@ -198,70 +198,127 @@ def scrape_resmi_gazete() -> List[dict]:
     return results
 
 
+TR_MONTHS = {
+    "ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6,
+    "temmuz": 7, "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12
+}
+
+
+def _parse_tr_date(text: str):
+    if not text:
+        return None
+    low = text.lower()
+    m = re.search(r"(\d{1,2})\s+(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)\s+(20\d{2})", low)
+    if m:
+        try:
+            return datetime(int(m.group(3)), TR_MONTHS[m.group(2)], int(m.group(1)))
+        except Exception:
+            pass
+    m2 = re.search(r"(\d{1,2})[./](\d{1,2})[./](20\d{2})", low)
+    if m2:
+        try:
+            return datetime(int(m2.group(3)), int(m2.group(2)), int(m2.group(1)))
+        except Exception:
+            pass
+    return None
+
+
 def scrape_osym_kpss() -> List[dict]:
     url = "https://www.osym.gov.tr/SinavGrubu/Index/3"
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; KPSSHabercimBot/3.1)"}
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; KPSSHabercimBot/3.3)"}
     results: List[dict] = []
     try:
+        now_dt = datetime.utcnow()
+        today_str = now_dt.strftime("%Y-%m-%d")
+        seen_links = set()
+
         with httpx.Client(timeout=10.0, follow_redirects=True) as client:
             resp = client.get(url, headers=headers)
             resp.raise_for_status()
-        soup = BeautifulSoup(resp.text, "html.parser")
-        today_str = datetime.utcnow().strftime("%Y-%m-%d")
-        end_str = (datetime.utcnow() + timedelta(days=10)).strftime("%Y-%m-%d")
-        seen_links = set()
+            soup = BeautifulSoup(resp.text, "html.parser")
 
-        for a in soup.find_all("a", href=True):
-            href = a["href"].strip()
-            if not href or href == "#" or href.startswith("#") or "javascript:" in href.lower():
-                continue
-            txt = " ".join(a.get_text(" ", strip=True).split())
-            low = txt.lower()
-            if len(txt) < 20:
-                continue
-            # Yalnızca aktif başvuru / tercih alma duyurularını al; sonuç, sıralama, cevap anahtarı hariç
-            is_active_apply = any(k in low for k in ["başvuruların alınması", "tercih alınması", "tercihlerinin alınması"])
-            is_non_apply = any(k in low for k in ["sonuçları", "sıralama", "cevap", "kitapçığ", "giriş belge", "açıklandı"])
-            if not is_active_apply or is_non_apply:
-                continue
-            full_url = urllib.parse.urljoin("https://www.osym.gov.tr/", href)
-            if full_url.rstrip("/") == "https://www.osym.gov.tr" or full_url in seen_links:
-                continue
-            seen_links.add(full_url)
-            uid = f"osym-{abs(hash(full_url)) % 1000000}"
-            results.append({
-                "id": uid,
-                "institution": "T.C. ÖSYM Başkanlığı",
-                "title": txt[:100],
-                "source": "ÖSYM Resmî",
-                "city": "Türkiye Geneli",
-                "contractType": "Merkezi / ÖSYM Başvurusu",
-                "startDate": today_str,
-                "endDate": end_str,
-                "interview": False,
-                "ekpss": ("ekpss" in low),
-                "notice": "Aktif ÖSYM Başvurusu",
-                "noticeNote": "Doğrudan osym.gov.tr KPSS sayfasından çekildi.",
-                "officialUrl": full_url,
-                "positions": [{
-                    "id": f"{uid}-pos",
-                    "title": txt[:60],
-                    "quota": 1,
-                    "edu": "lisans",
-                    "depts": ["all"],
-                    "deptText": "ÖSYM KPSS kılavuz ve başvuru şartları geçerlidir.",
-                    "code": "4001",
-                    "scoreType": "P3",
-                    "minScore": 60,
-                    "maxAge": 35,
-                    "gender": None,
-                    "license": None,
-                    "requiredCerts": [],
-                    "specialText": txt
-                }]
-            })
-            if len(results) >= 6:
-                break
+            for a in soup.find_all("a", href=True):
+                href = a["href"].strip()
+                if not href or href == "#" or href.startswith("#") or "javascript:" in href.lower():
+                    continue
+                txt = " ".join(a.get_text(" ", strip=True).split())
+                low = txt.lower()
+                if len(txt) < 20:
+                    continue
+                is_active_apply = any(k in low for k in ["başvuruların alınması", "başvurularının alınması", "tercih alınması", "tercihlerinin alınması"])
+                is_non_apply = any(k in low for k in ["sonuçları", "sıralama", "cevap", "kitapçığ", "giriş belge", "açıklandı"])
+                if not is_active_apply or is_non_apply:
+                    continue
+                full_url = urllib.parse.urljoin("https://www.osym.gov.tr/", href)
+                if full_url.rstrip("/") == "https://www.osym.gov.tr" or full_url in seen_links:
+                    continue
+                seen_links.add(full_url)
+
+                # Satırdaki veya detay sayfasındaki gerçek tarihi kontrol et; eski ayların duyurularını kesinlikle ele
+                now_tr_date = (now_dt + timedelta(hours=3)).date()
+                row_text = a.parent.get_text(" ", strip=True) if a.parent else txt
+                pub_dt = _parse_tr_date(row_text) or _parse_tr_date(txt)
+                if pub_dt and (now_tr_date - pub_dt.date()).days > 25:
+                    continue
+
+                end_dt = None
+                try:
+                    d_resp = client.get(full_url, headers=headers, timeout=6.0)
+                    if d_resp.status_code == 200:
+                        d_txt = BeautifulSoup(d_resp.text, "html.parser").get_text(" ", strip=True)
+                        if not pub_dt:
+                            pub_dt = _parse_tr_date(d_txt[:800])
+                        if pub_dt and (now_tr_date - pub_dt.date()).days > 25:
+                            continue
+                        # "27 Ağustos-8 Eylül 2026" veya "4-14 Aralık 2026" gibi tüm tarih aralıklarının son tarihini yakala
+                        all_ranges = re.findall(r"\d{1,2}(?:\s+(?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık))?\s*-\s*(\d{1,2})\s+(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)\s+(20\d{2})", d_txt.lower())
+                        if all_ranges:
+                            g_day, g_mon, g_yr = all_ranges[0]
+                            end_dt = datetime(int(g_yr), TR_MONTHS[g_mon], int(g_day))
+                except Exception:
+                    pass
+
+                # Gerçek bitiş tarihi doğrulanamıyorsa veya tarihi geçmişse kesinlikle ekleme
+                if not end_dt or end_dt.date() < now_tr_date:
+                    continue
+
+                start_str = pub_dt.strftime("%Y-%m-%d") if pub_dt else today_str
+                end_str = end_dt.strftime("%Y-%m-%d")
+                meta = _extract_meta_from_text(txt)
+                uid = f"osym-{abs(hash(full_url)) % 1000000}"
+                results.append({
+                    "id": uid,
+                    "institution": "T.C. ÖSYM Başkanlığı",
+                    "title": txt[:100],
+                    "source": "ÖSYM Resmî",
+                    "city": "Türkiye Geneli",
+                    "contractType": "Merkezi / ÖSYM Başvurusu",
+                    "startDate": start_str,
+                    "endDate": end_str,
+                    "interview": False,
+                    "ekpss": ("ekpss" in low),
+                    "notice": "Doğrulanmış ÖSYM Duyurusu",
+                    "noticeNote": "Önce ÖSYM İlan & Kılavuz sayfasından tarihleri doğrulayın, ardından e-Devlet ile ÖSYM AİS'e giriş yapın.",
+                    "officialUrl": full_url,
+                    "positions": [{
+                        "id": f"{uid}-pos",
+                        "title": txt[:60],
+                        "quota": 1,
+                        "edu": meta["edu"],
+                        "depts": ["all"],
+                        "deptText": "ÖSYM KPSS kılavuz ve başvuru şartları geçerlidir.",
+                        "code": "4001",
+                        "scoreType": meta["scoreType"],
+                        "minScore": 60,
+                        "maxAge": 35,
+                        "gender": None,
+                        "license": None,
+                        "requiredCerts": [],
+                        "specialText": txt
+                    }]
+                })
+                if len(results) >= 6:
+                    break
     except Exception:
         pass
     return results
@@ -609,14 +666,22 @@ def health():
     return {"status": "ok", "service": "KPSS Habercim Canlı API"}
 
 
+def _today_tr_iso() -> str:
+    return (datetime.utcnow() + timedelta(hours=3)).strftime("%Y-%m-%d")
+
+
 def _merge_unique_postings(groups: List[List[dict]]) -> List[dict]:
     merged: List[dict] = []
     seen_ids = set()
     seen_inst_src = set()
+    today_tr = _today_tr_iso()
     for grp in groups:
         for p in grp:
             pid = p.get("id")
+            end_d = (p.get("endDate") or "").strip()
             if not pid or pid in seen_ids:
+                continue
+            if end_d and end_d < today_tr:
                 continue
             inst_key = (re.sub(r"[^a-z0-9çğıöşü]", "", (p.get("institution") or "").lower())[:36], (p.get("source") or "").lower())
             if inst_key[0] and inst_key in seen_inst_src:
@@ -641,7 +706,9 @@ def get_postings(force: bool = False):
             BASELINE_POSTINGS, kk_items, igov_items, rg_items, osym_items, live_items
         ])
         CACHE["ts"] = now
-    return {"postings": CACHE["postings"], "source": "live_scraper", "count": len(CACHE["postings"])}
+    today_tr = _today_tr_iso()
+    active_postings = [p for p in CACHE["postings"] if not p.get("endDate") or p.get("endDate") >= today_tr]
+    return {"postings": active_postings, "source": "live_scraper", "count": len(active_postings)}
 
 
 @app.api_route("/api/postings/refresh", methods=["GET", "POST"])
