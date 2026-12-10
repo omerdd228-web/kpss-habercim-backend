@@ -3790,6 +3790,16 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         if (Array.isArray(parsed.compareIds)) state.compareIds = parsed.compareIds;
         if (Array.isArray(parsed.prefIds)) state.prefIds = parsed.prefIds;
         if (parsed.saved && typeof parsed.saved === 'object') state.saved = parsed.saved;
+        try {
+          if (localStorage.getItem('kpss_cleared_seed_v30') !== '1') {
+            const oldSeeds = ['alku-buro', 'icisleri_buro'];
+            state.compareIds = state.compareIds.filter(id => !oldSeeds.includes(id));
+            state.prefIds = state.prefIds.filter(id => !oldSeeds.includes(id));
+            oldSeeds.forEach(id => { if (state.saved[id] === 'Kaydedildi') delete state.saved[id]; });
+            localStorage.setItem('kpss_cleared_seed_v30', '1');
+            saveState();
+          }
+        } catch (err) {}
         if (parsed.docsReady && typeof parsed.docsReady === 'object') state.docsReady = parsed.docsReady;
         if (Array.isArray(parsed.alarms)) state.alarms = parsed.alarms;
         if (Array.isArray(parsed.examLogs)) state.examLogs = parsed.examLogs;
@@ -5565,7 +5575,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
           <i data-lucide="shield-check" class="w-3.5 h-3.5 flex-shrink-0 text-emerald-600"></i>
           <span>Yeni sekmede doğrudan resmî kamu sayfası açılır; e-Devlet şifreniz ve T.C. kimlik bilgileriniz bu uygulama tarafından görülmez.</span>
         </div>
-        <a href="${job.officialUrl}" target="_blank" rel="noopener noreferrer" onclick="state.saved['${pos.id}']='Başvuruldu'; saveState(); renderAll(); showToast('Resmî ilan & kılavuz sayfası açılıyor...');" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+        <a href="${job.officialUrl}" target="_blank" rel="noopener noreferrer" onclick="showToast('Resmî ilan & kılavuz sayfası yeni sekmede açılıyor...');" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 transition">
           <span>${job.officialUrl && job.officialUrl.includes('osym.gov.tr') ? 'ÖSYM İlan & Kılavuzunu Gör' : job.officialUrl && job.officialUrl.includes('kariyerkapisi') ? 'Kariyer Kapısı İlanına Git' : job.officialUrl && job.officialUrl.includes('turkiye.gov.tr') ? 'e-Devlet Başvuru Sayfasına Git' : 'Resmî İlan Sayfasına Git'}</span>
           <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
         </a>
@@ -5966,9 +5976,10 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v29';
+    const APP_RELEASE_VERSION = '2026.12.10-v30';
     const APP_CHANGELOG_ITEMS = [
-      'İlan detay penceresindeki başvuru alanına e-Devlet ve resmî bağlantı güvenliğini açıklayan bilgilendirme notu eklendi.'
+      'Önceki sürümlerden tarayıcı belleğinde kalan örnek Kıyasla, Tercih ve Takip kayıtları tek seferde otomatik temizlendi.',
+      'İlan sayfasına bakmak için resmî bağlantıya tıklandığında ilanın otomatik olarak Takip listesine eklenmesi durduruldu; artık sadece sen istersen ekleniyor.'
     ];
 
     function closeWhatsNewOverlay(e) {
