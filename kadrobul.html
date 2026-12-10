@@ -5561,6 +5561,10 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
           </button>
           ${job.interview ? `<button onclick="document.getElementById('detailModal').classList.add('hidden'); switchTab('mulakatdosya');" class="px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 transition inline-flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5 text-emerald-600"></i><span>Mülakat Dosyası</span></button>` : ''}
         </div>
+        <div class="w-full flex items-center gap-1.5 text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 flex-shrink-0 text-emerald-600"></i>
+          <span>Yeni sekmede doğrudan resmî kamu sayfası açılır; e-Devlet şifreniz ve T.C. kimlik bilgileriniz bu uygulama tarafından görülmez.</span>
+        </div>
         <a href="${job.officialUrl}" target="_blank" rel="noopener noreferrer" onclick="state.saved['${pos.id}']='Başvuruldu'; saveState(); renderAll(); showToast('Resmî ilan & kılavuz sayfası açılıyor...');" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 transition">
           <span>${job.officialUrl && job.officialUrl.includes('osym.gov.tr') ? 'ÖSYM İlan & Kılavuzunu Gör' : job.officialUrl && job.officialUrl.includes('kariyerkapisi') ? 'Kariyer Kapısı İlanına Git' : job.officialUrl && job.officialUrl.includes('turkiye.gov.tr') ? 'e-Devlet Başvuru Sayfasına Git' : 'Resmî İlan Sayfasına Git'}</span>
           <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
@@ -5875,7 +5879,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     document.getElementById('closeProfileDrawer')?.addEventListener('click', window.closeProfileSidebar);
 
       const TAP_TOUR_STEPS = [
-      { icon: 'briefcase', title: 'İlanlar & Geri Sayım', desc: 'Yalnızca başvuru süresi geçmemiş resmî (.gov.tr / .edu.tr) ilanları görürsün; Kariyer Kapısı, ilan.gov.tr ve Resmî Gazete verileri sistem tarafından otomatik güncellenir.' },
+      { icon: 'briefcase', title: 'İlanlar & Güvenli Resmî Bağlantı', desc: 'Yalnızca başvuru süresi geçmemiş resmî (.gov.tr / .edu.tr) ilanları görürsün. Başvuru butonları doğrudan resmî siteyi yeni sekmede açar; e-Devlet bilgilerin uygulamadan geçmez.' },
       { icon: 'key-round', title: 'Kod Bul & Kod Anlatıcısı', desc: 'İlanlardaki 2001, 3001, 4001, 6225, 7225 gibi 4 haneli ÖSYM nitelik kodlarının ne işe yaradığını sade dille öğrenir, profilinle kazandığın kodları görürsün.' },
       { icon: 'rss', title: 'Canlı Akış Haberleri & Bildirim', desc: 'Basından ve haber sitelerinden düşen KPSS duyurularını ayrı sekmede toplar; Takibe Al dediğin kurumlar için telefonuna doğrudan bildirim gönderir.' },
       { icon: 'sliders-horizontal', title: 'Profilim & Kişisel Alarmlar', desc: 'Sol panelden bilgilerini güncelledikçe tüm eşleşmeler anında yenilenir; kendi özel alarm kurallarını kaydedebilirsin.' },
@@ -5962,10 +5966,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v28';
+    const APP_RELEASE_VERSION = '2026.12.10-v29';
     const APP_CHANGELOG_ITEMS = [
-      'Tercihler, Kıyasla ve Takip sekmelerindeki otomatik örnek ilanlar kaldırıldı; artık yalnızca senin eklediğin ilanlar listeleniyor.',
-      'İlanlar sekmesindeki gereksiz "Canlı İlan Çek" butonu kaldırıldı; canlı senkronizasyon arka planda otomatik çalışmaya devam ediyor.'
+      'İlan detay penceresindeki başvuru alanına e-Devlet ve resmî bağlantı güvenliğini açıklayan bilgilendirme notu eklendi.'
     ];
 
     function closeWhatsNewOverlay(e) {
