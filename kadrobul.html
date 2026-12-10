@@ -2559,24 +2559,6 @@
         </div>
       </section>
 
-      <!-- TAB 8: NİTELİK KODLARI -->
-      <section id="tab-nitelikler" class="tab-panel hidden space-y-4">
-        <div class="bg-white rounded-3xl p-5 border border-zinc-200/80 shadow-sm space-y-4">
-          <div>
-            <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
-              <i data-lucide="book-open" class="w-5 h-5 text-emerald-600"></i>
-              ÖSYM KPSS Nitelik Kodları Sözlüğü
-            </h2>
-            <p class="text-xs text-zinc-500 mt-0.5">İlanlarda sık geçen 4001, 3001, 6225 gibi nitelik kodlarının resmî anlamlarını hızlıca sorgula.</p>
-          </div>
-          <div class="relative">
-            <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="codeSearchInput" type="text" placeholder="Kod numarası (ör. 6225, 4001) veya anahtar kelime (ör. Bilgisayar, Ehliyet)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
-          </div>
-          <div id="codesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </div>
-      </section>
-
     </main>
   </div>
 
@@ -3047,10 +3029,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     <button data-tab="paylasim" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="share-2" class="w-4 h-4"></i>
       <span>Grup Paylaşım</span>
-    </button>
-    <button data-tab="nitelikler" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="book-open" class="w-4 h-4"></i>
-      <span>Nitelikler</span>
     </button>
   </nav>
 
@@ -4833,24 +4811,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       lucide.createIcons();
     }
 
-    function renderCodes() {
-      const container = document.getElementById('codesContainer');
-      const q = state.codeSearch.trim().toLowerCase();
-      const filtered = QUALIFICATION_CODES.filter(c =>
-        c.code.includes(q) || c.level.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q)
-      );
-
-      container.innerHTML = filtered.map(c => `
-        <div class="p-3.5 rounded-2xl border border-zinc-200 bg-zinc-50/60 flex items-start gap-3">
-          <span class="px-2.5 py-1 rounded-lg bg-zinc-900 text-emerald-400 font-bold text-xs tabular-nums flex-shrink-0">${c.code}</span>
-          <div>
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">${c.level}</span>
-            <p class="text-xs text-zinc-700 mt-0.5 leading-relaxed">${c.desc}</p>
-          </div>
-        </div>
-      `).join('');
-    }
-
     const CITY_COORDS = {
       'İstanbul': [28.9770, 41.0053],
       'Ankara': [32.8541, 39.9208],
@@ -5169,7 +5129,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       renderMevzuat();
       renderVoiceTab();
       renderHandbook();
-      renderCodes();
       const safeRun = (fn) => { try { if (typeof fn === 'function') fn(); } catch (err) { console.warn(err); } };
       safeRun(typeof renderTakvim !== 'undefined' && renderTakvim);
       safeRun(typeof renderTrend !== 'undefined' && renderTrend);
@@ -5926,7 +5885,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     });
 
     document.getElementById('clearCompareBtn').addEventListener('click', () => { state.compareIds = []; saveState(); renderAll(); showToast('Karşılaştırma listesi temizlendi.'); });
-    document.getElementById('codeSearchInput').addEventListener('input', (e) => { state.codeSearch = e.target.value; renderCodes(); });
     document.getElementById('mevzuatSearchInput').addEventListener('input', renderMevzuat);
     document.getElementById('simScoreSlider').addEventListener('input', (e) => {
       simScoreOverride = parseFloat(e.target.value);
@@ -6007,8 +5965,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       { icon: 'file-text', title: 'Kuruma Özel Mülakat Dosyası', desc: 'Seçtiğin kurum ve kadro için tek sayfalık mülakat hazırlık dosyasını oluşturur, yazdırır veya PDF indirir.' },
       { icon: 'image', title: 'Fotoğraf Kırpıcı & KB Küçültücü', desc: 'Kariyer Kapısı ve ÖSYM yüklemeleri için vesikalık fotoğrafını 3:4 veya 1:1 kırpar, 100–500 KB arasına düşürür.' },
       { icon: 'git-compare', title: '4/A vs 4/B Karar Rehberi', desc: 'Puan yanması, 4/B’den 4/A’ya geçiş, 1 yıl istifa cezası ve 3+1 kuralı senaryolarını örneklerle açıklar.' },
-      { icon: 'share-2', title: 'Grup Paylaşım (WhatsApp / X)', desc: 'Aktif ilanları arkadaşlarınla veya KPSS çalışma gruplarıyla paylaşmak için hazır özet duyuru metni üretir.' },
-      { icon: 'hash', title: 'Nitelik Kodları Rehberi', desc: '4001, 3001, 2001, 6225, 7225 gibi ÖSYM tercih nitelik kodlarının anlamlarını ve şartlarını aramanı sağlar.' }
+      { icon: 'share-2', title: 'Grup Paylaşım (WhatsApp / X)', desc: 'Aktif ilanları arkadaşlarınla veya KPSS çalışma gruplarıyla paylaşmak için hazır özet duyuru metni üretir.' }
     ];
     let tapTourIdx = 0;
 
@@ -6041,12 +5998,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v34';
+    const APP_RELEASE_VERSION = '2026.12.10-v35';
     const APP_CHANGELOG_ITEMS = [
-      'Çoklu Puan Profili eklendi: Ana KPSS puanına ek olarak P3, P93, P94, YDS/YÖKDİL ve Alan puanlarını kaydedebilir, ilanların en uygun puanınla otomatik eşleşmesini görebilirsin.',
-      'Akıllı 30\'lu Tercih Sıralama Asistanı eklendi: Tercih sekmesindeki "Akıllı Sırala" butonu listeni Yüksek Şans → Dengeli → Sürpriz sırasına göre dizer ve dağılımı gösterir.',
-      'Sonuç Haftası Telefon Bildirimi eklendi: Başvuruldu olarak işaretlediğin ilanlar için tahmini sonuç haftasında (~15 iş günü) telefonuna doğrudan bildirim gönderilir.',
-      'İlanlar sekmesindeki "Kişisel Alarm Kurallarım" bölümü kaldırılarak ekran sadeleştirildi.'
+      'Kod Bul sekmesiyle çakışan ayrı "Nitelikler" sekmesi kaldırılarak alt menü ve rehber sadeleştirildi.'
     ];
 
     function closeWhatsNewOverlay(e) {
