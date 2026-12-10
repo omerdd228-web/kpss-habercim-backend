@@ -4158,6 +4158,16 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       pb.classList.toggle('hidden', pCount === 0);
           }
 
+    function isOfficialGovUrl(url) {
+      if (!url) return false;
+      try {
+        const host = new URL(url).hostname.toLowerCase();
+        return ['gov.tr', 'edu.tr', 'bel.tr', 'pol.tr', 'tsk.tr', 'k12.tr'].some(d => host === d || host.endsWith('.' + d));
+      } catch (e) {
+        return false;
+      }
+    }
+
     function getTodayTrIso() {
       try {
         return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
@@ -4188,7 +4198,16 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
 
     function purgeExpiredPostings() {
       for (let i = JOB_POSTINGS.length - 1; i >= 0; i--) {
-        if (isStaleOrExpiredPosting(JOB_POSTINGS[i])) {
+        const item = JOB_POSTINGS[i];
+        if (!isOfficialGovUrl(item.officialUrl)) {
+          if (Array.isArray(window.LIVE_NEWS_FEED)) {
+            const exists = window.LIVE_NEWS_FEED.some(n => (n.officialUrl || '') === (item.officialUrl || ''));
+            if (!exists) window.LIVE_NEWS_FEED.push({ ...item, source: 'Canlı Akış' });
+          }
+          JOB_POSTINGS.splice(i, 1);
+          continue;
+        }
+        if (isStaleOrExpiredPosting(item)) {
           JOB_POSTINGS.splice(i, 1);
         }
       }
@@ -5705,7 +5724,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
                 }
               });
             }
-            if (p.source === 'Canlı Akış') {
+            if (p.source === 'Canlı Akış' || !isOfficialGovUrl(url)) {
               const newsKey = (p.officialUrl || p.title || p.id || '').trim().toLowerCase();
               if (newsKey && !newsMap.has(newsKey)) newsMap.set(newsKey, p);
               return;
@@ -5930,9 +5949,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v25';
+    const APP_RELEASE_VERSION = '2026.12.10-v26';
     const APP_CHANGELOG_ITEMS = [
-      'Ağustos/Eylül dönemine ait eski 2026-KPSS sınav başvuru duyuruları (Ortaöğretim, Lisans, Ön Lisans, DHBT) hem sunucudan hem arayüzden kalıcı olarak engellendi.'
+      'Haber sitelerine yönlendiren tüm duyurular İlanlar sekmesinden alınıp doğrudan Canlı Akış sekmesine taşındı; İlanlar’da artık yalnızca resmî (.gov.tr / .edu.tr) bağlantılar gösteriliyor.'
     ];
 
     function closeWhatsNewOverlay(e) {

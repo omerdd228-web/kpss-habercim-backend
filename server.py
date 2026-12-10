@@ -503,8 +503,8 @@ def scrape_kariyer_kapisi() -> List[dict]:
                 results.append({
                     "id": uid,
                     "institution": clean_title[:75],
-                    "title": f"Kariyer Kapısı Duyurusu — {clean_title[:80]}",
-                    "source": "Kariyer Kapısı",
+                    "title": f"Kariyer Kapısı Haberi — {clean_title[:80]}",
+                    "source": "Canlı Akış",
                     "city": meta["city"],
                     "contractType": "4/B Sözleşmeli / Kamu",
                     "startDate": today_str,
@@ -621,8 +621,8 @@ def scrape_ilan_gov_tr() -> List[dict]:
                 results.append({
                     "id": uid,
                     "institution": clean_title[:75],
-                    "title": f"ilan.gov.tr — {clean_title[:85]}",
-                    "source": "ilan.gov.tr",
+                    "title": f"ilan.gov.tr Haberi — {clean_title[:85]}",
+                    "source": "Canlı Akış",
                     "city": meta["city"],
                     "contractType": "Kamu / ilan.gov.tr",
                     "startDate": today_str,
@@ -666,6 +666,14 @@ def health():
     return {"status": "ok", "service": "KPSS Habercim Canlı API"}
 
 
+def _is_official_gov_url(url: str) -> bool:
+    try:
+        host = (urllib.parse.urlparse(url or "").hostname or "").lower()
+        return any(host == d or host.endswith("." + d) for d in ("gov.tr", "edu.tr", "bel.tr", "pol.tr", "tsk.tr", "k12.tr"))
+    except Exception:
+        return False
+
+
 def _today_tr_iso() -> str:
     return (datetime.utcnow() + timedelta(hours=3)).strftime("%Y-%m-%d")
 
@@ -681,6 +689,8 @@ def _merge_unique_postings(groups: List[List[dict]]) -> List[dict]:
             end_d = (p.get("endDate") or "").strip()
             if not pid or pid in seen_ids:
                 continue
+            if p.get("source") != "Canlı Akış" and not _is_official_gov_url(p.get("officialUrl", "")):
+                p = {**p, "source": "Canlı Akış"}
             if end_d and end_d < today_tr:
                 continue
             inst_key = (re.sub(r"[^a-z0-9çğıöşü]", "", (p.get("institution") or "").lower())[:36], (p.get("source") or "").lower())
