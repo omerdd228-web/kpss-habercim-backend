@@ -633,10 +633,7 @@
                 <option value="ÖSYM Resmî">ÖSYM Resmî</option>
                 <option value="İŞKUR">İŞKUR</option>
               </select>
-              <button id="pullOfficialJobsBtn" type="button" title="Kariyer Kapısı, ilan.gov.tr, Resmî Gazete ve ÖSYM'den canlı ilanları çek" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                <span>Canlı İlan Çek</span>
-              </button>
+
             </div>
           </div>
         </div>
@@ -3762,9 +3759,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       sourceFilter: 'ALL',
       sortBy: 'match',
       codeSearch: '',
-      compareIds: ['alku-buro', 'icisleri_buro'],
-      prefIds: ['alku-buro', 'icisleri_buro'],
-      saved: { 'alku-buro': 'Kaydedildi' },
+      compareIds: [],
+      prefIds: [],
+      saved: {},
       docsReady: { doc_diploma: true, doc_kpss: true },
       alarms: [
         { id: 'al-1', name: 'Mülakatsız (≤70)', city: 'ALL', maxScore: 70, noInterview: true }
@@ -5806,26 +5803,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     document.getElementById('connectLiveApiBtn').addEventListener('click', () => {
       syncWithLiveServer(document.getElementById('liveApiUrlInput').value.trim());
     });
-    document.getElementById('pullOfficialJobsBtn')?.addEventListener('click', async () => {
-      const btn = document.getElementById('pullOfficialJobsBtn');
-      const prevHtml = btn ? btn.innerHTML : '';
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<span>Çekiliyor...</span>';
-      }
-      try {
-        const beforeCount = JOB_POSTINGS.length;
-        await syncWithLiveServer(liveApiBase || DEFAULT_LIVE_API, true);
-        const added = Math.max(0, JOB_POSTINGS.length - beforeCount);
-        showToast(added > 0 ? `Kariyer Kapısı & ilan.gov.tr tarandı: ${added} yeni ilan eklendi!` : 'Resmî kaynaklar tarandı, tüm ilanlar güncel.');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = prevHtml;
-          if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-      }
-    });
+
     const kurulumApiUrlInput = document.getElementById('kurulumApiUrlInput');
     const kurulumConnectBtn = document.getElementById('kurulumConnectBtn');
     const kurulumApiStatus = document.getElementById('kurulumApiStatus');
@@ -5897,7 +5875,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     document.getElementById('closeProfileDrawer')?.addEventListener('click', window.closeProfileSidebar);
 
       const TAP_TOUR_STEPS = [
-      { icon: 'briefcase', title: 'İlanlar & Canlı İlan Çek', desc: 'Yalnızca başvuru süresi geçmemiş resmî (.gov.tr / .edu.tr) ilanları görürsün; "Canlı İlan Çek" ile Kariyer Kapısı, ilan.gov.tr ve Resmî Gazete\'yi anında tararsın.' },
+      { icon: 'briefcase', title: 'İlanlar & Geri Sayım', desc: 'Yalnızca başvuru süresi geçmemiş resmî (.gov.tr / .edu.tr) ilanları görürsün; Kariyer Kapısı, ilan.gov.tr ve Resmî Gazete verileri sistem tarafından otomatik güncellenir.' },
       { icon: 'key-round', title: 'Kod Bul & Kod Anlatıcısı', desc: 'İlanlardaki 2001, 3001, 4001, 6225, 7225 gibi 4 haneli ÖSYM nitelik kodlarının ne işe yaradığını sade dille öğrenir, profilinle kazandığın kodları görürsün.' },
       { icon: 'rss', title: 'Canlı Akış Haberleri & Bildirim', desc: 'Basından ve haber sitelerinden düşen KPSS duyurularını ayrı sekmede toplar; Takibe Al dediğin kurumlar için telefonuna doğrudan bildirim gönderir.' },
       { icon: 'sliders-horizontal', title: 'Profilim & Kişisel Alarmlar', desc: 'Sol panelden bilgilerini güncelledikçe tüm eşleşmeler anında yenilenir; kendi özel alarm kurallarını kaydedebilirsin.' },
@@ -5984,11 +5962,10 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v27';
+    const APP_RELEASE_VERSION = '2026.12.10-v28';
     const APP_CHANGELOG_ITEMS = [
-      'Kod Bul sekmesi alt menüde doğrudan İlanlar sekmesinin yanına taşındı.',
-      'Kod Bul sekmesinin içine "Bu Kod Ne İşe Yarar? (Kod Anlatıcısı)" eklendi; 2001, 3001, 4001, 6225, 6510, 7225, 7300 gibi tüm kodların anlamı ve gereken belgeler sade dille anlatılıyor.',
-      'Yeni eklenen özellikler Nasıl Kullanılır? rehberine de eklendi.'
+      'Tercihler, Kıyasla ve Takip sekmelerindeki otomatik örnek ilanlar kaldırıldı; artık yalnızca senin eklediğin ilanlar listeleniyor.',
+      'İlanlar sekmesindeki gereksiz "Canlı İlan Çek" butonu kaldırıldı; canlı senkronizasyon arka planda otomatik çalışmaya devam ediyor.'
     ];
 
     function closeWhatsNewOverlay(e) {
