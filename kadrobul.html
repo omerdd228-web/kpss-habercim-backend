@@ -3804,6 +3804,13 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
             localStorage.setItem('kpss_cleared_docs_v32', '1');
             saveState();
           }
+          if (localStorage.getItem('kpss_pruned_ghosts_v33') !== '1') {
+            Object.keys(state.saved).forEach(id => { if (!findPositionById(id)) delete state.saved[id]; });
+            state.compareIds = state.compareIds.filter(id => !!findPositionById(id));
+            state.prefIds = state.prefIds.filter(id => !!findPositionById(id));
+            localStorage.setItem('kpss_pruned_ghosts_v33', '1');
+            saveState();
+          }
         } catch (err) {}
         if (parsed.docsReady && typeof parsed.docsReady === 'object') state.docsReady = parsed.docsReady;
         if (Array.isArray(parsed.alarms)) state.alarms = parsed.alarms;
@@ -4187,9 +4194,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       document.getElementById('kpiQuota').textContent = suitableQuota;
       document.getElementById('kpiUrgent').textContent = urgentCount;
 
-      const cCount = state.compareIds.length;
-      const sCount = Object.keys(state.saved).length;
-      const pCount = state.prefIds.length;
+      const cCount = state.compareIds.filter(id => !!findPositionById(id)).length;
+      const sCount = Object.keys(state.saved).filter(id => !!findPositionById(id)).length;
+      const pCount = state.prefIds.filter(id => !!findPositionById(id)).length;
 
       const cb = document.getElementById('compareBadge');
       cb.textContent = cCount;
@@ -5985,9 +5992,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v32';
+    const APP_RELEASE_VERSION = '2026.12.10-v33';
     const APP_CHANGELOG_ITEMS = [
-      'Takip sekmesindeki Başvuru Evrak Hazırlık Kasası’nın kendiliğinden bazı belgeleri "Hazır" işaretlemesi kaldırıldı; artık tüm belgeler boş başlıyor.'
+      'Takip, Kıyasla ve Tercihler sekme rozetlerinin artık listede bulunmayan eski/hayalet kayıtları sayması düzeltildi; liste boşsa rozet de sıfırlanıyor.'
     ];
 
     function closeWhatsNewOverlay(e) {
