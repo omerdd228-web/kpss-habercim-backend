@@ -1517,6 +1517,116 @@
         </div>
       </section>
 
+      <!-- KPSS Puan Geçerlilik & Tek/Çift Yıl Takipçisi -->
+      <section id="tab-puangecerlilik" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
+                <i data-lucide="hourglass" class="w-5 h-5 text-violet-600"></i>
+                KPSS Puan Geçerlilik & Tek/Çift Yıl Takipçisi
+              </h2>
+              <p class="text-xs text-zinc-500 mt-0.5">KPSS puanının 2 yıllık yasal geçerlilik bitiş tarihini ve A/B grubu ile tek/çift yıl alımlarında hangi puanın kullanılabileceğini takip et.</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-200">2 Yıl Kuralı</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="pgExamYearSelect" class="block text-[11px] font-semibold text-zinc-600 mb-1">Sınav Yılı</label>
+              <select id="pgExamYearSelect" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold">
+                <option value="2026">2026 KPSS (Çift Yıl)</option>
+                <option value="2025">2025 KPSS (Tek Yıl)</option>
+                <option value="2024">2024 KPSS (Çift Yıl)</option>
+              </select>
+            </div>
+            <div>
+              <label for="pgExamTypeSelect" class="block text-[11px] font-semibold text-zinc-600 mb-1">Puan / Kadro Grubu</label>
+              <select id="pgExamTypeSelect" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold">
+                <option value="b_lisans">Lisans B Grubu (P3 — Çift Yıl)</option>
+                <option value="b_onlisans">Ön Lisans (P93 — Çift Yıl)</option>
+                <option value="b_ortaogretim">Ortaöğretim (P94 — Çift Yıl)</option>
+                <option value="a_grubu">Lisans A Grubu (Alan Bilgisi — Her Yıl)</option>
+              </select>
+            </div>
+            <div>
+              <label for="pgResultDateInput" class="block text-[11px] font-semibold text-zinc-600 mb-1">Sonuç Açıklanma Tarihi</label>
+              <input id="pgResultDateInput" type="date" value="2026-10-07" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold" />
+            </div>
+          </div>
+
+          <div id="pgResultBox" class="p-4 rounded-2xl border text-xs"></div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200/80 space-y-1">
+              <div class="font-bold text-zinc-800">B Grubu (P3 / P93 / P94) Kuralı</div>
+              <p class="text-zinc-600 leading-relaxed">Merkezi ve açıktan B grubu alımlarda yalnızca <strong>çift yıllarda</strong> (2024, 2026, 2028) yapılan sınav puanları kullanılır ve bir sonraki çift yıl sınav sonuçları açıklanana kadar (en fazla 2 yıl) geçerlidir.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200/80 space-y-1">
+              <div class="font-bold text-zinc-800">A Grubu (Alan Bilgisi) Kuralı</div>
+              <p class="text-zinc-600 leading-relaxed">Her yıl yapılır; alınan puan açıklandığı tarihten itibaren <strong>2 yıl</strong> geçerlidir. İki yıl üst üste giren adaylar ilanlarda <strong>yüksek olan puanını</strong> kullanabilir.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kurumların Geçmiş Mülakat Soru Havuzu -->
+      <section id="tab-kurumsorulari" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
+                <i data-lucide="messages-square" class="w-5 h-5 text-emerald-600"></i>
+                Kurumların Geçmiş Mülakat Soru Havuzu
+              </h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Bakanlık ve kurumlara göre geçmiş sözlü sınavlarda öne çıkan mevzuat, alan ve güncel soru başlıklarını incele, kendi notlarını ve çalıştıklarını işaretle.</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Kurum Bazlı Arşiv</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="ksKurumSelect" class="block text-[11px] font-semibold text-zinc-600 mb-1">Kurum / Bakanlık</label>
+              <select id="ksKurumSelect" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold">
+                <option value="all">Tüm Kurumlar</option>
+                <option value="Adalet Bakanlığı">Adalet Bakanlığı</option>
+                <option value="Sağlık Bakanlığı">Sağlık Bakanlığı</option>
+                <option value="Hazine ve Maliye / GİB">Hazine ve Maliye / GİB</option>
+                <option value="İçişleri Bakanlığı">İçişleri Bakanlığı</option>
+                <option value="Tarım ve Orman Bakanlığı">Tarım ve Orman Bakanlığı</option>
+                <option value="Sosyal Güvenlik Kurumu (SGK)">Sosyal Güvenlik Kurumu (SGK)</option>
+                <option value="Milli Eğitim Bakanlığı (MEB)">Milli Eğitim Bakanlığı (MEB)</option>
+                <option value="Gençlik ve Spor Bakanlığı">Gençlik ve Spor Bakanlığı</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="ksSearchInput" class="block text-[11px] font-semibold text-zinc-600 mb-1">Soru / Konu Ara</label>
+              <input id="ksSearchInput" type="text" placeholder="Örn: 657, tebligat, bütçe, uyuşmazlık, anayasa..." class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium" />
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200/80 space-y-2">
+            <div class="text-[11px] font-bold text-zinc-700">Kendi Soru / Notunu Ekle</div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="ksCustomKurum" class="rounded-xl border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold">
+                <option value="Adalet Bakanlığı">Adalet Bakanlığı</option>
+                <option value="Sağlık Bakanlığı">Sağlık Bakanlığı</option>
+                <option value="Hazine ve Maliye / GİB">Hazine ve Maliye / GİB</option>
+                <option value="İçişleri Bakanlığı">İçişleri Bakanlığı</option>
+                <option value="Tarım ve Orman Bakanlığı">Tarım ve Orman Bakanlığı</option>
+                <option value="Sosyal Güvenlik Kurumu (SGK)">SGK</option>
+                <option value="Milli Eğitim Bakanlığı (MEB)">MEB</option>
+                <option value="Gençlik ve Spor Bakanlığı">GSB</option>
+              </select>
+              <input id="ksCustomQuestion" type="text" placeholder="Soru veya komisyon notu yaz..." class="flex-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs" />
+              <button type="button" onclick="addCustomKurumQuestion()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Ekle</button>
+            </div>
+          </div>
+
+          <div id="ksQuestionsList" class="space-y-2"></div>
+        </div>
+      </section>
+
       <!-- TAB: BÖLÜMDEN OTOMATİK NİTELİK KODU BULUCU & KOD ANLATICISI -->
       <section id="tab-kodbul" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
@@ -3008,6 +3118,10 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       <i data-lucide="calculator" class="w-4 h-4"></i>
       <span>Puan</span>
     </button>
+    <button data-tab="puangecerlilik" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="hourglass" class="w-4 h-4"></i>
+      <span>Puan Geçerlilik</span>
+    </button>
     <button data-tab="takvim" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="calendar-clock" class="w-4 h-4"></i>
       <span>Takvim</span>
@@ -3051,6 +3165,10 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     <button data-tab="mulakatdosya" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="file-text" class="w-4 h-4"></i>
       <span>Mülakat Dosyası</span>
+    </button>
+    <button data-tab="kurumsorulari" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="messages-square" class="w-4 h-4"></i>
+      <span>Kurum Soruları</span>
     </button>
     <button data-tab="prova" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="timer" class="w-4 h-4"></i>
@@ -6211,6 +6329,8 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       { icon: 'file-text', title: 'Kuruma Özel Mülakat Dosyası', desc: 'Seçtiğin kurum ve kadro için tek sayfalık mülakat hazırlık dosyasını oluşturur, yazdırır veya PDF indirir.' },
       { icon: 'folder-kanban', title: 'Evrak & Fotoğraf Atölyesi', desc: 'Tek sekmede PDF/belge birleştirme, vesikalık fotoğraf kırpma (100–500 KB) ve e-Devlet barkod doğrulama adımlarına ulaşabilirsin.' },
       { icon: 'git-compare', title: '4/A vs 4/B Karar Rehberi', desc: 'Puan yanması, 4/B’den 4/A’ya geçiş, 1 yıl istifa cezası ve 3+1 kuralı senaryolarını örneklerle açıklar.' },
+      { icon: 'hourglass', title: 'KPSS Puan Geçerlilik Takipçisi', desc: 'KPSS puanının 2 yıllık yasal geçerlilik süresini ve tek/çift yıl kurallarını kontrol et.' },
+      { icon: 'messages-square', title: 'Kurum Mülakat Soru Havuzu', desc: 'Kurumlara göre geçmiş mülakat sorularını incele, kendi soru notunu ekle.' },
       { icon: 'list-ordered', title: 'Yedek Sıra & Feragat Takipçisi', desc: 'Açıktan veya sözleşmeli alımlarda yedek sıranı ve tahmini feragat oranını girerek çağrılma ihtimalini hesapla; +1 Çağrıldı ile ilerlemeyi takip et.' },
       { icon: 'share-2', title: 'Grup Paylaşım (WhatsApp / X)', desc: 'Aktif ilanları arkadaşlarınla veya KPSS çalışma gruplarıyla paylaşmak için hazır özet duyuru metni üretir.' }
     ];
@@ -6245,11 +6365,13 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v47';
+    const APP_RELEASE_VERSION = '2026.12.10-v48';
     const APP_CHANGELOG_ITEMS = [
       {
         date: '10 Aralık 2026',
         items: [
+          'KPSS Puan Geçerlilik & Tek/Çift Yıl Takipçisi: Puanının 2 yıllık geçerlilik bitiş tarihini ve A/B grubu tek/çift yıl kurallarını takip et.',
+          'Kurumların Geçmiş Mülakat Soru Havuzu: Bakanlık ve kurum bazlı geçmiş sözlü sorularını filtrele, çalıştıklarını işaretle ve kendi notlarını ekle.',
           'Yedek Sıra & Feragat İhtimali Takipçisi: Açıktan ve sözleşmeli alımlarda yedek sıranı, kurumun feragat oranını ve çağrılan adayları girerek sıra gelme olasılığını canlı takip edebilirsin.',
           'Atama Sekmesine Tebligat & Güvenlik Soruşturması Sayacı: Evrak teslim son tarihi ve arşiv/güvenlik soruşturması başlangıç tarihine göre kalan gün ve tahmini sonuç aralığı eklendi.',
           'KPSS Sınav Sabahı Çıkış Planlayıcısı: ÖSYM kapı kapanışı (10:00 / 14:30) kuralına göre geriye doğru uyanış, kesin evden çıkış, bina varış saati, risk uyarıları ve .ics takvim alarmı eklendi.',
@@ -7433,7 +7555,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       const el = document.getElementById('ytFeragatPctInput');
       if (el) {
         el.value = pct;
-        renderYedekTakip();
+            renderYedekTakip();
       }
     };
 
@@ -7524,6 +7646,175 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     });
     renderYedekTakip();
     renderAtamaSecTracker();
+
+    const PG_STORAGE_KEY = 'kpss_puan_gecerlilik_v1';
+    function computePuanGecerlilik(cfg, nowMs) {
+      const today = nowMs || Date.now();
+      const year = parseInt(cfg.examYear, 10) || 2026;
+      const type = cfg.examType || 'b_lisans';
+      const isOddYear = year % 2 === 1;
+      const isBGroup = type.startsWith('b_');
+      const resultDateStr = cfg.resultDate || `${year}-10-07`;
+      const resDate = new Date(resultDateStr + 'T00:00:00');
+      const expDate = new Date(resDate.getTime());
+      expDate.setFullYear(expDate.getFullYear() + 2);
+      const daysLeft = Math.ceil((expDate.getTime() - today) / 86400000);
+
+      let warning = '';
+      if (isOddYear && isBGroup) {
+        warning = `${year} tek yıl olduğu için B Grubu (P3/P93/P94) merkezi ve açıktan B kadro alımlarında tek yıl puanı geçerli değildir.`;
+      } else if (daysLeft < 0) {
+        warning = `Bu puanın 2 yıllık geçerlilik süresi ${Math.abs(daysLeft)} gün önce dolmuştur.`;
+      } else if (daysLeft <= 90) {
+        warning = `Dikkat: Puanının geçerlilik süresinin bitmesine ${daysLeft} gün kaldı.`;
+      }
+
+      return {
+        year,
+        type,
+        isOddYear,
+        isBGroup,
+        resultDateStr,
+        expDateFormatted: expDate.toLocaleDateString('tr-TR'),
+        daysLeft,
+        isValid: !(isOddYear && isBGroup) && daysLeft >= 0,
+        warning
+      };
+    }
+
+    function renderPuanGecerlilik() {
+      const yEl = document.getElementById('pgExamYearSelect');
+      const tEl = document.getElementById('pgExamTypeSelect');
+      const dEl = document.getElementById('pgResultDateInput');
+      const box = document.getElementById('pgResultBox');
+      if (!yEl || !tEl || !dEl || !box) return;
+
+      const cfg = { examYear: yEl.value, examType: tEl.value, resultDate: dEl.value };
+      try { localStorage.setItem(PG_STORAGE_KEY, JSON.stringify(cfg)); } catch (e) {}
+      const res = computePuanGecerlilik(cfg);
+
+      if (!res.isValid) {
+        box.className = 'p-4 rounded-2xl border bg-rose-50 border-rose-200 text-rose-900 text-xs space-y-1';
+        box.innerHTML = `<div class="text-sm font-extrabold">Geçerli Değil / Süresi Doldu</div><p>${res.warning || 'Seçilen sınav puanı şu an aktif alımlarda geçerli görünmüyor.'}</p>`;
+      } else {
+        const cls = res.daysLeft <= 90 ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-emerald-50 border-emerald-200 text-emerald-900';
+        box.className = 'p-4 rounded-2xl border text-xs space-y-1 ' + cls;
+        box.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-extrabold">Puanın Geçerli — Bitiş: ${res.expDateFormatted}</div>
+              <p class="mt-0.5">${res.warning || (res.isBGroup ? 'Çift yıl B Grubu puanın yeni çift yıl sonuçları açıklanana kadar (en fazla 2 yıl) aktif olarak kullanılabilir.' : 'A Grubu puanın 2 yıl boyunca geçerlidir; 2 yıl üst üste girdiysen yüksek puanın baz alınır.')}</p>
+            </div>
+            <div class="text-xl font-black">${res.daysLeft} gün</div>
+          </div>`;
+      }
+    }
+
+    try {
+      const savedPg = JSON.parse(localStorage.getItem(PG_STORAGE_KEY) || '{}');
+      if (savedPg.examYear && document.getElementById('pgExamYearSelect')) document.getElementById('pgExamYearSelect').value = savedPg.examYear;
+      if (savedPg.examType && document.getElementById('pgExamTypeSelect')) document.getElementById('pgExamTypeSelect').value = savedPg.examType;
+      if (savedPg.resultDate && document.getElementById('pgResultDateInput')) document.getElementById('pgResultDateInput').value = savedPg.resultDate;
+    } catch (e) {}
+    ['pgExamYearSelect', 'pgExamTypeSelect', 'pgResultDateInput'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', renderPuanGecerlilik);
+    });
+    renderPuanGecerlilik();
+
+    const KURUM_SORU_HAVUZU = [
+      { id: 'ks1', kurum: 'Adalet Bakanlığı', cat: 'Mevzuat', q: '7201 sayılı Tebligat Kanunu’na göre muhatap adreste bulunamazsa tebligat nasıl yapılır? (Madde 21)' },
+      { id: 'ks2', kurum: 'Adalet Bakanlığı', cat: 'Alan Bilgisi', q: '657 sayılı DMK’ya göre memurlara verilen disiplin cezaları ve itiraz süreleri nelerdir?' },
+      { id: 'ks3', kurum: 'Adalet Bakanlığı', cat: 'Güncel', q: 'UYAP sistemi üzerinden yapılan işlemlerin hukuki geçerliliği ve e-tebligat zorunluluğu kimleri kapsar?' },
+      { id: 'ks4', kurum: 'Sağlık Bakanlığı', cat: 'Mevzuat', q: 'Hasta Hakları Yönetmeliği’ne göre hastanın bilgilendirme ve tıbbi kayıtları inceleme hakkı nasıl düzenlenmiştir?' },
+      { id: 'ks5', kurum: 'Sağlık Bakanlığı', cat: 'Alan Bilgisi', q: 'MHRS ve e-Nabız sistemlerinin sağlık hizmeti sunumundaki temel işlevi nedir?' },
+      { id: 'ks6', kurum: 'Hazine ve Maliye / GİB', cat: 'Alan Bilgisi', q: '5018 sayılı Kamu Mali Yönetimi ve Kontrol Kanunu’na göre kamu kaynaklarının etkili, ekonomik ve verimli kullanımı nasıl denetlenir?' },
+      { id: 'ks7', kurum: 'Hazine ve Maliye / GİB', cat: 'Alan Bilgisi', q: '213 sayılı Vergi Usul Kanunu’na göre vergi incelemesi ile yoklama arasındaki temel farklar nelerdir?' },
+      { id: 'ks8', kurum: 'İçişleri Bakanlığı', cat: 'Mevzuat', q: '5442 sayılı İl İdaresi Kanunu’na göre valinin ve kaymakamın yetki ve görev dağılımı nasıldır?' },
+      { id: 'ks9', kurum: 'İçişleri Bakanlığı', cat: 'Güncel', q: 'AFAD’ın afet öncesi, sırası ve sonrasındaki koordinasyon görevleri nelerdir?' },
+      { id: 'ks10', kurum: 'Tarım ve Orman Bakanlığı', cat: 'Mevzuat', q: '5403 sayılı Toprak Koruma ve Arazi Kullanımı Kanunu’nun temel amacı nedir?' },
+      { id: 'ks11', kurum: 'Sosyal Güvenlik Kurumu (SGK)', cat: 'Mevzuat', q: '5510 sayılı Kanun kapsamında 4/a, 4/b ve 4/c sigortalılık statüleri arasındaki farklar nelerdir?' },
+      { id: 'ks12', kurum: 'Milli Eğitim Bakanlığı (MEB)', cat: 'Mevzuat', q: '1739 sayılı Milli Eğitim Temel Kanunu’nun genel amaçları ve temel ilkelerinden üçünü sayınız.' },
+      { id: 'ks13', kurum: 'Gençlik ve Spor Bakanlığı', cat: 'Güncel', q: 'KYK yurtlarında barınma, burs ve kredi süreçlerinde öncelikli değerlendirilen gruplar hangileridir?' }
+    ];
+    const KS_CUSTOM_KEY = 'kpss_kurum_soru_notlari_v1';
+    const KS_DONE_KEY = 'kpss_kurum_soru_done_v1';
+
+    function filterKurumSorulari(kurum, query, customList) {
+      const q = (query || '').trim().toLocaleLowerCase('tr-TR');
+      const combined = [...(Array.isArray(customList) ? customList : []), ...KURUM_SORU_HAVUZU];
+      return combined.filter(item => {
+        if (kurum && kurum !== 'all' && item.kurum !== kurum) return false;
+        if (q && !(item.q.toLocaleLowerCase('tr-TR').includes(q) || item.kurum.toLocaleLowerCase('tr-TR').includes(q) || item.cat.toLocaleLowerCase('tr-TR').includes(q))) return false;
+        return true;
+      });
+    }
+
+    function loadCustomKurumQuestions() {
+      try { const a = JSON.parse(localStorage.getItem(KS_CUSTOM_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+    function loadDoneKurumQuestions() {
+      try { return JSON.parse(localStorage.getItem(KS_DONE_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+
+    window.addCustomKurumQuestion = function() {
+      const kurum = document.getElementById('ksCustomKurum')?.value || 'Adalet Bakanlığı';
+      const q = (document.getElementById('ksCustomQuestion')?.value || '').trim();
+      if (!q) { showToast('Lütfen önce bir soru veya not yaz.'); return; }
+      const list = loadCustomKurumQuestions();
+      list.unshift({ id: 'ksc_' + Date.now(), kurum, cat: 'Kişisel Not', q, custom: true });
+      try { localStorage.setItem(KS_CUSTOM_KEY, JSON.stringify(list.slice(0, 50))); } catch (e) {}
+      if (document.getElementById('ksCustomQuestion')) document.getElementById('ksCustomQuestion').value = '';
+      showToast('Kişisel soru notun eklendi.');
+      renderKurumSorulari();
+    };
+
+    window.toggleKurumSoruDone = function(id) {
+      const done = loadDoneKurumQuestions();
+      done[id] = !done[id];
+      try { localStorage.setItem(KS_DONE_KEY, JSON.stringify(done)); } catch (e) {}
+      renderKurumSorulari();
+    };
+
+    window.deleteCustomKurumQuestion = function(id) {
+      const list = loadCustomKurumQuestions().filter(x => x.id !== id);
+      try { localStorage.setItem(KS_CUSTOM_KEY, JSON.stringify(list)); } catch (e) {}
+      renderKurumSorulari();
+    };
+
+    function renderKurumSorulari() {
+      const listEl = document.getElementById('ksQuestionsList');
+      if (!listEl) return;
+      const kurum = document.getElementById('ksKurumSelect')?.value || 'all';
+      const q = document.getElementById('ksSearchInput')?.value || '';
+      const items = filterKurumSorulari(kurum, q, loadCustomKurumQuestions());
+      const done = loadDoneKurumQuestions();
+      if (!items.length) {
+        listEl.innerHTML = '<div class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200/80 text-xs text-zinc-500">Aramana uygun soru bulunamadı.</div>';
+        return;
+      }
+      listEl.innerHTML = items.map(item => {
+        const isDone = !!done[item.id];
+        return `
+          <div class="p-3.5 rounded-2xl border ${isDone ? 'bg-emerald-50/70 border-emerald-200' : 'bg-zinc-50 border-zinc-200/80'} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="space-y-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-200/80 text-zinc-800">${item.kurum}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${item.cat}</span>
+              </div>
+              <div class="text-xs font-medium text-zinc-900 ${isDone ? 'line-through opacity-75' : ''}">${item.q}</div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <button type="button" onclick="toggleKurumSoruDone('${item.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${isDone ? 'bg-emerald-600 text-white' : 'bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100'}">${isDone ? '✓ Çalışıldı' : 'Çalışıldı İşaretle'}</button>
+              ${item.custom ? `<button type="button" onclick="deleteCustomKurumQuestion('${item.id}')" class="px-2 py-1 rounded-lg bg-white border border-zinc-200 text-[11px] font-semibold text-rose-600">Sil</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    document.getElementById('ksKurumSelect')?.addEventListener('change', renderKurumSorulari);
+    document.getElementById('ksSearchInput')?.addEventListener('input', renderKurumSorulari);
+    renderKurumSorulari();
 
     document.getElementById('postPlaceDateInput').addEventListener('change', (e) => {
       state.postPlaceDate = e.target.value;
@@ -11071,7 +11362,7 @@ ${url}`;
     // FAVORİ SEKME SABİTLEME (YILDIZLAMA)
     // =========================================================================
     const BASE_DOCK_ORDER = [
-      'ilanlar', 'canliakis', 'tercih', 'basvurularim', 'evrak', 'kodbul', 'karsilastir', 'puan', 'takvim', 'sinavsabah', 'atama', 'yedektakip', 'atlas', 'duyuru', 'siralama', 'trend', 'puangrafik', 'bildirim', 'mulakatdosya', 'prova', 'rehber', 'mulakat', 'ozgecmis', 'bedendili', 'karar4ab', 'kontrol', 'iptal', 'butce', 'yanhaklar', 'mevzuat', 'tayin', 'ceza4b', 'izinler', 'dilekce', 'ilkgun', 'masraf', 'tasinma', 'yol', 'nobet', 'mesai', 'lojman', 'yukselme', 'hedefnet', 'brans', 'soru', 'tekrar', 'quiz', 'pdfkitap', 'sesli', 'paylasim', 'rozet', 'kurulum'
+      'ilanlar', 'canliakis', 'tercih', 'basvurularim', 'evrak', 'kodbul', 'karsilastir', 'puan', 'puangecerlilik', 'takvim', 'sinavsabah', 'atama', 'yedektakip', 'atlas', 'duyuru', 'siralama', 'trend', 'puangrafik', 'bildirim', 'mulakatdosya', 'kurumsorulari', 'prova', 'rehber', 'mulakat', 'ozgecmis', 'bedendili', 'karar4ab', 'kontrol', 'iptal', 'butce', 'yanhaklar', 'mevzuat', 'tayin', 'ceza4b', 'izinler', 'dilekce', 'ilkgun', 'masraf', 'tasinma', 'yol', 'nobet', 'mesai', 'lojman', 'yukselme', 'hedefnet', 'brans', 'soru', 'tekrar', 'quiz', 'pdfkitap', 'sesli', 'paylasim', 'rozet', 'kurulum'
     ];
 
     window.togglePinTab = function(tabId) {
