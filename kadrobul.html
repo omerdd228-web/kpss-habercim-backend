@@ -1968,26 +1968,6 @@
         </div>
       </section>
 
-      <!-- TAB: E-DEVLET BELGE DOĞRULAMA & BARKOD REHBERİ -->
-      <section id="tab-barkod" class="tab-panel hidden space-y-4">
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
-                <i data-lucide="qr-code" class="w-5 h-5 text-emerald-600"></i>
-                e-Devlet Belge Doğrulama &amp; Barkod Kontrol Rehberi
-              </h2>
-              <p class="text-xs text-zinc-500 mt-0.5">Kariyer Kapısı ve kurum teslimlerinde reddedilmemek için barkodlu belgeleri doğru alma ve doğrulama adımları.</p>
-            </div>
-            <a href="https://www.turkiye.gov.tr/belge-dogrulama" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-95 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm self-start flex-shrink-0 transition">
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-              <span>e-Devlet Barkod Doğrulamaya Git</span>
-            </a>
-          </div>
-          <div id="barkodGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </div>
-      </section>
-
       <!-- TAB: KPSS ARALIKLI KONU TEKRAR HATIRLATICISI -->
       <section id="tab-tekrar" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
@@ -2331,9 +2311,103 @@
         </div>
       </section>
 
-      <!-- TAB: BAŞVURU FOTOĞRAFI BOYUT & ORAN DÜZENLEYİCİ -->
-      <section id="tab-foto" class="tab-panel hidden space-y-4">
+      <!-- TAB: MERKEZİ (4/A) VS AÇIKTAN (4/B) KARAR REHBERİ -->
+      <section id="tab-karar4ab" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
+              <i data-lucide="git-branch" class="w-5 h-5 text-emerald-600"></i>
+              Merkezi Atama (4/A) vs. Açıktan Alım (4/B) Karar Rehberi
+            </h2>
+            <p class="text-xs text-zinc-500 mt-0.5">KPSS puanının yanıp yanmaması, mülakat farkı ve geçiş hakları için senaryonu seç.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-zinc-50 border border-zinc-200">
+            <label for="kararScenarioSelect" class="block text-[11px] font-bold text-zinc-600 mb-1">Sorunu / Senaryonu Seç</label>
+            <select id="kararScenarioSelect" class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold">
+              <option value="puan_yanar">Merkezi 4/A’ya yerleşirsem KPSS puanım yanar mı?</option>
+              <option value="4b_merkezi">Açıktan 4/B sözleşmeli kazanırsam Merkezi 4/A’ya başvurabilir miyim?</option>
+              <option value="4b_4b">Bir 4/B kurumunda çalışırken başka bir 4/B ilanına geçebilir miyim?</option>
+              <option value="mulakat_fark">Merkezi Atama ile Kurumsal (Kariyer Kapısı) Alım farkı nedir?</option>
+              <option value="kadro_gecis">4/B sözleşmeli olarak başlayınca 4/A kadroya geçiş hakkı var mı?</option>
+            </select>
+          </div>
+
+          <div id="kararResultBox" class="p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50/60 space-y-2"></div>
+        </div>
+      </section>
+      <!-- TAB: EVRAK & FOTOĞRAF ATÖLYESİ (PDF BİRLEŞTİR + FOTOĞRAF + BARKOD) -->
+      <section id="tab-evrak" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-zinc-200/80 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
+                <i data-lucide="folder-kanban" class="w-5 h-5 text-violet-600"></i>
+                Evrak &amp; Fotoğraf Atölyesi
+              </h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Başvuru öncesi PDF birleştirme, vesikalık fotoğraf hazırlama ve e-Devlet barkod kontrolü tek sekmede.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-evrak-sub="pdf" onclick="switchEvrakSubTab('pdf')" class="evrak-sub-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-600 text-white shadow-sm transition inline-flex items-center gap-1.5">
+                <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
+                <span>1. PDF Birleştir</span>
+              </button>
+              <button type="button" data-evrak-sub="foto" onclick="switchEvrakSubTab('foto')" class="evrak-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 transition inline-flex items-center gap-1.5">
+                <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                <span>2. Fotoğraf Kırp</span>
+              </button>
+              <button type="button" data-evrak-sub="barkod" onclick="switchEvrakSubTab('barkod')" class="evrak-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 transition inline-flex items-center gap-1.5">
+                <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                <span>3. Barkod Kontrol</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="evrak-sub-pdf" class="evrak-sub-panel">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
+                <i data-lucide="file-plus-2" class="w-5 h-5 text-emerald-600"></i>
+                Tarayıcı İçi Evrak &amp; PDF Birleştirici
+              </h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Diploma, KPSS sonuç belgesi, sertifika ve fotoğrafları tek PDF dosyasında birleştir; sırasını düzenle ve indir.</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold self-start">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              100% Cihaz İçi (Sunucuya Yüklenmez)
+            </span>
+          </div>
+
+          <label id="pdfMergeDropZone" for="pdfMergeInput" class="block cursor-pointer rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/40 hover:bg-emerald-50 p-6 text-center transition space-y-2">
+            <i data-lucide="upload-cloud" class="w-8 h-8 text-emerald-600 mx-auto"></i>
+            <div class="text-sm font-bold text-zinc-900">PDF, JPG, PNG veya WEBP Belgelerini Seç / Sürükle</div>
+            <p class="text-[11px] text-zinc-500">Birden fazla dosya seçebilir, ardından yukarı/aşağı oklarla sayfa sırasını ayarlayabilirsin.</p>
+            <input id="pdfMergeInput" type="file" multiple accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" class="hidden" />
+          </label>
+
+          <div id="pdfMergeList" class="space-y-2"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end pt-2 border-t border-zinc-200">
+            <div class="sm:col-span-2">
+              <label for="pdfMergeOutName" class="block text-[11px] font-bold text-zinc-600 mb-1">Çıktı Dosya Adı</label>
+              <input id="pdfMergeOutName" type="text" value="KPSS_Basvuru_Evraklari.pdf" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="pdfMergeClearBtn" type="button" onclick="clearPdfMergeFiles()" class="px-3 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-rose-50 text-zinc-700 hover:text-rose-700 text-xs font-semibold transition">Temizle</button>
+              <button id="pdfMergeRunBtn" type="button" onclick="runPdfMergeDownload()" class="flex-1 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white hover:opacity-95 text-xs font-bold shadow-sm transition inline-flex items-center justify-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Birleştir &amp; İndir</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="pdfMergeStatus" class="hidden p-3 rounded-2xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-700"></div>
+        </div>
+        </div>
+        <div id="evrak-sub-foto" class="evrak-sub-panel hidden">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
           <div>
             <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
               <i data-lucide="image" class="w-5 h-5 text-violet-600"></i>
@@ -2404,75 +2478,24 @@
             </div>
           </div>
         </div>
-      </section>
-
-      <!-- TAB: MERKEZİ (4/A) VS AÇIKTAN (4/B) KARAR REHBERİ -->
-      <section id="tab-karar4ab" class="tab-panel hidden space-y-4">
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
-          <div>
-            <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
-              <i data-lucide="git-branch" class="w-5 h-5 text-emerald-600"></i>
-              Merkezi Atama (4/A) vs. Açıktan Alım (4/B) Karar Rehberi
-            </h2>
-            <p class="text-xs text-zinc-500 mt-0.5">KPSS puanının yanıp yanmaması, mülakat farkı ve geçiş hakları için senaryonu seç.</p>
-          </div>
-
-          <div class="p-4 rounded-2xl bg-zinc-50 border border-zinc-200">
-            <label for="kararScenarioSelect" class="block text-[11px] font-bold text-zinc-600 mb-1">Sorunu / Senaryonu Seç</label>
-            <select id="kararScenarioSelect" class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold">
-              <option value="puan_yanar">Merkezi 4/A’ya yerleşirsem KPSS puanım yanar mı?</option>
-              <option value="4b_merkezi">Açıktan 4/B sözleşmeli kazanırsam Merkezi 4/A’ya başvurabilir miyim?</option>
-              <option value="4b_4b">Bir 4/B kurumunda çalışırken başka bir 4/B ilanına geçebilir miyim?</option>
-              <option value="mulakat_fark">Merkezi Atama ile Kurumsal (Kariyer Kapısı) Alım farkı nedir?</option>
-              <option value="kadro_gecis">4/B sözleşmeli olarak başlayınca 4/A kadroya geçiş hakkı var mı?</option>
-            </select>
-          </div>
-
-          <div id="kararResultBox" class="p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50/60 space-y-2"></div>
         </div>
-      </section>
-
-      <!-- TAB: TARAYICI İÇİ EVRAK / PDF BİRLEŞTİRİCİ -->
-      <section id="tab-pdfbirlestir" class="tab-panel hidden space-y-4">
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
+        <div id="evrak-sub-barkod" class="evrak-sub-panel hidden">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
-                <i data-lucide="file-plus-2" class="w-5 h-5 text-emerald-600"></i>
-                Tarayıcı İçi Evrak &amp; PDF Birleştirici
+                <i data-lucide="qr-code" class="w-5 h-5 text-emerald-600"></i>
+                e-Devlet Belge Doğrulama &amp; Barkod Kontrol Rehberi
               </h2>
-              <p class="text-xs text-zinc-500 mt-0.5">Diploma, KPSS sonuç belgesi, sertifika ve fotoğrafları tek PDF dosyasında birleştir; sırasını düzenle ve indir.</p>
+              <p class="text-xs text-zinc-500 mt-0.5">Kariyer Kapısı ve kurum teslimlerinde reddedilmemek için barkodlu belgeleri doğru alma ve doğrulama adımları.</p>
             </div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold self-start">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-              100% Cihaz İçi (Sunucuya Yüklenmez)
-            </span>
+            <a href="https://www.turkiye.gov.tr/belge-dogrulama" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-95 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm self-start flex-shrink-0 transition">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>e-Devlet Barkod Doğrulamaya Git</span>
+            </a>
           </div>
-
-          <label id="pdfMergeDropZone" for="pdfMergeInput" class="block cursor-pointer rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/40 hover:bg-emerald-50 p-6 text-center transition space-y-2">
-            <i data-lucide="upload-cloud" class="w-8 h-8 text-emerald-600 mx-auto"></i>
-            <div class="text-sm font-bold text-zinc-900">PDF, JPG, PNG veya WEBP Belgelerini Seç / Sürükle</div>
-            <p class="text-[11px] text-zinc-500">Birden fazla dosya seçebilir, ardından yukarı/aşağı oklarla sayfa sırasını ayarlayabilirsin.</p>
-            <input id="pdfMergeInput" type="file" multiple accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" class="hidden" />
-          </label>
-
-          <div id="pdfMergeList" class="space-y-2"></div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end pt-2 border-t border-zinc-200">
-            <div class="sm:col-span-2">
-              <label for="pdfMergeOutName" class="block text-[11px] font-bold text-zinc-600 mb-1">Çıktı Dosya Adı</label>
-              <input id="pdfMergeOutName" type="text" value="KPSS_Basvuru_Evraklari.pdf" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div class="flex items-center gap-2">
-              <button id="pdfMergeClearBtn" type="button" onclick="clearPdfMergeFiles()" class="px-3 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-rose-50 text-zinc-700 hover:text-rose-700 text-xs font-semibold transition">Temizle</button>
-              <button id="pdfMergeRunBtn" type="button" onclick="runPdfMergeDownload()" class="flex-1 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white hover:opacity-95 text-xs font-bold shadow-sm transition inline-flex items-center justify-center gap-1.5">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                <span>Birleştir &amp; İndir</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="pdfMergeStatus" class="hidden p-3 rounded-2xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-700"></div>
+          <div id="barkodGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
         </div>
       </section>
 
@@ -2921,10 +2944,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       <i data-lucide="navigation" class="w-4 h-4"></i>
       <span>Yol Süresi</span>
     </button>
-    <button data-tab="barkod" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="qr-code" class="w-4 h-4"></i>
-      <span>Barkod</span>
-    </button>
     <button data-tab="tekrar" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="repeat" class="w-4 h-4"></i>
       <span>Tekrar</span>
@@ -2957,13 +2976,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       <i data-lucide="file-text" class="w-4 h-4"></i>
       <span>Mülakat Dosyası</span>
     </button>
-    <button data-tab="foto" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="image" class="w-4 h-4"></i>
-      <span>Fotoğraf</span>
-    </button>
-    <button data-tab="pdfbirlestir" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="file-plus-2" class="w-4 h-4"></i>
-      <span>PDF Birleştir</span>
+    <button data-tab="evrak" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+      <span>Evrak &amp; Fotoğraf</span>
     </button>
     <button data-tab="karar4ab" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="git-branch" class="w-4 h-4"></i>
@@ -5982,7 +5997,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       { icon: 'home', title: 'Kurum Lojmanı Puanı Hesaplayıcı', desc: 'Kamu hizmet yılı ve aile durumuna göre sıra tahsisli lojman puanını hesaplar.' },
       { icon: 'alert-triangle', title: 'Tercih Hataları & İptal Riski', desc: 'Atama iptaline yol açan 10 kritik başvuru hatasını önceden görmeni sağlar.' },
       { icon: 'navigation', title: 'Yol Süresi & Ulaşım Gideri', desc: 'Ev ve kurum mesafesine göre aylık yolda geçen süreyi ve ulaşım bütçesini hesaplar.' },
-      { icon: 'qr-code', title: 'e-Devlet Barkod Kontrol Rehberi', desc: 'Barkodlu belgelerin yükleme öncesi doğrulama adımlarını özetler.' },
       { icon: 'repeat', title: 'Aralıklı Konu Tekrar Planlayıcı', desc: 'Çalıştığın konular için 3, 7 ve 21 günlük tekrar tarihlerini otomatik planlar.' },
       { icon: 'award', title: 'Görevde Yükselme & Unvan Değişikliği', desc: '4/A ve 4/B personelin şeflik, müdürlük ve unvan değişikliği sınav şartlarını özetler.' },
       { icon: 'trophy', title: 'Motivasyon & İlerleme Rozetleri', desc: 'Hazırlık adımlarını tamamladıkça rozetlerini açıp günlük motivasyonunu korumanı sağlar.' },
@@ -5992,8 +6006,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       { icon: 'flame', title: 'Branş Analiz & Isı Haritası', desc: 'Türkçe, Matematik, Tarih, Coğrafya ve Vatandaşlık netlerini izler; zayıf dersten tek tıkla Mini Test açar.' },
       { icon: 'user-check', title: 'İlk 30 Saniye & Beden Dili', desc: 'Mülakat giriş anı, duruş, göz teması ve zor sorularda toparlama cümlelerini kartlar hâlinde sunar.' },
       { icon: 'file-text', title: 'Kuruma Özel Mülakat Dosyası', desc: 'Seçtiğin kurum ve kadro için tek sayfalık mülakat hazırlık dosyasını oluşturur, yazdırır veya PDF indirir.' },
-      { icon: 'image', title: 'Fotoğraf Kırpıcı & KB Küçültücü', desc: 'Kariyer Kapısı ve ÖSYM yüklemeleri için vesikalık fotoğrafını 3:4 veya 1:1 kırpar, 100–500 KB arasına düşürür.' },
-      { icon: 'file-plus-2', title: 'Tarayıcı İçi Evrak & PDF Birleştirici', desc: 'Diploma, sertifika ve KPSS sonuç belgeni cihaz dışına göndermeden sıraya koyup tek PDF olarak birleştirirsin.' },
+      { icon: 'folder-kanban', title: 'Evrak & Fotoğraf Atölyesi', desc: 'Tek sekmede PDF/belge birleştirme, vesikalık fotoğraf kırpma (100–500 KB) ve e-Devlet barkod doğrulama adımlarına ulaşabilirsin.' },
       { icon: 'git-compare', title: '4/A vs 4/B Karar Rehberi', desc: 'Puan yanması, 4/B’den 4/A’ya geçiş, 1 yıl istifa cezası ve 3+1 kuralı senaryolarını örneklerle açıklar.' },
       { icon: 'share-2', title: 'Grup Paylaşım (WhatsApp / X)', desc: 'Aktif ilanları arkadaşlarınla veya KPSS çalışma gruplarıyla paylaşmak için hazır özet duyuru metni üretir.' }
     ];
@@ -6028,11 +6041,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v42';
+    const APP_RELEASE_VERSION = '2026.12.10-v43';
     const APP_CHANGELOG_ITEMS = [
       {
         date: '10 Aralık 2026',
         items: [
+          'Evrak & Fotoğraf Atölyesi: PDF Birleştirici, Fotoğraf Kırpıcı ve e-Devlet Barkod Kontrol araçları tek sekme altında birleştirildi.',
           'Tarayıcı İçi Evrak & PDF Birleştirici: PDF, JPG, PNG ve WEBP belgelerini sunucuya yüklemeden cihaz içinde sıraya koyup tek PDF olarak indirme aracı eklendi.',
           'Mükerrer Sekme Temizliği: Çakışan Protokol, Risk ve alt menüdeki Yedek sekmeleri ile Rehber içindeki mükerrer 4/B tablosu kaldırılarak alt menü sadeleştirildi.',
           'Gerçek Canlı Ziyaretçi Sayacı: Üstteki ve ana ekrandaki sayaç artık sunucu üzerinden sitedeki gerçek anlık ziyaretçi sayısını (/api/presence) gösterir.',
@@ -10605,6 +10619,19 @@ ${url}`;
       }
       renderPdfMergeList();
     })();
+
+    window.switchEvrakSubTab = function(subKey) {
+      document.querySelectorAll('.evrak-sub-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('evrak-sub-' + subKey)?.classList.remove('hidden');
+      document.querySelectorAll('.evrak-sub-btn').forEach(btn => {
+        const active = btn.getAttribute('data-evrak-sub') === subKey;
+        btn.className = active
+          ? 'evrak-sub-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-600 text-white shadow-sm transition inline-flex items-center gap-1.5'
+          : 'evrak-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 transition inline-flex items-center gap-1.5';
+      });
+      if (subKey === 'barkod' && typeof renderBarkod === 'function') renderBarkod();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
 
   </script>
 
