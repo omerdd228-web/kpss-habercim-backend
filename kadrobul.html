@@ -2788,205 +2788,205 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       <i data-lucide="briefcase" class="w-4 h-4"></i>
       <span>İlanlar</span>
     </button>
-    <button data-tab="kodbul" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="key-round" class="w-4 h-4"></i>
-      <span>Kod Bul</span>
-    </button>
     <button data-tab="canliakis" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="rss" class="w-4 h-4"></i>
       <span>Canlı Akış</span>
       <span id="liveNewsBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-400 text-slate-950">0</span>
-    </button>
-    <button data-tab="atlas" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-      <span>Atlas</span>
-    </button>
-    <button data-tab="puan" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="calculator" class="w-4 h-4"></i>
-      <span>Puan</span>
     </button>
     <button data-tab="tercih" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="list-ordered" class="w-4 h-4"></i>
       <span>Tercihler</span>
       <span id="prefBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-sky-400 text-slate-950">0</span>
     </button>
-    <button data-tab="karsilastir" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="scale" class="w-4 h-4"></i>
-      <span>Kıyasla</span>
-      <span id="compareBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-cyan-400 text-slate-950">0</span>
-    </button>
-    <button data-tab="puangrafik" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="bar-chart-big" class="w-4 h-4"></i>
-      <span>Puan Grafiği</span>
-    </button>
     <button data-tab="basvurularim" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="bookmark-check" class="w-4 h-4"></i>
       <span>Takip</span>
       <span id="savedBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-emerald-400 text-slate-950">0</span>
     </button>
-    <button data-tab="rehber" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="compass" class="w-4 h-4"></i>
-      <span>Rehber</span>
+    <button data-tab="evrak" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+      <span>Evrak &amp; Fotoğraf</span>
     </button>
-    <button data-tab="mevzuat" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="landmark" class="w-4 h-4"></i>
-      <span>Mevzuat</span>
+    <button data-tab="kodbul" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="key-round" class="w-4 h-4"></i>
+      <span>Kod Bul</span>
     </button>
-    <button data-tab="butce" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="wallet" class="w-4 h-4"></i>
-      <span>Bütçe</span>
+    <button data-tab="karsilastir" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="scale" class="w-4 h-4"></i>
+      <span>Kıyasla</span>
+      <span id="compareBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-cyan-400 text-slate-950">0</span>
     </button>
-    <button data-tab="bildirim" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="bell" class="w-4 h-4"></i>
-      <span>Bildirim</span>
+    <button data-tab="puan" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="calculator" class="w-4 h-4"></i>
+      <span>Puan</span>
     </button>
-    <button data-tab="prova" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="timer" class="w-4 h-4"></i>
-      <span>Prova</span>
-    </button>
-    <button data-tab="yanhaklar" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="building-2" class="w-4 h-4"></i>
-      <span>Yan Haklar</span>
-    </button>
-    <button data-tab="kurulum" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="smartphone" class="w-4 h-4"></i>
-      <span>Kurulum</span>
-    </button>
-    <button data-tab="sesli" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="volume-2" class="w-4 h-4"></i>
-      <span>Sesli İlan</span>
-    </button>
-    <button data-tab="pdfkitap" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="file-text" class="w-4 h-4"></i>
-      <span>PDF Kitapçık</span>
-    </button>
-    <button data-tab="takvim" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="calendar-clock" class="w-4 h-4"></i>
-      <span>Takvim</span>
-    </button>
-    <button data-tab="trend" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="trending-up" class="w-4 h-4"></i>
-      <span>Trend</span>
-    </button>
-    <button data-tab="atama" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="milestone" class="w-4 h-4"></i>
-      <span>Atama</span>
-    </button>
-    <button data-tab="siralama" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
-      <span>Sıralama</span>
-    </button>
-    <button data-tab="tayin" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
-      <span>Tayin</span>
-    </button>
-    <button data-tab="kontrol" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="check-square" class="w-4 h-4"></i>
-      <span>Kontrol</span>
+    <button data-tab="atlas" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+      <span>Atlas</span>
     </button>
     <button data-tab="duyuru" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="radio" class="w-4 h-4"></i>
       <span>Duyuru</span>
     </button>
-    <button data-tab="mulakat" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="percent" class="w-4 h-4"></i>
-      <span>Mülakat</span>
+    <button data-tab="takvim" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+      <span>Takvim</span>
     </button>
-    <button data-tab="tasinma" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="truck" class="w-4 h-4"></i>
-      <span>Taşınma &amp; Ulaşım</span>
+    <button data-tab="siralama" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+      <span>Sıralama</span>
     </button>
-    <button data-tab="ozgecmis" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="user-check" class="w-4 h-4"></i>
-      <span>Özgeçmiş</span>
+    <button data-tab="trend" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="trending-up" class="w-4 h-4"></i>
+      <span>Trend</span>
     </button>
-    <button data-tab="izinler" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="calendar-heart" class="w-4 h-4"></i>
-      <span>İzinler</span>
+    <button data-tab="puangrafik" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="bar-chart-big" class="w-4 h-4"></i>
+      <span>Puan Grafiği</span>
     </button>
-    <button data-tab="soru" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="target" class="w-4 h-4"></i>
-      <span>Soru Sayacı</span>
-    </button>
-    <button data-tab="nobet" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="clock-4" class="w-4 h-4"></i>
-      <span>Nöbet</span>
-    </button>
-    <button data-tab="hedefnet" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="crosshair" class="w-4 h-4"></i>
-      <span>Hedef Net</span>
-    </button>
-    <button data-tab="mesai" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="clock" class="w-4 h-4"></i>
-      <span>Mesai</span>
-    </button>
-    <button data-tab="dilekce" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="file-signature" class="w-4 h-4"></i>
-      <span>Dilekçeler</span>
-    </button>
-    <button data-tab="quiz" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="help-circle" class="w-4 h-4"></i>
-      <span>Mini Test</span>
-    </button>
-    <button data-tab="ilkgun" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="backpack" class="w-4 h-4"></i>
-      <span>İlk Gün</span>
-    </button>
-    <button data-tab="lojman" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="home" class="w-4 h-4"></i>
-      <span>Lojman</span>
-    </button>
-    <button data-tab="iptal" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="alert-triangle" class="w-4 h-4"></i>
-      <span>İptal Riski</span>
-    </button>
-    <button data-tab="yol" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="navigation" class="w-4 h-4"></i>
-      <span>Yol Süresi</span>
-    </button>
-    <button data-tab="tekrar" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="repeat" class="w-4 h-4"></i>
-      <span>Tekrar</span>
-    </button>
-    <button data-tab="yukselme" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="award" class="w-4 h-4"></i>
-      <span>Yükselme</span>
-    </button>
-    <button data-tab="rozet" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="trophy" class="w-4 h-4"></i>
-      <span>Rozetler</span>
-    </button>
-    <button data-tab="ceza4b" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="calendar-x-2" class="w-4 h-4"></i>
-      <span>4/B Ceza</span>
-    </button>
-    <button data-tab="masraf" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="receipt" class="w-4 h-4"></i>
-      <span>Masraf</span>
-    </button>
-    <button data-tab="brans" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="flame" class="w-4 h-4"></i>
-      <span>Branş Analiz</span>
-    </button>
-    <button data-tab="bedendili" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="user-check" class="w-4 h-4"></i>
-      <span>Beden Dili</span>
+    <button data-tab="bildirim" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="bell" class="w-4 h-4"></i>
+      <span>Bildirim</span>
     </button>
     <button data-tab="mulakatdosya" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="file-text" class="w-4 h-4"></i>
       <span>Mülakat Dosyası</span>
     </button>
-    <button data-tab="evrak" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="folder-kanban" class="w-4 h-4"></i>
-      <span>Evrak &amp; Fotoğraf</span>
+    <button data-tab="prova" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="timer" class="w-4 h-4"></i>
+      <span>Prova</span>
+    </button>
+    <button data-tab="rehber" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="compass" class="w-4 h-4"></i>
+      <span>Rehber</span>
+    </button>
+    <button data-tab="mulakat" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="percent" class="w-4 h-4"></i>
+      <span>Mülakat</span>
+    </button>
+    <button data-tab="ozgecmis" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="user-check" class="w-4 h-4"></i>
+      <span>Özgeçmiş</span>
+    </button>
+    <button data-tab="bedendili" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="user-check" class="w-4 h-4"></i>
+      <span>Beden Dili</span>
     </button>
     <button data-tab="karar4ab" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="git-branch" class="w-4 h-4"></i>
       <span>4/A vs 4/B</span>
     </button>
+    <button data-tab="kontrol" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="check-square" class="w-4 h-4"></i>
+      <span>Kontrol</span>
+    </button>
+    <button data-tab="iptal" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+      <span>İptal Riski</span>
+    </button>
+    <button data-tab="butce" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="wallet" class="w-4 h-4"></i>
+      <span>Bütçe</span>
+    </button>
+    <button data-tab="yanhaklar" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="building-2" class="w-4 h-4"></i>
+      <span>Yan Haklar</span>
+    </button>
+    <button data-tab="atama" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="milestone" class="w-4 h-4"></i>
+      <span>Atama</span>
+    </button>
+    <button data-tab="mevzuat" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="landmark" class="w-4 h-4"></i>
+      <span>Mevzuat</span>
+    </button>
+    <button data-tab="tayin" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+      <span>Tayin</span>
+    </button>
+    <button data-tab="ceza4b" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="calendar-x-2" class="w-4 h-4"></i>
+      <span>4/B Ceza</span>
+    </button>
+    <button data-tab="izinler" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="calendar-heart" class="w-4 h-4"></i>
+      <span>İzinler</span>
+    </button>
+    <button data-tab="dilekce" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="file-signature" class="w-4 h-4"></i>
+      <span>Dilekçeler</span>
+    </button>
+    <button data-tab="ilkgun" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="backpack" class="w-4 h-4"></i>
+      <span>İlk Gün</span>
+    </button>
+    <button data-tab="masraf" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="receipt" class="w-4 h-4"></i>
+      <span>Masraf</span>
+    </button>
+    <button data-tab="tasinma" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="truck" class="w-4 h-4"></i>
+      <span>Taşınma &amp; Ulaşım</span>
+    </button>
+    <button data-tab="yol" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="navigation" class="w-4 h-4"></i>
+      <span>Yol Süresi</span>
+    </button>
+    <button data-tab="nobet" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="clock-4" class="w-4 h-4"></i>
+      <span>Nöbet</span>
+    </button>
+    <button data-tab="mesai" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="clock" class="w-4 h-4"></i>
+      <span>Mesai</span>
+    </button>
+    <button data-tab="lojman" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="home" class="w-4 h-4"></i>
+      <span>Lojman</span>
+    </button>
+    <button data-tab="yukselme" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="award" class="w-4 h-4"></i>
+      <span>Yükselme</span>
+    </button>
+    <button data-tab="hedefnet" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="crosshair" class="w-4 h-4"></i>
+      <span>Hedef Net</span>
+    </button>
+    <button data-tab="brans" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="flame" class="w-4 h-4"></i>
+      <span>Branş Analiz</span>
+    </button>
+    <button data-tab="soru" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="target" class="w-4 h-4"></i>
+      <span>Soru Sayacı</span>
+    </button>
+    <button data-tab="tekrar" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="repeat" class="w-4 h-4"></i>
+      <span>Tekrar</span>
+    </button>
+    <button data-tab="quiz" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="help-circle" class="w-4 h-4"></i>
+      <span>Mini Test</span>
+    </button>
+    <button data-tab="pdfkitap" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="file-text" class="w-4 h-4"></i>
+      <span>PDF Kitapçık</span>
+    </button>
+    <button data-tab="sesli" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="volume-2" class="w-4 h-4"></i>
+      <span>Sesli İlan</span>
+    </button>
     <button data-tab="paylasim" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="share-2" class="w-4 h-4"></i>
       <span>Grup Paylaşım</span>
+    </button>
+    <button data-tab="rozet" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="trophy" class="w-4 h-4"></i>
+      <span>Rozetler</span>
+    </button>
+    <button data-tab="kurulum" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="smartphone" class="w-4 h-4"></i>
+      <span>Kurulum</span>
     </button>
   </nav>
 
@@ -6041,11 +6041,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v43';
+    const APP_RELEASE_VERSION = '2026.12.10-v44';
     const APP_CHANGELOG_ITEMS = [
       {
         date: '10 Aralık 2026',
         items: [
+          'Hızlı Erişim Alt Menü Sıralaması: İlanlar ilk sırada kalacak şekilde Canlı Akış, Tercihler, Takip, Evrak & Fotoğraf, Kod Bul, Kıyasla ve Puan sekmeleri en öne alındı.',
           'Evrak & Fotoğraf Atölyesi: PDF Birleştirici, Fotoğraf Kırpıcı ve e-Devlet Barkod Kontrol araçları tek sekme altında birleştirildi.',
           'Tarayıcı İçi Evrak & PDF Birleştirici: PDF, JPG, PNG ve WEBP belgelerini sunucuya yüklemeden cihaz içinde sıraya koyup tek PDF olarak indirme aracı eklendi.',
           'Mükerrer Sekme Temizliği: Çakışan Protokol, Risk ve alt menüdeki Yedek sekmeleri ile Rehber içindeki mükerrer 4/B tablosu kaldırılarak alt menü sadeleştirildi.',
