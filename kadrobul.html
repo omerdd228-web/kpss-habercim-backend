@@ -14,6 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -2431,6 +2432,50 @@
         </div>
       </section>
 
+      <!-- TAB: TARAYICI İÇİ EVRAK / PDF BİRLEŞTİRİCİ -->
+      <section id="tab-pdfbirlestir" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
+                <i data-lucide="file-plus-2" class="w-5 h-5 text-emerald-600"></i>
+                Tarayıcı İçi Evrak &amp; PDF Birleştirici
+              </h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Diploma, KPSS sonuç belgesi, sertifika ve fotoğrafları tek PDF dosyasında birleştir; sırasını düzenle ve indir.</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold self-start">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              100% Cihaz İçi (Sunucuya Yüklenmez)
+            </span>
+          </div>
+
+          <label id="pdfMergeDropZone" for="pdfMergeInput" class="block cursor-pointer rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/40 hover:bg-emerald-50 p-6 text-center transition space-y-2">
+            <i data-lucide="upload-cloud" class="w-8 h-8 text-emerald-600 mx-auto"></i>
+            <div class="text-sm font-bold text-zinc-900">PDF, JPG, PNG veya WEBP Belgelerini Seç / Sürükle</div>
+            <p class="text-[11px] text-zinc-500">Birden fazla dosya seçebilir, ardından yukarı/aşağı oklarla sayfa sırasını ayarlayabilirsin.</p>
+            <input id="pdfMergeInput" type="file" multiple accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" class="hidden" />
+          </label>
+
+          <div id="pdfMergeList" class="space-y-2"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end pt-2 border-t border-zinc-200">
+            <div class="sm:col-span-2">
+              <label for="pdfMergeOutName" class="block text-[11px] font-bold text-zinc-600 mb-1">Çıktı Dosya Adı</label>
+              <input id="pdfMergeOutName" type="text" value="KPSS_Basvuru_Evraklari.pdf" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="pdfMergeClearBtn" type="button" onclick="clearPdfMergeFiles()" class="px-3 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-rose-50 text-zinc-700 hover:text-rose-700 text-xs font-semibold transition">Temizle</button>
+              <button id="pdfMergeRunBtn" type="button" onclick="runPdfMergeDownload()" class="flex-1 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white hover:opacity-95 text-xs font-bold shadow-sm transition inline-flex items-center justify-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Birleştir &amp; İndir</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="pdfMergeStatus" class="hidden p-3 rounded-2xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-700"></div>
+        </div>
+      </section>
+
       <!-- TAB: TOPLULUK PAYLAŞIM KARTI ÜRETİCİ -->
       <section id="tab-paylasim" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
@@ -2915,6 +2960,10 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     <button data-tab="foto" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="image" class="w-4 h-4"></i>
       <span>Fotoğraf</span>
+    </button>
+    <button data-tab="pdfbirlestir" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+      <span>PDF Birleştir</span>
     </button>
     <button data-tab="karar4ab" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="git-branch" class="w-4 h-4"></i>
@@ -5944,6 +5993,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       { icon: 'user-check', title: 'İlk 30 Saniye & Beden Dili', desc: 'Mülakat giriş anı, duruş, göz teması ve zor sorularda toparlama cümlelerini kartlar hâlinde sunar.' },
       { icon: 'file-text', title: 'Kuruma Özel Mülakat Dosyası', desc: 'Seçtiğin kurum ve kadro için tek sayfalık mülakat hazırlık dosyasını oluşturur, yazdırır veya PDF indirir.' },
       { icon: 'image', title: 'Fotoğraf Kırpıcı & KB Küçültücü', desc: 'Kariyer Kapısı ve ÖSYM yüklemeleri için vesikalık fotoğrafını 3:4 veya 1:1 kırpar, 100–500 KB arasına düşürür.' },
+      { icon: 'file-plus-2', title: 'Tarayıcı İçi Evrak & PDF Birleştirici', desc: 'Diploma, sertifika ve KPSS sonuç belgeni cihaz dışına göndermeden sıraya koyup tek PDF olarak birleştirirsin.' },
       { icon: 'git-compare', title: '4/A vs 4/B Karar Rehberi', desc: 'Puan yanması, 4/B’den 4/A’ya geçiş, 1 yıl istifa cezası ve 3+1 kuralı senaryolarını örneklerle açıklar.' },
       { icon: 'share-2', title: 'Grup Paylaşım (WhatsApp / X)', desc: 'Aktif ilanları arkadaşlarınla veya KPSS çalışma gruplarıyla paylaşmak için hazır özet duyuru metni üretir.' }
     ];
@@ -5978,11 +6028,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v41';
+    const APP_RELEASE_VERSION = '2026.12.10-v42';
     const APP_CHANGELOG_ITEMS = [
       {
         date: '10 Aralık 2026',
         items: [
+          'Tarayıcı İçi Evrak & PDF Birleştirici: PDF, JPG, PNG ve WEBP belgelerini sunucuya yüklemeden cihaz içinde sıraya koyup tek PDF olarak indirme aracı eklendi.',
           'Mükerrer Sekme Temizliği: Çakışan Protokol, Risk ve alt menüdeki Yedek sekmeleri ile Rehber içindeki mükerrer 4/B tablosu kaldırılarak alt menü sadeleştirildi.',
           'Gerçek Canlı Ziyaretçi Sayacı: Üstteki ve ana ekrandaki sayaç artık sunucu üzerinden sitedeki gerçek anlık ziyaretçi sayısını (/api/presence) gösterir.',
           'Çoklu Puan Profili: Ana KPSS puanına ek olarak P3, P93, P94, YDS/YÖKDİL ve Alan/P48 puanlarını kaydedebilir, ilanların en uygun puanınla otomatik eşleşmesini görebilirsin.',
@@ -10357,6 +10408,204 @@ ${url}`;
     if (!state.onboarded) {
       openOnboarding();
     }
+
+    // =========================================================================
+    // TARAYICI İÇİ EVRAK / PDF BİRLEŞTİRİCİ (100% CİHAZ İÇİ)
+    // =========================================================================
+    let pdfMergeFiles = [];
+
+    function formatBytesTR(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function renderPdfMergeList() {
+      const listEl = document.getElementById('pdfMergeList');
+      if (!listEl) return;
+      if (pdfMergeFiles.length === 0) {
+        listEl.innerHTML = '<div class="text-center text-xs text-zinc-400 py-3">Henüz dosya eklenmedi. Yukarıdaki alandan PDF veya görsel seçebilirsin.</div>';
+        return;
+      }
+      listEl.innerHTML = pdfMergeFiles.map((f, idx) => {
+        const isPdf = f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf');
+        const badge = isPdf
+          ? '<span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">PDF</span>'
+          : '<span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">Görsel</span>';
+        return `
+          <div class="p-3 rounded-2xl border border-zinc-200 bg-zinc-50 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-lg bg-zinc-900 text-white text-[11px] font-bold flex items-center justify-center flex-shrink-0 tabular-nums">${idx + 1}</span>
+              ${badge}
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-zinc-900 truncate">${f.name}</div>
+                <div class="text-[10px] text-zinc-500">${formatBytesTR(f.size)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 flex-shrink-0">
+              <button type="button" onclick="movePdfMergeItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-100 disabled:opacity-40 text-zinc-700" title="Yukarı">
+                <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" onclick="movePdfMergeItem(${idx}, 1)" ${idx === pdfMergeFiles.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-100 disabled:opacity-40 text-zinc-700" title="Aşağı">
+                <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" onclick="removePdfMergeItem(${idx})" class="p-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-rose-50 text-zinc-400 hover:text-rose-600" title="Kaldır">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function addFilesToPdfMerge(fileList) {
+      const valid = Array.from(fileList || []).filter(f => {
+        const n = (f.name || '').toLowerCase();
+        return f.type === 'application/pdf' || f.type.startsWith('image/') || n.endsWith('.pdf') || n.endsWith('.jpg') || n.endsWith('.jpeg') || n.endsWith('.png') || n.endsWith('.webp');
+      });
+      if (valid.length === 0) {
+        showToast('Lütfen yalnızca PDF, JPG, PNG veya WEBP dosyası seç.');
+        return;
+      }
+      pdfMergeFiles.push(...valid);
+      renderPdfMergeList();
+      showToast(`${valid.length} belge listeye eklendi.`);
+    }
+
+    window.movePdfMergeItem = function(idx, dir) {
+      const n = idx + dir;
+      if (n < 0 || n >= pdfMergeFiles.length) return;
+      const tmp = pdfMergeFiles[idx];
+      pdfMergeFiles[idx] = pdfMergeFiles[n];
+      pdfMergeFiles[n] = tmp;
+      renderPdfMergeList();
+    };
+
+    window.removePdfMergeItem = function(idx) {
+      pdfMergeFiles.splice(idx, 1);
+      renderPdfMergeList();
+    };
+
+    window.clearPdfMergeFiles = function() {
+      pdfMergeFiles = [];
+      const st = document.getElementById('pdfMergeStatus');
+      if (st) st.classList.add('hidden');
+      renderPdfMergeList();
+    };
+
+    async function imageFileToPngBytes(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const i = new Image();
+          i.onload = () => resolve(i);
+          i.onerror = reject;
+          i.src = url;
+        });
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth || img.width;
+        canvas.height = img.naturalHeight || img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        return new Uint8Array(await blob.arrayBuffer());
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    window.runPdfMergeDownload = async function() {
+      if (pdfMergeFiles.length === 0) {
+        showToast('Birleştirmek için önce en az 1 belge ekle.');
+        return;
+      }
+      if (typeof PDFLib === 'undefined' || !PDFLib.PDFDocument) {
+        showToast('PDF birleştirme kütüphanesi yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.');
+        return;
+      }
+      const btn = document.getElementById('pdfMergeRunBtn');
+      const st = document.getElementById('pdfMergeStatus');
+      if (btn) btn.disabled = true;
+      try {
+        const mergedPdf = await PDFLib.PDFDocument.create();
+        for (const file of pdfMergeFiles) {
+          const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+          const buf = await file.arrayBuffer();
+          if (isPdf) {
+            const srcDoc = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
+            const copied = await mergedPdf.copyPages(srcDoc, srcDoc.getPageIndices());
+            copied.forEach(p => mergedPdf.addPage(p));
+          } else {
+            let embedded;
+            const lower = file.name.toLowerCase();
+            if (file.type === 'image/jpeg' || lower.endsWith('.jpg') || lower.endsWith('.jpeg')) {
+              embedded = await mergedPdf.embedJpg(buf);
+            } else if (file.type === 'image/png' || lower.endsWith('.png')) {
+              embedded = await mergedPdf.embedPng(buf);
+            } else {
+              const pngBytes = await imageFileToPngBytes(file);
+              embedded = await mergedPdf.embedPng(pngBytes);
+            }
+            const page = mergedPdf.addPage([595.28, 841.89]);
+            const margin = 28;
+            const maxW = 595.28 - margin * 2;
+            const maxH = 841.89 - margin * 2;
+            const scale = Math.min(maxW / embedded.width, maxH / embedded.height, 1);
+            const drawW = embedded.width * scale;
+            const drawH = embedded.height * scale;
+            page.drawImage(embedded, {
+              x: (595.28 - drawW) / 2,
+              y: (841.89 - drawH) / 2,
+              width: drawW,
+              height: drawH
+            });
+          }
+        }
+        const pdfBytes = await mergedPdf.save();
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        let outName = (document.getElementById('pdfMergeOutName')?.value || 'KPSS_Basvuru_Evraklari.pdf').trim();
+        if (!outName.toLowerCase().endsWith('.pdf')) outName += '.pdf';
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = outName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        if (st) {
+          st.classList.remove('hidden');
+          st.innerHTML = `<strong>Hazır:</strong> ${mergedPdf.getPageCount()} sayfalık <code>${outName}</code> (${formatBytesTR(pdfBytes.byteLength)}) indirildi.`;
+        }
+        showToast('Belgeler tek PDF olarak birleştirildi!');
+      } catch (err) {
+        showToast('PDF birleştirilirken hata oluştu: ' + (err.message || 'Dosya formatını kontrol et'));
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    (function initPdfMergeUI() {
+      const inp = document.getElementById('pdfMergeInput');
+      const dz = document.getElementById('pdfMergeDropZone');
+      if (inp) {
+        inp.addEventListener('change', (e) => {
+          addFilesToPdfMerge(e.target.files);
+          inp.value = '';
+        });
+      }
+      if (dz) {
+        dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('bg-emerald-100'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('bg-emerald-100'));
+        dz.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dz.classList.remove('bg-emerald-100');
+          if (e.dataTransfer?.files?.length) addFilesToPdfMerge(e.dataTransfer.files);
+        });
+      }
+      renderPdfMergeList();
+    })();
+
   </script>
 
 </body>
