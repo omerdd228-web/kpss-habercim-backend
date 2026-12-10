@@ -1035,50 +1035,6 @@
           </div>
           <div id="interviewCardsContainer" class="space-y-3"></div>
         </div>
-
-        <!-- 4/B Sözleşmeli vs Kadrolu Memur Karşılaştırması -->
-        <div class="bg-white rounded-3xl p-5 border border-zinc-200/80 shadow-sm space-y-4">
-          <div>
-            <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
-              <i data-lucide="file-diff" class="w-5 h-5 text-cyan-600"></i>
-              4/B Sözleşmeli vs. Kadrolu Memur (4/A) Özlük Rehberi
-            </h2>
-            <p class="text-xs text-zinc-500 mt-0.5">Tercih yaparken kadro türünün tayin, güvence ve yükselme haklarını kıyasla.</p>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead>
-                <tr class="border-b border-zinc-200 text-zinc-500">
-                  <th class="py-2.5 pr-4 font-bold">Hak / Kriter</th>
-                  <th class="py-2.5 pr-4 font-bold text-emerald-700">Kadrolu Memur (657 / 4-A)</th>
-                  <th class="py-2.5 font-bold text-cyan-700">Sözleşmeli Personel (657 / 4-B)</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-zinc-100 text-zinc-700">
-                <tr>
-                  <td class="py-2.5 pr-4 font-semibold text-zinc-900">Kadroya Geçiş</td>
-                  <td class="py-2.5 pr-4">Doğrudan kadrolu başlar (1-2 yıl aday memurluk).</td>
-                  <td class="py-2.5">3 yıl fiili çalışma sonrası kadroya geçiş hakkı (3+1).</td>
-                </tr>
-                <tr>
-                  <td class="py-2.5 pr-4 font-semibold text-zinc-900">Tayin / Yer Değiştirme</td>
-                  <td class="py-2.5 pr-4">Eş durumu, sağlık ve isteğe bağlı nakil hakları geniş.</td>
-                  <td class="py-2.5">İlk 3 yıl tayin kısıtlıdır; 4. yılda kadroya geçince açılır.</td>
-                </tr>
-                <tr>
-                  <td class="py-2.5 pr-4 font-semibold text-zinc-900">Görevde Yükselme</td>
-                  <td class="py-2.5 pr-4">Unvan değişikliği ve şef/müdürlük sınavlarına girebilir.</td>
-                  <td class="py-2.5">Sözleşmeli statüde unvan değişikliği için yeniden KPSS gerekir.</td>
-                </tr>
-                <tr>
-                  <td class="py-2.5 pr-4 font-semibold text-zinc-900">Yıllık İzin</td>
-                  <td class="py-2.5 pr-4">1-10 yıl arası 20 gün (devredebilir).</td>
-                  <td class="py-2.5">1-10 yıl arası 20 gün (yıl içinde kullanılması gerekir).</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
       </section>
 
       <!-- TAB: MEVZUAT & BÜTÇE HESAPLAYICI -->
@@ -1598,21 +1554,6 @@
         </div>
       </section>
 
-      <!-- TAB: 30'LU TERCİH RİSK & DENGE ANALİZİ -->
-      <section id="tab-risk" class="tab-panel hidden space-y-4">
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
-          <div>
-            <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
-              <i data-lucide="shield-alert" class="w-5 h-5 text-violet-600"></i>
-              30'lu Tercih Risk &amp; Denge Analizi
-            </h2>
-            <p class="text-xs text-zinc-500 mt-0.5">Tercih listendeki kadroları puanına göre Güvenli, Dengeli ve Sürpriz olarak gruplayıp açıkta kalma riskini ölç.</p>
-          </div>
-          <div id="riskSummaryStrip" class="grid grid-cols-1 sm:grid-cols-4 gap-3"></div>
-          <div id="riskDetailList" class="space-y-2"></div>
-        </div>
-      </section>
-
       <!-- TAB: İLAN GÜNCELLEME & EK SÜRE RADARI -->
       <section id="tab-duyuru" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
@@ -1781,31 +1722,6 @@
         </div>
       </section>
 
-      <!-- TAB: KİŞİSEL VERİ YEDEKLEME (JSON İÇE / DIŞA AKTAR) -->
-      <section id="tab-yedek" class="tab-panel hidden space-y-4">
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
-          <div>
-            <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
-              <i data-lucide="hard-drive-download" class="w-5 h-5 text-emerald-600"></i>
-              Kişisel Tercih Yedekleme (JSON İçe / Dışa Aktar)
-            </h2>
-            <p class="text-xs text-zinc-500 mt-0.5">Profilini, 30'lu tercih sıranı, deneme günlüklerini ve hata defterini tek bir JSON dosyasıyla yedekle veya başka cihaza aktar.</p>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="p-4 rounded-2xl border border-zinc-200 bg-zinc-50 space-y-2.5">
-              <div class="font-bold text-xs text-zinc-900">Verileri Dışa Aktar (Yedek Al)</div>
-              <p class="text-[11px] text-zinc-600">Tüm kayıtlı tercihlerini ve çalışma notlarını <code>.json</code> dosyası olarak indir.</p>
-              <button id="exportJsonTabBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-xs font-bold">JSON Yedek İndir</button>
-            </div>
-            <div class="p-4 rounded-2xl border border-zinc-200 bg-zinc-50 space-y-2.5">
-              <div class="font-bold text-xs text-zinc-900">Yedekten Geri Yükle</div>
-              <p class="text-[11px] text-zinc-600">Daha önce indirdiğin <code>.json</code> yedek dosyasını seçerek verilerini geri yükle.</p>
-              <input id="importJsonInput" type="file" accept=".json,application/json" class="block w-full text-xs text-zinc-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200" />
-            </div>
-          </div>
-        </div>
-      </section>
-
       <!-- TAB: GÜNLÜK HEDEF & SORU SAYACI -->
       <section id="tab-soru" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
@@ -1859,20 +1775,6 @@
             </div>
           </div>
           <div id="nobetResultGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        </div>
-      </section>
-
-      <!-- TAB: MÜLAKAT KIYAFET & BEDEN DİLİ PROTOKOLÜ -->
-      <section id="tab-protokol" class="tab-panel hidden space-y-4">
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
-          <div>
-            <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
-              <i data-lucide="user-round-check" class="w-5 h-5 text-violet-600"></i>
-              Sözlü Mülakat Kıyafet &amp; Beden Dili Rehberi
-            </h2>
-            <p class="text-xs text-zinc-500 mt-0.5">Komisyon karşısında ilk izlenim, resmî giyim kuralları, hitap ve kaçınılması gereken kritik hatalar.</p>
-          </div>
-          <div id="protokolGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
       </section>
 
@@ -2914,10 +2816,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       <i data-lucide="check-square" class="w-4 h-4"></i>
       <span>Kontrol</span>
     </button>
-    <button data-tab="risk" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="shield-alert" class="w-4 h-4"></i>
-      <span>Risk</span>
-    </button>
     <button data-tab="duyuru" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="radio" class="w-4 h-4"></i>
       <span>Duyuru</span>
@@ -2938,10 +2836,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       <i data-lucide="calendar-heart" class="w-4 h-4"></i>
       <span>İzinler</span>
     </button>
-    <button data-tab="yedek" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="hard-drive-download" class="w-4 h-4"></i>
-      <span>Yedek</span>
-    </button>
     <button data-tab="soru" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="target" class="w-4 h-4"></i>
       <span>Soru Sayacı</span>
@@ -2949,10 +2843,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     <button data-tab="nobet" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="clock-4" class="w-4 h-4"></i>
       <span>Nöbet</span>
-    </button>
-    <button data-tab="protokol" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
-      <i data-lucide="user-round-check" class="w-4 h-4"></i>
-      <span>Protokol</span>
     </button>
     <button data-tab="hedefnet" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="crosshair" class="w-4 h-4"></i>
@@ -5233,7 +5123,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       safeRun(typeof renderSiralama !== 'undefined' && renderSiralama);
       safeRun(typeof renderTayin !== 'undefined' && renderTayin);
       safeRun(typeof renderKontrol !== 'undefined' && renderKontrol);
-      safeRun(typeof renderRisk !== 'undefined' && renderRisk);
       safeRun(typeof renderDuyuru !== 'undefined' && renderDuyuru);
       safeRun(typeof renderMulakat !== 'undefined' && renderMulakat);
       safeRun(typeof renderTasinma !== 'undefined' && renderTasinma);
@@ -5242,7 +5131,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       safeRun(typeof renderIzinler !== 'undefined' && renderIzinler);
       safeRun(typeof renderSoruSayaci !== 'undefined' && renderSoruSayaci);
       safeRun(typeof renderNobet !== 'undefined' && renderNobet);
-      safeRun(typeof renderProtokol !== 'undefined' && renderProtokol);
       safeRun(typeof renderHedefNet !== 'undefined' && renderHedefNet);
       safeRun(typeof renderMesai !== 'undefined' && renderMesai);
       safeRun(typeof renderDilekce !== 'undefined' && renderDilekce);
@@ -6029,17 +5917,14 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       { icon: 'bar-chart-2', title: 'Genel & Bölüm Sıralaması', desc: 'KPSS puanına göre P3, P93 ve P94 Türkiye geneli ile bölüm içi tahmini sıralama aralığını hesaplayabilirsin.' },
       { icon: 'arrow-left-right', title: 'Tayin, Becayiş & 3+1 Rehberi', desc: '4/B, 3+1 ve 4/A kadro türlerinde eş durumu, sağlık mazereti ve il dışı tayin şartlarını incelersin.' },
       { icon: 'check-square', title: 'Tercih Onay & Sınav Günü Kontrolü', desc: 'ÖSYM AİS tercih onayı öncesi kritik hataları ve sınav sabahı belgelerini adım adım kontrol edersin.' },
-      { icon: 'shield-alert', title: '30\'lu Tercih Risk & Denge Analizi', desc: 'Tercih listendeki kadroları Güvenli, Dengeli ve Sürpriz olarak ayırıp açıkta kalma riskini hesaplar.' },
       { icon: 'radio', title: 'İlan Güncelleme & Ek Süre Radarı', desc: 'İlanlardaki ek kontenjan, tarih uzatma ve nitelik düzeltme duyurularını tek yerden takip edersin.' },
       { icon: 'percent', title: 'Mülakat Puanı Etki Hesaplayıcı', desc: 'KPSS ve sözlü mülakat puanlarının kurum ağırlığına göre nihai yerleştirme puanını hesaplar.' },
       { icon: 'truck', title: 'Taşınma & Ulaşım Rehberi', desc: '81 il, ilçe ve mahalle bandına göre ilk ay yerleşim maliyetini hesaplar ve ulaşım/lojman notlarını tutar.' },
       { icon: 'user-check', title: 'Mülakat Kendini Tanıt Metni', desc: 'Profil bilgilerine göre 1 dakikalık mülakat giriş konuşmanı otomatik üretir ve sesli dinletir.' },
       { icon: 'search', title: 'Hızlı Sekme & Araç Arama', desc: 'Üstteki arama kutusuna anahtar kelime yazarak istediğin sekmeye tek tıkla geçiş yapabilirsin.' },
       { icon: 'calendar-heart', title: 'Memuriyet İzin & Rapor Hakları', desc: 'Yıllık izin, mazeret, doğum ve refakat izin sürelerini 4/B ve 4/A ayrımıyla özetler.' },
-      { icon: 'hard-drive-download', title: 'JSON Yedekleme (İçe / Dışa Aktar)', desc: 'Tüm tercih ve çalışma verilerini JSON dosyası olarak indirip başka bir cihazda geri yükleyebilirsin.' },
       { icon: 'target', title: 'Günlük Hedef & Soru Sayacı', desc: 'KPSS derslerine göre günlük çözdüğün soru sayısını kaydedip hedef yüzdesini izlersin.' },
       { icon: 'clock-4', title: 'Nöbet & Fazla Mesai Hesaplayıcı', desc: 'Aylık nöbet saatine ve birim tipine göre tahmini ek nöbet ücretini hesaplar.' },
-      { icon: 'user-round-check', title: 'Mülakat Kıyafet & Beden Dili', desc: 'Sözlü sınav günü giyim, hitap ve komisyon protokolü kurallarını özetler.' },
       { icon: 'crosshair', title: 'KPSS Net Hedef Simülatörü', desc: 'Hedef puana ulaşmak için Türkçe, Matematik, Tarih, Coğrafya ve Vatandaşlık net hedeflerini dağıtır.' },
       { icon: 'clock', title: 'Mesai & Vardiya Özeti', desc: 'Ofis, hastane, saha ve güvenlik kadrolarının çalışma saatlerini kıyaslar.' },
       { icon: 'file-signature', title: 'Resmî Evrak Dilekçe Taslakları', desc: 'Feragat, tayin ve mehil müddeti dilekçelerini tek tıkla kopyalamanı sağlar.' },
@@ -6093,11 +5978,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v40';
+    const APP_RELEASE_VERSION = '2026.12.10-v41';
     const APP_CHANGELOG_ITEMS = [
       {
         date: '10 Aralık 2026',
         items: [
+          'Mükerrer Sekme Temizliği: Çakışan Protokol, Risk ve alt menüdeki Yedek sekmeleri ile Rehber içindeki mükerrer 4/B tablosu kaldırılarak alt menü sadeleştirildi.',
           'Gerçek Canlı Ziyaretçi Sayacı: Üstteki ve ana ekrandaki sayaç artık sunucu üzerinden sitedeki gerçek anlık ziyaretçi sayısını (/api/presence) gösterir.',
           'Çoklu Puan Profili: Ana KPSS puanına ek olarak P3, P93, P94, YDS/YÖKDİL ve Alan/P48 puanlarını kaydedebilir, ilanların en uygun puanınla otomatik eşleşmesini görebilirsin.',
           'Akıllı 30\'lu Tercih Asistanı: "Uygunları Otomatik Doldur" ve yenilenen "Akıllı Sırala" butonlarıyla Yüksek Şans (tam uygun & mülakatsız) → Dengeli → Sürpriz sıralaması eklendi.',
@@ -7419,53 +7305,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // 12. TERCİH RİSK ANALİZİ, ÖN BAŞVURU SİMÜLATÖRÜ, İLAN GÜNCELLEME RADARI
     // =========================================================================
-    function renderRisk() {
-      const strip = document.getElementById('riskSummaryStrip');
-      const list = document.getElementById('riskDetailList');
-      if (!strip || !list) return;
-
-      const userScore = Number(state.profile.score || 0);
-      const sourceIds = state.prefIds.length
-        ? state.prefIds
-        : JOB_POSTINGS.flatMap(j => j.positions.map(p => p.id)).slice(0, 8);
-
-      let safe = 0, balanced = 0, surprise = 0;
-      const rows = sourceIds.map(id => {
-        const f = findPositionById(id);
-        if (!f) return null;
-        const min = Number(f.pos.minScore || 0);
-        let tier = 'Dengeli', badge = 'bg-amber-100 text-amber-800';
-        if (f.pos.scoreType === 'NONE' || userScore >= min + 6) {
-          tier = 'Güvenli'; badge = 'bg-emerald-100 text-emerald-800'; safe++;
-        } else if (userScore >= min) {
-          tier = 'Dengeli'; badge = 'bg-amber-100 text-amber-800'; balanced++;
-        } else {
-          tier = 'Sürpriz'; badge = 'bg-rose-100 text-rose-800'; surprise++;
-        }
-        return { f, tier, badge };
-      }).filter(Boolean);
-
-      const riskLabel = safe >= 2 ? 'Düşük Risk' : (safe + balanced >= 2 ? 'Orta Risk' : 'Yüksek Risk');
-      const riskColor = safe >= 2 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : (safe + balanced >= 2 ? 'text-amber-700 bg-amber-50 border-amber-200' : 'text-rose-700 bg-rose-50 border-rose-200');
-
-      strip.innerHTML = `
-        <div class="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/70"><div class="text-[11px] font-bold text-emerald-700">Güvenli Kadro</div><div class="text-xl font-extrabold text-zinc-900 mt-0.5">${safe}</div></div>
-        <div class="p-3.5 rounded-2xl border border-amber-200 bg-amber-50/70"><div class="text-[11px] font-bold text-amber-700">Dengeli Kadro</div><div class="text-xl font-extrabold text-zinc-900 mt-0.5">${balanced}</div></div>
-        <div class="p-3.5 rounded-2xl border border-rose-200 bg-rose-50/70"><div class="text-[11px] font-bold text-rose-700">Sürpriz Kadro</div><div class="text-xl font-extrabold text-zinc-900 mt-0.5">${surprise}</div></div>
-        <div class="p-3.5 rounded-2xl border ${riskColor}"><div class="text-[11px] font-bold">Açıkta Kalma Riski</div><div class="text-lg font-extrabold mt-0.5">${riskLabel}</div></div>
-      `;
-
-      list.innerHTML = `<div class="text-[11px] font-semibold text-zinc-500 mb-1">${state.prefIds.length ? '30\'lu Tercih Listen analiz edildi.' : 'Tercih listen boş olduğu için örnek açık kadrolar üzerinden simüle edildi.'}</div>` +
-        rows.map(({ f, tier, badge }) => `
-          <div class="p-3 rounded-2xl border border-zinc-200 bg-zinc-50/70 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="text-xs font-bold text-zinc-900">${f.job.institution} — ${f.pos.title}</div>
-              <div class="text-[11px] text-zinc-500">${f.job.city} · Baraj: ${f.pos.scoreType === 'NONE' ? 'KPSS Yok' : f.pos.scoreType + ' ' + f.pos.minScore}</div>
-            </div>
-            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${badge}">${tier}</span>
-          </div>`).join('');
-    }
-
     const DUYURU_UPDATES = [
       { type: 'tarih', date: '08.12.2026', title: 'Alanya Alaaddin Keykubat Üni. Başvuru Takvimi', desc: '23 kişilik 4/B sözleşmeli personel ilanı başvuruları 08–22 Aralık 2026 tarihleri arasında Kariyer Kapısı üzerinden alınıyor.', posId: 'alku_buro' },
       { type: 'kontenjan', date: '07.12.2026', title: 'İstanbul Üniversitesi-Cerrahpaşa 59 Kadro Detayı', desc: 'Lise ve ön lisans düzeyi dahil 59 sözleşmeli personel pozisyonunda son başvuru tarihi 22 Aralık 2026 olarak açıklandı.', posId: 'iuc_destek' },
@@ -7925,22 +7764,6 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // 16. PROTOKOL, HEDEF NET SİMÜLATÖRÜ, MESAİ ÖZETİ, DİLEKÇE TASLAKLARI
     // =========================================================================
-    function renderProtokol() {
-      const grid = document.getElementById('protokolGrid');
-      if (!grid) return;
-      const cards = [
-        { title: 'Kıyafet Seçimi (Erkek / Kadın)', badge: 'Resmî & Sade', desc: 'Koyu lacivert/antrasit takım elbise, ütülü açık renk gömlek veya bluz, sade ayakkabı tercih edin. Aşırı parfüm, spor ayakkabı ve dikkat dağıtıcı aksesuarlardan kaçının.' },
-        { title: 'Odaya Giriş & Hitap Protokolü', badge: 'İlk 15 Saniye', desc: 'Kapıyı hafifçe çalıp "Günaydın / Merhaba" diyerek izinle oturun. Komisyon başkanına ve üyelere göz teması kurarak "Sayın Başkanım / Sayın Üyeler" şeklinde hitap edin.' },
-        { title: 'Beden Dili & Ses Tonu', badge: 'Özgüvenli Duruş', desc: 'Dik oturun, elleri masada veya dizde sakin tutun; bacak bacak üstüne atmayın. Bilmediğiniz bir soruda tahmin yürütmek yerine "Bu konuyu detaylı incelemedim" demek daha doğrudur.' },
-        { title: 'Çıkış & Kapanış', badge: 'Son İzlenim', desc: 'Sorular bittiğinde sandalyeyi sessizce düzeltip "Teşekkür ederim, iyi çalışmalar dilerim" diyerek odadan çıkın.' }
-      ];
-      grid.innerHTML = cards.map(c => `
-        <div class="p-4 rounded-2xl border border-zinc-200 bg-zinc-50/70 space-y-1.5">
-          <div class="flex items-center justify-between gap-2"><strong class="text-xs text-zinc-900">${c.title}</strong><span class="px-2 py-0.5 rounded-md bg-violet-100 text-violet-800 text-[10px] font-bold">${c.badge}</span></div>
-          <p class="text-[11px] text-zinc-600 leading-relaxed">${c.desc}</p>
-        </div>`).join('');
-    }
-
     function renderHedefNet() {
       const grid = document.getElementById('hedefNetGrid');
       const inp = document.getElementById('targetScoreInput');
