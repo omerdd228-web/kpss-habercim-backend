@@ -6681,11 +6681,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.11-v62';
+    const APP_RELEASE_VERSION = '2026.12.11-v63';
     const APP_CHANGELOG_ITEMS = [
       {
         date: '11 Aralık 2026',
         items: [
+          'Canlı İlan Akıllı Bölüm & Şart Ayrıştırıcısı (v63): Resmî Gazete, ÖSYM, Kariyer Kapısı ve ilan.gov.tr’den anlık çekilen ilanların başlık/metinlerinden bölüm, puan türü, yaş, cinsiyet ve sertifika şartları otomatik ayrıştırılır.',
           'Kapsamlı Uygunluk & Bölüm Denetimi (v62): ALKÜ Biyomedikal Tekniker bölüm hatası, özel güvenlik/SGK/SRC sertifika uyarıları, karma 4001/4421 ilanlarda teyit uyarısı, şehir eşleştirme ve dinamik güncel tarih düzeltildi.',
           'Bölüm Eşleştirme Hatası Düzeltildi: Tarım ve Orman Bakanlığı (DKMP) Mühendis/Veteriner/Tekniker/Orman Muhafaza ve Kültür Restoratör gibi bölüm şartlı ilanlardaki hatalı "tüm bölümler" eşleşmesi kaldırılarak yalnızca ilgili mezuniyetlere uygunluk verecek şekilde güncellendi.',
           'Anlık ve Kararlı Canlı Ziyaretçi Sayacı: Sekme kapanışında anında bildirim (sendBeacon), 25 sn sunucu zaman aşımı ve yerel önbellek çakışmasının kaldırılmasıyla 2’den 1’e düşme gecikmesi giderildi.',

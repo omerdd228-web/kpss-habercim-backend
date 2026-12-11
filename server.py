@@ -177,17 +177,17 @@ def scrape_resmi_gazete() -> List[dict]:
                 "positions": [{
                     "id": f"{uid}-pos",
                     "title": txt[:60],
-                    "quota": 1,
-                    "edu": "lisans",
-                    "depts": ["all"],
+                    "quota": _extract_meta_from_text(txt)["quota"],
+                    "edu": _extract_meta_from_text(txt)["edu"],
+                    "depts": _extract_meta_from_text(txt)["depts"],
                     "deptText": "Resmî Gazete ilan metnindeki mezuniyet şartları geçerlidir.",
-                    "code": "4001",
-                    "scoreType": "P3",
-                    "minScore": 60,
-                    "maxAge": 35,
-                    "gender": None,
+                    "code": _extract_meta_from_text(txt)["code"],
+                    "scoreType": _extract_meta_from_text(txt)["scoreType"],
+                    "minScore": _extract_meta_from_text(txt)["minScore"],
+                    "maxAge": _extract_meta_from_text(txt)["maxAge"] or 35,
+                    "gender": _extract_meta_from_text(txt)["gender"],
                     "license": None,
-                    "requiredCerts": [],
+                    "requiredCerts": _extract_meta_from_text(txt)["requiredCerts"],
                     "specialText": txt
                 }]
             })
@@ -401,18 +401,107 @@ def _extract_meta_from_text(txt: str) -> dict:
         except Exception:
             pass
     no_kpss = ("şartsız" in low or "kpss'siz" in low or "kpsssiz" in low)
-    if "ön lisans" in low or "önlisans" in low or "p93" in low:
-        edu, score_type, min_score = "onlisans", "P93", 60
-    elif "lise" in low or "ortaöğretim" in low or "p94" in low:
-        edu, score_type, min_score = "lise", "P94", 55
+    if "ön lisans" in low or "önlisans" in low or "p93" in low or "tekniker" in low or "orman muhafaza" in low:
+        edu, score_type, min_score = "onlisans", ("NONE" if no_kpss else "P93"), (0 if no_kpss else 60)
+    elif "lise" in low or "ortaöğretim" in low or "p94" in low or "teknisyen" in low:
+        edu, score_type, min_score = "lise", ("NONE" if no_kpss else "P94"), (0 if no_kpss else 55)
     else:
         edu, score_type, min_score = "lisans", ("NONE" if no_kpss else "P3"), (0 if no_kpss else 60)
+
+    depts = []
+    dept_map = [
+        ("makine mühendis", "makine_muh"),
+        ("bilgisayar mühendis", "bilgisayar_muh"),
+        ("yazılım mühendis", "yazilim_muh"),
+        ("elektrik-elektronik", "elektrik_muh"),
+        ("elektrik mühendis", "elektrik_muh"),
+        ("inşaat mühendis", "insaat_muh"),
+        ("harita mühendis", "harita_muh"),
+        ("endüstri mühendis", "endustri_muh"),
+        ("kimya mühendis", "kimya_muh"),
+        ("çevre mühendis", "cevre_muh"),
+        ("gıda mühendis", "gida_muh"),
+        ("ziraat mühendis", "ziraat_muh"),
+        ("orman mühendis", "orman_muh"),
+        ("orman endüstri", "orman_endustri_muh"),
+        ("su ürünleri", "su_urunleri_muh"),
+        ("maden mühendis", "maden_muh"),
+        ("jeoloji mühendis", "jeoloji_muh"),
+        ("mimar", "mimarlik"),
+        ("avukat", "hukuk"),
+        ("hukuk", "hukuk"),
+        ("veteriner", "veterinerlik"),
+        ("biyolog", "biyoloji"),
+        ("hemşire", "hemsirelik"),
+        ("ebelik", "ebelik"),
+        (" ebe ", "ebelik"),
+        ("psikolog", "psikoloji"),
+        ("diyetisyen", "diyetisyenlik"),
+        ("eczacı", "eczacilik"),
+        ("diş hekimi", "dis_hekimligi"),
+        ("sosyal çalışmacı", "sosyal_hizmet"),
+        ("sosyal hizmet", "sosyal_hizmet"),
+        ("mütercim", "mutercim"),
+        ("kütüphaneci", "bilgi_belge"),
+        ("orman muhafaza", "ormancilik_onlisans"),
+        ("restoratör", "mimari_restorasyon"),
+        ("restorasyon", "mimari_restorasyon"),
+        ("paramedik", "saglik_tek"),
+        ("tıbbi sekreter", "tibbi_sekreterlik"),
+        ("radyoloji", "radyoloji"),
+        ("anestezi", "anestezi"),
+        ("diyaliz", "diyaliz"),
+    ]
+    for kw, dk in dept_map:
+        if kw in low and dk not in depts:
+            depts.append(dk)
+
+    if not depts:
+        if "mühendis" in low:
+            depts = ["makine_muh", "bilgisayar_muh", "yazilim_muh", "elektrik_muh", "insaat_muh", "harita_muh", "endustri_muh", "kimya_muh", "cevre_muh", "gida_muh", "ziraat_muh", "orman_muh", "maden_muh", "jeoloji_muh"]
+            edu, score_type = "lisans", ("NONE" if no_kpss else "P3")
+        elif "tabip" in low or "doktor" in low or "hekim" in low:
+            depts = ["tip"]
+            edu, score_type = "lisans", ("NONE" if no_kpss else "P3")
+        elif "müfettiş" in low or "uzman yardımc" in low or "iibf" in low or "sbf" in low or "4421" in low or "4431" in low:
+            depts = ["isletme", "iktisat", "ekonomi", "maliye", "kamu_yonetimi", "siyaset_bilimi", "uluslararasi_iliskiler", "ceko", "hukuk"]
+            edu, score_type = "lisans", ("NONE" if no_kpss else "P3")
+        elif "tekniker" in low:
+            depts = ["bilgisayar_prog", "bilisim_guvenligi", "ag_isletmenligi", "makine_tekniker", "elektrik_tekniker", "insaat_tekniker", "harita_kadastro", "iklimlendirme", "otomotiv", "mekatronik_onlisans", "biyomedikal_onlisans"]
+            edu, score_type = "onlisans", ("NONE" if no_kpss else "P93")
+        elif "teknisyen" in low:
+            depts = ["makine_lise", "elektrik_lise", "bilisim_lise", "insaat_lise", "metal_lise", "motor_lise", "tesisat_lise", "kimya_lise", "harita_lise"]
+            edu, score_type = "lise", ("NONE" if no_kpss else "P94")
+
+    if not depts:
+        depts = ["all"]
+
+    gender = "K" if "kadın" in low and "erkek" not in low else ("E" if "erkek" in low and "kadın" not in low else None)
+    age_m = re.search(r"(3[0-5]|2[5-9])\s*yaş", low)
+    max_age = int(age_m.group(1)) if age_m else None
+    certs = []
+    if "güvenlik" in low:
+        certs.append("security")
+    if "vardiya" in low:
+        certs.append("7300")
+    if "6225" in low or "bilgisayar sertifika" in low:
+        certs.append("6225")
+
+    code = "4001" if edu == "lisans" else ("3001" if edu == "onlisans" else "2001")
+    if depts != ["all"]:
+        code = "Bölüm Şartlı"
+
     return {
         "city": city,
         "quota": quota,
         "edu": edu,
         "scoreType": score_type,
         "minScore": min_score,
+        "depts": depts,
+        "code": code,
+        "gender": gender,
+        "maxAge": max_age,
+        "requiredCerts": certs,
         "interview": ("mülakat" in low or "sözlü" in low),
         "ekpss": ("ekpss" in low),
     }
