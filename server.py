@@ -75,8 +75,8 @@ BASELINE_POSTINGS = [
                 "title": "Büro Personeli",
                 "quota": 6,
                 "edu": "lisans",
-                "depts": ["all"],
-                "deptText": "İİBF / SBF / İlgili lisans programları.",
+                "depts": ["isletme", "iktisat", "ekonomi", "maliye", "kamu_yonetimi", "siyaset_bilimi", "uluslararasi_iliskiler", "ceko"],
+                "deptText": "İİBF / SBF (İşletme, İktisat, Maliye, Kamu Yönetimi, ÇEKO, Uluslararası İlişkiler).",
                 "code": "4421 / 4431",
                 "scoreType": "P3",
                 "minScore": 60,
@@ -1176,11 +1176,22 @@ def check_and_notify_push() -> int:
             except Exception:
                 p_score = 0.0
             extra_scores = prof.get("extraScores") or {}
+            p_gender = (prof.get("gender") or "").upper()
+            try:
+                p_age = int(prof.get("age") or 0)
+            except Exception:
+                p_age = 0
             for pos in (posting.get("positions") or []):
                 if (pos.get("edu") or "").lower() != p_edu:
                     continue
                 depts = [d.lower() for d in (pos.get("depts") or [])]
                 if depts and "all" not in depts and "any" not in depts and p_dept not in depts:
+                    continue
+                pos_gender = (pos.get("gender") or "").upper()
+                if pos_gender in ("E", "K") and p_gender in ("E", "K") and p_gender != pos_gender:
+                    continue
+                pos_max_age = pos.get("maxAge")
+                if pos_max_age and p_age > 0 and p_age > int(pos_max_age):
                     continue
                 stype = (pos.get("scoreType") or "P3").upper()
                 min_sc = float(pos.get("minScore") or 0)

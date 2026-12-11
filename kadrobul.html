@@ -3427,7 +3427,14 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // 1. GROUNDED DATA (With Correction & Extension Notice Badges)
     // =========================================================================
-    const TODAY_STR = '2026-12-08';
+    const TODAY_STR = (() => {
+      try {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
+      } catch (e) {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+    })();
 
     const DEPT_GROUPS = [
       {
@@ -3728,7 +3735,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         positions: [
           {
             id: 'icisleri_buro', title: 'Büro Personeli', quota: 621, edu: 'lisans',
-            depts: ['all'], deptText: 'İlgili lisans programlarından mezun olmak.', code: '4001 / 4421 / 4431',
+            depts: ['all'], deptText: '4001 (Herhangi bir lisans) ve 4421 / 4431 (İİBF, SBF, İşletme, İktisat, Maliye, Kamu Yönetimi vb.) mezunları — ilandan kadro dağılımını kontrol et.', code: '4001 / 4421 / 4431',
             scoreType: 'P3', minScore: 60, maxAge: 35, gender: null, license: null, requiredCerts: [],
             specialText: 'Merkez ve taşra (valilik/ilçe) birimlerinde 621 Büro Personeli alımı.'
           },
@@ -3829,13 +3836,13 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
           {
             id: 'tarim_dkmp_guvenlik', title: 'Koruma ve Güvenlik Görevlisi (Taşra)', quota: 36, edu: 'onlisans',
             depts: ['all'], deptText: 'Özel güvenlik kimlik kartına (en az 6 ay geçerli) sahip olmak.', code: 'Güvenlik',
-            scoreType: 'P93', minScore: 70, maxAge: null, gender: 'E', license: null, requiredCerts: [],
+            scoreType: 'P93', minScore: 70, maxAge: null, gender: 'E', license: null, requiredCerts: ['security', '7300'],
             specialText: 'Erkek adaylar; en az 160 cm boy, vardiyalı çalışmaya uygunluk (Lise kadroları için P94 ≥ 50).'
           },
           {
             id: 'tarim_dkmp_destek', title: 'Destek Personeli (Şoför, Temizlik, Aşçı)', quota: 166, edu: 'lise',
             depts: ['any'], deptText: 'Ortaöğretim (Lise) mezunu olmak (Şoför için B/D ehliyet + SRC; temizlik için 140 gün SGK).', code: '2001',
-            scoreType: 'P94', minScore: 50, maxAge: null, gender: null, license: null, requiredCerts: [],
+            scoreType: 'P94', minScore: 50, maxAge: null, gender: null, license: null, requiredCerts: ['special_cond'],
             specialText: 'Merkez (16) + Taşra (150) toplam 166 kadro; 2026 KPSS P94 en az 50 puan, mülakatsız.'
           },
           {
@@ -3961,7 +3968,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
             title: 'Tekniker (Biyomedikal)',
             quota: 1,
             edu: 'onlisans',
-            depts: ['saglik_tek'],
+            depts: ['biyomedikal_onlisans'],
             deptText: 'Biyomedikal Cihaz Teknolojisi veya Biyomedikal Bilimler ön lisans mezunu olmak.',
             code: '3000',
             scoreType: 'P93',
@@ -4354,9 +4361,25 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       if (!eduOk) hasFail = true;
       checks.push({ label: 'Öğrenim Düzeyi', requirement: EDU_LABELS[pos.edu] + ' mezunu olmak', userVal: EDU_LABELS[prof.edu], status: eduOk ? 'ok' : 'fail' });
 
-      const deptOk = !Array.isArray(pos.depts) || pos.depts.length === 0 || pos.depts.includes('any') || pos.depts.includes('all') || pos.depts.includes(prof.dept);
+      const isWildcardDept = !Array.isArray(pos.depts) || pos.depts.length === 0 || pos.depts.includes('any') || pos.depts.includes('all');
+      const deptOk = isWildcardDept || pos.depts.includes(prof.dept);
+      const dTxtLow = (pos.deptText || '').toLowerCase();
+      const isAmbiguousWildcard = isWildcardDept && (
+        dTxtLow.includes('ilan metnindeki') ||
+        dTxtLow.includes('kılavuz ve başvuru') ||
+        dTxtLow.includes('ilan detayındaki') ||
+        dTxtLow.includes('ilgili ') ||
+        dTxtLow.includes('4421') ||
+        dTxtLow.includes('4431')
+      );
       if (!deptOk) hasFail = true;
-      checks.push({ label: 'Bölüm / Nitelik (' + pos.code + ')', requirement: pos.deptText, userVal: DEPT_LABELS[prof.dept] || prof.dept, status: deptOk ? 'ok' : 'fail' });
+      else if (isAmbiguousWildcard) hasWarn = true;
+      checks.push({
+        label: 'Bölüm / Nitelik (' + pos.code + ')',
+        requirement: pos.deptText,
+        userVal: DEPT_LABELS[prof.dept] || prof.dept,
+        status: !deptOk ? 'fail' : (isAmbiguousWildcard ? 'warn' : 'ok')
+      });
 
       const exScores = prof.extraScores || {};
       const getBestScore = (targetType) => {
@@ -4433,7 +4456,19 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         checks.push({ label: 'Çalışma Düzeni (7300)', requirement: 'Vardiya / nöbet sistemi uygulanmaktadır', userVal: 'İlandan teyit et', status: 'warn' });
       }
 
-      const cityMatch = prof.city === 'ALL' || (prof.city.startsWith('İstanbul') ? job.city === 'İstanbul' : prof.city === job.city);
+      if (pos.requiredCerts.includes('security')) {
+        hasWarn = true;
+        checks.push({ label: 'Özel Güvenlik Kimlik Kartı', requirement: 'Geçerli Özel Güvenlik Görevlisi Kimlik Kartı (silahlı/silahsız)', userVal: 'İlandan teyit et', status: 'warn' });
+      }
+
+      if (pos.requiredCerts.includes('special_cond')) {
+        hasWarn = true;
+        checks.push({ label: 'Alt Kadro Özel Şartı', requirement: pos.deptText || 'Alt unvana göre ehliyet/SRC/SGK şartı değişebilir', userVal: 'İlandan teyit et', status: 'warn' });
+      }
+
+      const jobCity = (job.city || '').trim();
+      const profCityNorm = prof.city && prof.city.startsWith('İstanbul') ? 'İstanbul' : (prof.city || '');
+      const cityMatch = prof.city === 'ALL' || jobCity === 'Türkiye Geneli' || jobCity === profCityNorm || (profCityNorm && jobCity.includes(profCityNorm));
       let overall = 'eligible';
       if (hasFail) overall = 'unsuitable';
       else if (hasWarn) overall = 'check';
@@ -6646,11 +6681,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.11-v61';
+    const APP_RELEASE_VERSION = '2026.12.11-v62';
     const APP_CHANGELOG_ITEMS = [
       {
         date: '11 Aralık 2026',
         items: [
+          'Kapsamlı Uygunluk & Bölüm Denetimi (v62): ALKÜ Biyomedikal Tekniker bölüm hatası, özel güvenlik/SGK/SRC sertifika uyarıları, karma 4001/4421 ilanlarda teyit uyarısı, şehir eşleştirme ve dinamik güncel tarih düzeltildi.',
           'Bölüm Eşleştirme Hatası Düzeltildi: Tarım ve Orman Bakanlığı (DKMP) Mühendis/Veteriner/Tekniker/Orman Muhafaza ve Kültür Restoratör gibi bölüm şartlı ilanlardaki hatalı "tüm bölümler" eşleşmesi kaldırılarak yalnızca ilgili mezuniyetlere uygunluk verecek şekilde güncellendi.',
           'Anlık ve Kararlı Canlı Ziyaretçi Sayacı: Sekme kapanışında anında bildirim (sendBeacon), 25 sn sunucu zaman aşımı ve yerel önbellek çakışmasının kaldırılmasıyla 2’den 1’e düşme gecikmesi giderildi.',
           'Tüm Sekmelerde Tahmini Bilgi Uyarısı: Uygulamadaki tüm hesaplama, sıralama ve veri ekranlarının üstüne tahmini / bilgilendirme amaçlı olduklarını belirten görünür uyarı bandı eklendi.',
