@@ -6463,7 +6463,9 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
           data.postings.forEach(p => {
             const url = (p.officialUrl || '').trim();
             const ttl = (p.title || '').toLowerCase();
+            const instLow = (p.institution || '').toLowerCase();
             if (!url || url.endsWith('/#') || url === '#') return;
+            if (/(atık|ihale|artırma|satış|özelleştirme|yönetmeliğ|tebliğ|genelge|tarife|mahkeme ilan|tebligat|iflas|konkordato|imar plan|kamulaştırma|hizmet alım|mal alım|yapım işi|danışmanlık hizmeti)/i.test(ttl + ' ' + instLow)) return;
             if (p.institution && p.title && p.title.toLowerCase().startsWith(p.institution.slice(0, 25).toLowerCase())) {
               const parts = p.title.split(' - ');
               p.title = parts.length > 1 ? `Kaynak: ${parts[parts.length - 1].trim()}` : (p.contractType || 'Kamu Alım Duyurusu');
@@ -6681,11 +6683,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.11-v64';
+    const APP_RELEASE_VERSION = '2026.12.11-v65';
     const APP_CHANGELOG_ITEMS = [
       {
         date: '11 Aralık 2026',
         items: [
+          'Tüm Kaynaklarda Alakasız İlan Filtresi (v65): İhale, atık alımı, yönetmelik, tebliğ, satış ve mahkeme duyuruları Resmî Gazete, Kariyer Kapısı, ÖSYM, ilan.gov.tr ve ön yüz birleştirme katmanının tamamında engellendi.',
           'Resmî Gazete Alakasız İlan Filtresi (v64): Atık alım hizmeti, ihale, yönetmelik ve tebliğ gibi personel alımı dışındaki duyuruların canlı ilan listesine girmesi engellendi.',
           'Canlı İlan Akıllı Bölüm & Şart Ayrıştırıcısı (v63): Resmî Gazete, ÖSYM, Kariyer Kapısı ve ilan.gov.tr’den anlık çekilen ilanların başlık/metinlerinden bölüm, puan türü, yaş, cinsiyet ve sertifika şartları otomatik ayrıştırılır.',
           'Kapsamlı Uygunluk & Bölüm Denetimi (v62): ALKÜ Biyomedikal Tekniker bölüm hatası, özel güvenlik/SGK/SRC sertifika uyarıları, karma 4001/4421 ilanlarda teyit uyarısı, şehir eşleştirme ve dinamik güncel tarih düzeltildi.',

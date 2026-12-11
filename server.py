@@ -271,6 +271,8 @@ def scrape_osym_kpss() -> List[dict]:
                 is_non_apply = any(k in low for k in ["sonuçları", "sıralama", "cevap", "kitapçığ", "giriş belge", "açıklandı"])
                 if not is_active_apply or is_non_apply:
                     continue
+                if any(r in low for r in ["atık", "ihale", "yönetmeliğ", "tebliğ", "mahkeme"]):
+                    continue
                 full_url = urllib.parse.urljoin("https://www.osym.gov.tr/", href)
                 if full_url.rstrip("/") == "https://www.osym.gov.tr" or full_url in seen_links:
                     continue
@@ -548,7 +550,7 @@ def scrape_kariyer_kapisi() -> List[dict]:
                 if len(txt) < 12:
                     continue
                 low = txt.lower()
-                if "ilandetay" not in href.lower() and not any(k in low for k in ["personel", "memur", "sözleşmeli", "alım", "uzman"]):
+                if not _is_valid_recruitment_announcement(txt):
                     continue
                 full_url = urllib.parse.urljoin(base_url, href)
                 if full_url in seen_links:
@@ -606,7 +608,7 @@ def scrape_kariyer_kapisi() -> List[dict]:
                 if not raw_title or not link:
                     continue
                 clean_title = raw_title.split(" - ")[0].strip()
-                if link in seen_links:
+                if not _is_valid_recruitment_announcement(clean_title) or link in seen_links:
                     continue
                 seen_links.add(link)
                 meta = _extract_meta_from_text(clean_title)
@@ -667,7 +669,7 @@ def scrape_ilan_gov_tr() -> List[dict]:
                 for ad in ads[:8]:
                     ad_id = ad.get("id") or ad.get("adId")
                     title = " ".join(str(ad.get("title") or ad.get("adTitle") or "").split())
-                    if not title:
+                    if not title or not _is_valid_recruitment_announcement(title):
                         continue
                     url_slug = ad.get("urlStr") or f"ilan-{ad_id}"
                     full_url = f"https://www.ilan.gov.tr/ilan/{ad_id}/kamu-akademik-personel-{url_slug}" if ad_id else "https://www.ilan.gov.tr/ilan/kategori/9/kamu-akademik-personel"
@@ -748,15 +750,15 @@ def scrape_ilan_gov_tr() -> List[dict]:
                         "title": "Kamu / Sözleşmeli Personel Alımı",
                         "quota": meta["quota"],
                         "edu": meta["edu"],
-                        "depts": ["all"],
+                        "depts": meta["depts"],
                         "deptText": "ilan.gov.tr ilan metnindeki mezuniyet şartları geçerlidir.",
-                        "code": "4001",
+                        "code": meta["code"],
                         "scoreType": meta["scoreType"],
                         "minScore": meta["minScore"],
-                        "maxAge": 35,
-                        "gender": None,
+                        "maxAge": meta["maxAge"] or 35,
+                        "gender": meta["gender"],
                         "license": None,
-                        "requiredCerts": [],
+                        "requiredCerts": meta["requiredCerts"],
                         "specialText": clean_title
                     }]
                 })
