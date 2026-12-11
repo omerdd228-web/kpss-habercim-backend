@@ -35,6 +35,7 @@ BASELINE_POSTINGS = [
         "contractType": "4/B Sözleşmeli",
         "startDate": "2026-12-07",
         "endDate": "2026-12-11",
+        "endTime": "16:00",
         "interview": True,
         "notice": "Aktif Başvuru",
         "noticeNote": "Son başvuru 11 Aralık 2026 saat 16.00 (e-Devlet).",
@@ -830,8 +831,29 @@ def get_postings(force: bool = False):
         ])
         _annotate_posting_changes(CACHE["postings"])
         CACHE["ts"] = now
-    today_tr = _today_tr_iso()
-    active_postings = [p for p in CACHE["postings"] if not p.get("endDate") or p.get("endDate") >= today_tr]
+    now_tr_dt = datetime.utcnow() + timedelta(hours=3)
+    today_tr = now_tr_dt.strftime("%Y-%m-%d")
+    now_hm = now_tr_dt.strftime("%H:%M")
+
+    def _is_expired(p_item: dict) -> bool:
+        ed = (p_item.get("endDate") or "").strip()
+        if not ed:
+            return False
+        if ed < today_tr:
+            return True
+        if ed > today_tr:
+            return False
+        et = (p_item.get("endTime") or "").strip()
+        if not et:
+            note_txt = f"{p_item.get('noticeNote') or ''} {p_item.get('title') or ''}".lower()
+            tm = re.search(r"saat\s*(\d{1,2})[:.](\d{2})", note_txt)
+            if tm:
+                et = f"{int(tm.group(1)):02d}:{int(tm.group(2)):02d}"
+        if et and now_hm > et:
+            return True
+        return False
+
+    active_postings = [p for p in CACHE["postings"] if not _is_expired(p)]
     return {"postings": active_postings, "source": "live_scraper", "count": len(active_postings)}
 
 
