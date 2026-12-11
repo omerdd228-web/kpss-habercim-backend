@@ -131,6 +131,30 @@ TURKEY_CITIES = [
 
 
 
+def _is_valid_recruitment_announcement(txt: str) -> bool:
+    low = re.sub(r"\s+", " ", (txt or "").lower()).strip()
+    if len(low) < 12:
+        return False
+    reject_terms = [
+        "atık", "ihale", "artırma", "satış", "özelleştirme", "yönetmeliğ",
+        "tebliğ", "genelge", "tarife", "mahkeme ilan", "tebligat", "iflas",
+        "konkordato", "imar plan", "kamulaştırma", "gümrük", "kadro ihdas",
+        "kadro ve pozisyonların", "atama karar", "hizmet alım", "mal alım",
+        "yapım işi", "danışmanlık hizmeti"
+    ]
+    if any(r in low for r in reject_terms):
+        return False
+    accept_terms = [
+        "personel alım", "memur alım", "sözleşmeli personel", "işçi alım",
+        "kamu personeli", "uzman yardımc", "müfettiş yardımc", "denetmen yardımc",
+        "zabıt katib", "infaz ve koruma", "mübaşir", "4/b", "kpss", "ekpss",
+        "giriş sınavı", "sınav ilanı", "sınav duyuru", "öğretim eleman",
+        "araştırma görevli", "öğretim görevli", "mühendis alım", "hemşire alım",
+        "sözleşmeli alım", "personel istihdam"
+    ]
+    return any(a in low for a in accept_terms)
+
+
 def scrape_resmi_gazete() -> List[dict]:
     url = "https://www.resmigazete.gov.tr/"
     headers = {"User-Agent": "Mozilla/5.0 (compatible; KPSSHabercimBot/3.0)"}
@@ -145,11 +169,9 @@ def scrape_resmi_gazete() -> List[dict]:
         seen_links = set()
 
         for a in soup.find_all("a", href=True):
-            txt = " ".join(a.get_text(" ", strip=True).split())
+            txt = re.sub(r"^[\s\-–—]+", "", " ".join(a.get_text(" ", strip=True).split()))
             low = txt.lower()
-            if len(txt) < 12:
-                continue
-            if not any(k in low for k in ["personel", "memur", "sözleşmeli", "alım", "kadro", "öğretim", "uzman"]):
+            if not _is_valid_recruitment_announcement(txt):
                 continue
             href = a["href"].strip()
             if not href or href == "#" or href.startswith("#"):
