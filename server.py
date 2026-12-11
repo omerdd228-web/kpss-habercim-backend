@@ -1017,20 +1017,29 @@ def _annotate_posting_changes(postings: List[dict]) -> None:
         prev = POSTING_HISTORY.get(p_key)
         if prev:
             note = None
+            diffs = []
             if cur_end and prev.get("endDate") and cur_end != prev.get("endDate"):
                 note = f"Son gün güncellendi ({prev['endDate']} → {cur_end})"
-            elif cur_quota > 0 and prev.get("quota", 0) > 0 and cur_quota != prev.get("quota"):
-                note = f"Kontenjan güncellendi ({prev['quota']} → {cur_quota})"
-            elif cur_title and prev.get("title") and cur_title != prev.get("title"):
-                note = "İlan metni/başlığı güncellendi"
+                diffs.append({"field": "Son Başvuru Tarihi", "old": prev["endDate"], "new": cur_end})
+            if cur_quota > 0 and prev.get("quota", 0) > 0 and cur_quota != prev.get("quota"):
+                if not note:
+                    note = f"Kontenjan güncellendi ({prev['quota']} → {cur_quota})"
+                diffs.append({"field": "Toplam Kontenjan", "old": str(prev["quota"]), "new": str(cur_quota)})
+            if cur_title and prev.get("title") and cur_title != prev.get("title"):
+                if not note:
+                    note = "İlan metni/başlığı güncellendi"
+                diffs.append({"field": "İlan Başlığı", "old": prev["title"], "new": cur_title})
             if note:
                 p["changeNote"] = note
+                p["changeDiffs"] = diffs
                 p["changedAt"] = datetime.utcnow().strftime("%Y-%m-%d %H:%M")
                 prev["lastChangeNote"] = note
+                prev["changeDiffs"] = diffs
                 prev["changedAt"] = p["changedAt"]
                 history_changed = True
             elif prev.get("lastChangeNote"):
                 p["changeNote"] = prev["lastChangeNote"]
+                p["changeDiffs"] = prev.get("changeDiffs", [])
                 p["changedAt"] = prev.get("changedAt", "")
             if prev.get("endDate") != cur_end or prev.get("quota") != cur_quota or prev.get("title") != cur_title:
                 prev["endDate"] = cur_end
