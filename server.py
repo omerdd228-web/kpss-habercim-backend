@@ -732,14 +732,18 @@ def refresh_postings():
 def heartbeat(payload: HeartbeatPayload):
     global TOTAL_VISITS
     now = time.time()
-    if payload.session_id not in ACTIVE_SESSIONS:
-        TOTAL_VISITS += 1
-    ACTIVE_SESSIONS[payload.session_id] = now
-    expired = [k for k, ts in ACTIVE_SESSIONS.items() if now - ts > 30]
+    sid = re.sub(r"[^a-zA-Z0-9_-]", "", (payload.session_id or "").strip())[:64]
+    if sid:
+        if sid not in ACTIVE_SESSIONS:
+            TOTAL_VISITS += 1
+        ACTIVE_SESSIONS[sid] = now
+        ACTIVE_VISITORS[sid] = now
+    expired = [k for k, ts in ACTIVE_SESSIONS.items() if now - ts > 25.0]
     for k in expired:
         del ACTIVE_SESSIONS[k]
+    count = _cleanup_active_visitors(now)
     return {
-        "online_users": len(ACTIVE_SESSIONS),
+        "online_users": max(1, count),
         "total_visits": TOTAL_VISITS,
     }
 
@@ -1455,7 +1459,7 @@ async def start_push_background_watcher():
     asyncio.create_task(_push_loop())
 
 # =============================================================================
-# GERÇEK CANLI ZİYARETÇİ SAYACI (/api/presence - 60 sn aktif pencere)
+# GERÇEK CANLI ZİYARETÇİ SAYACI (/api/presence - 25 sn aktif pencere + anlık ayrılma)
 # =============================================================================
 ACTIVE_VISITORS: Dict[str, float] = {}
 
@@ -1465,7 +1469,7 @@ class PresencePingPayload(BaseModel):
 
 
 def _cleanup_active_visitors(now_ts: float) -> int:
-    stale = [k for k, ts in ACTIVE_VISITORS.items() if now_ts - ts > 60.0]
+    stale = [k for k, ts in ACTIVE_VISITORS.items() if now_ts - ts > 25.0]
     for k in stale:
         ACTIVE_VISITORS.pop(k, None)
     return len(ACTIVE_VISITORS)
@@ -1479,6 +1483,17 @@ def ping_presence(payload: PresencePingPayload):
         ACTIVE_VISITORS[sid] = now_ts
     count = _cleanup_active_visitors(now_ts)
     return {"active_users": max(1, count)}
+
+
+@app.post("/api/presence/leave")
+def leave_presence(payload: PresencePingPayload):
+    now_ts = time.time()
+    sid = re.sub(r"[^a-zA-Z0-9_-]", "", (payload.session_id or "").strip())[:64]
+    if sid:
+        ACTIVE_VISITORS.pop(sid, None)
+        ACTIVE_SESSIONS.pop(sid, None)
+    count = _cleanup_active_visitors(now_ts)
+    return {"active_users": max(0, count)}
 
 
 @app.get("/api/presence")

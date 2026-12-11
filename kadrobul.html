@@ -4228,18 +4228,25 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     })();
 
     let lastServerPresenceTs = 0;
+    let presenceLeaveSent = false;
+    function getPresenceApiBase() {
+      if (typeof getPushApiBase === 'function') return getPushApiBase();
+      return (typeof location !== 'undefined' && location.hostname && location.hostname.includes('onrender.com'))
+        ? location.origin
+        : 'https://kpss-habercim-backend.onrender.com';
+    }
+
     async function syncServerPresence(force = false) {
       if (typeof location !== 'undefined' && location.protocol === 'file:') return;
       const now = Date.now();
-      if (!force && now - lastServerPresenceTs < 15000) return;
+      if (!force && now - lastServerPresenceTs < 8000) return;
       lastServerPresenceTs = now;
+      presenceLeaveSent = false;
       try {
-        const base = (typeof getPushApiBase === 'function')
-          ? getPushApiBase()
-          : ((location.hostname && location.hostname.includes('onrender.com')) ? location.origin : 'https://kpss-habercim-backend.onrender.com');
-        const res = await fetch(base + '/api/presence', {
+        const res = await fetch(getPresenceApiBase() + '/api/presence', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          cache: 'no-store',
           body: JSON.stringify({ session_id: TAB_ID })
         });
         if (!res.ok) return;
@@ -4251,8 +4258,30 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       } catch (e) {}
     }
 
+    function sendPresenceLeave() {
+      if (presenceLeaveSent) return;
+      if (typeof location !== 'undefined' && location.protocol === 'file:') return;
+      presenceLeaveSent = true;
+      const url = getPresenceApiBase() + '/api/presence/leave';
+      const payload = JSON.stringify({ session_id: TAB_ID });
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+          const ok = navigator.sendBeacon(url, new Blob([payload], { type: 'application/json' }));
+          if (ok) return;
+        }
+      } catch (e) {}
+      try {
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          keepalive: true
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
     function updateTabPresence() {
-      if (lastServerPresenceTs === 0) {
+      if (typeof location !== 'undefined' && location.protocol === 'file:') {
         try {
           const now = Date.now();
           const raw = localStorage.getItem('kpss_habercim_tabs');
@@ -4266,6 +4295,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         } catch (e) {
           state.stats.activeTabs = 1;
         }
+        return;
       }
       syncServerPresence(false);
     }
@@ -4285,9 +4315,21 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     updateTabPresence();
     syncServerPresence(true);
     setInterval(() => {
-      updateTabPresence();
+      if (typeof document === 'undefined' || document.visibilityState !== 'hidden') {
+        syncServerPresence(true);
+      }
       updateTelemetryUI();
-    }, 15000);
+    }, 10000);
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') syncServerPresence(true);
+      });
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('pageshow', () => syncServerPresence(true));
+      window.addEventListener('pagehide', sendPresenceLeave);
+      window.addEventListener('beforeunload', sendPresenceLeave);
+    }
 
     // =========================================================================
     // 3. MATCHING ENGINE
@@ -6599,11 +6641,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.11-v59';
+    const APP_RELEASE_VERSION = '2026.12.11-v60';
     const APP_CHANGELOG_ITEMS = [
       {
         date: '11 Aralık 2026',
         items: [
+          'Anlık ve Kararlı Canlı Ziyaretçi Sayacı: Sekme kapanışında anında bildirim (sendBeacon), 25 sn sunucu zaman aşımı ve yerel önbellek çakışmasının kaldırılmasıyla 2’den 1’e düşme gecikmesi giderildi.',
           'Tüm Sekmelerde Tahmini Bilgi Uyarısı: Uygulamadaki tüm hesaplama, sıralama ve veri ekranlarının üstüne tahmini / bilgilendirme amaçlı olduklarını belirten görünür uyarı bandı eklendi.',
           '"Ölü Tercih" & Yanlış Kod Dedektörü (Tercih Denetle): Tercih listendeki eksik nitelik kodu/iptal riskini ve sıralama kaynaklı ölü tercih hatalarını otomatik yakalar.',
           'Uygulamada Neler Değişti? Dinamik 2 Gün Filtresi: Gece 00:00’da yeni güne geçildiğinde yalnızca bugün ve dünün değişiklikleri gösterilir; 3. gün otomatik kalkar.'
