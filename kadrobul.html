@@ -3804,6 +3804,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         contractType: '4/B Sözleşmeli',
         startDate: '2026-12-16',
         endDate: '2026-12-30',
+        endTime: '23:59',
         interview: true,
         ekpss: false,
         notice: '16 Aralık’ta Başlıyor',
@@ -3893,6 +3894,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         contractType: '4/B Sözleşmeli',
         startDate: '2026-12-03',
         endDate: '2026-12-17',
+        endTime: '23:59',
         interview: false,
         notice: 'Süre Uzatıldı',
         noticeNote: 'Son başvuru tarihi 17.12.2026 saat 23:59’a kadar uzatıldı.',
@@ -3941,6 +3943,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         contractType: '4/B Sözleşmeli',
         startDate: '2026-12-08',
         endDate: '2026-12-22',
+        endTime: '13:00',
         interview: false,
         notice: 'Düzeltme İlanı',
         noticeNote: 'Başvurular 22 Aralık 2026 saat 13.00’te sona erecektir.',
@@ -4053,6 +4056,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         contractType: '4/B Sözleşmeli',
         startDate: '2026-12-08',
         endDate: '2026-12-22',
+        endTime: '13:00',
         interview: false,
         noticeNote: 'Başvurular 22 Aralık 2026 saat 13.00’te sona erecektir.',
         officialUrl: 'https://kariyerkapisi.gov.tr/IlanDetay?i=7ea1c008-810a-4f76-bd26-a673d1d7ed4c',
@@ -4084,6 +4088,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         contractType: '4/B Sözleşmeli',
         startDate: '2026-12-05',
         endDate: '2026-12-22',
+        endTime: '13:00',
         interview: false,
         noticeNote: 'Elektronik başvuru sonu 22 Aralık 13.00; belge şahsen teslimi 25 Aralık 17.00.',
         officialUrl: 'https://kariyerkapisi.gov.tr/IlanDetay?i=30316ddf-e3f1-47a3-8bed-5b994ccd26f4',
@@ -4788,12 +4793,13 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
 
     function getNowTrHm() {
       try {
-        return new Intl.DateTimeFormat('en-GB', {
+        const s = new Intl.DateTimeFormat('en-GB', {
           timeZone: 'Europe/Istanbul',
           hour: '2-digit',
           minute: '2-digit',
-          hour12: false
+          hourCycle: 'h23'
         }).format(new Date());
+        return s.startsWith('24:') ? '00:' + s.slice(3) : s;
       } catch (e) {
         const d = new Date();
         return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -4803,10 +4809,11 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     function extractEndTimeHm(p) {
       if (p && p.endTime && /^\d{2}:\d{2}$/.test(p.endTime)) return p.endTime;
       const txt = `${(p && p.noticeNote) || ''} ${(p && p.title) || ''}`.toLowerCase();
-      const m = txt.match(/(?:saat\s*|(\d{1,2})[:.](\d{2})\s*(?:['’]?[ae]\s*kadar|arasında))?(?:saat\s*)?(\d{1,2})[:.](\d{2})/);
-      const sm = txt.match(/saat\s*(\d{1,2})[:.](\d{2})/);
+      const sm = txt.match(/(?:saat\s*|sonu\s+\d{1,2}\s+[a-zçğıöşü]+\s+)(\d{1,2})[:.](\d{2})|(\d{1,2})[:.](\d{2})\s*(?:['’]?[ae]\s*kadar|['’]?t[ae]|['’]?d[ae])/);
       if (sm) {
-        return `${String(parseInt(sm[1], 10)).padStart(2, '0')}:${sm[2]}`;
+        const hh = sm[1] || sm[3];
+        const mm = sm[2] || sm[4];
+        if (hh && mm) return `${String(parseInt(hh, 10)).padStart(2, '0')}:${mm}`;
       }
       return '';
     }
@@ -4817,7 +4824,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       if (p.endDate && p.endDate < todayIso) return true;
       if (p.endDate && p.endDate === todayIso) {
         const endHm = extractEndTimeHm(p);
-        if (endHm && getNowTrHm() > endHm) return true;
+        if (endHm && getNowTrHm() >= endHm) return true;
       }
       const blob = `${p.institution || ''} ${p.title || ''} ${p.noticeNote || ''} ${(p.positions || []).map(x => x.specialText || '').join(' ')}`.toLowerCase();
       if (p.source === 'ÖSYM Resmî') {
@@ -4855,7 +4862,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       }
     }
     purgeExpiredPostings();
-    setInterval(() => { purgeExpiredPostings(); }, 60000);
+    setInterval(() => { const before = JOB_POSTINGS.length; purgeExpiredPostings(); if (JOB_POSTINGS.length !== before && typeof renderAll === 'function') renderAll(); }, 15000);
 
     function daysUntilStart(startDateStr, nowMs) {
       if (!startDateStr) return 0;
@@ -4968,9 +4975,11 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
 
         let positions = job.positions.map(pos => ({ pos, eval: evaluatePosition(pos, job, state.profile) }));
 
-        if (state.profile.city !== 'ALL') {
+        if (isStaleOrExpiredPosting(job)) return null;
+        if (state.profile.city !== 'ALL' && job.city !== 'Türkiye Geneli') {
           const isIstFilter = state.profile.city.startsWith('İstanbul');
-          if (isIstFilter ? job.city !== 'İstanbul' : job.city !== state.profile.city) return null;
+          const cNorm = isIstFilter ? 'İstanbul' : state.profile.city;
+          if (job.city !== cNorm && !String(job.city || '').includes(cNorm)) return null;
         }
         if (state.sourceFilter !== 'ALL' && job.source !== state.sourceFilter) return null;
 
@@ -6744,11 +6753,13 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.11-v67';
+    const APP_RELEASE_VERSION = '2026.12.11-v69';
     const APP_CHANGELOG_ITEMS = [
       {
         date: '11 Aralık 2026',
         items: [
+          'Tam Dakikasında Yayından Kaldırma (v69): İlanın kapanış saati dolduğu anda (ör. 16:00’da 16:00 itibarıyla) hem sunucu hem ekran 15 saniye içinde ilanı yayından kaldırır; gece yarısı saat formatı hatası da giderildi.',
+          'Tüm İlanlarda Kapanış Saati & Anlık Gizleme (v68): Tüm kurumsal ilanlara (13.00 / 16.00 / 23.59) kesin kapanış saati işlendi; saati dolan ilanlar hem sunucuda hem de ekranda anında listeden kaldırılır.',
           'Saat Bazlı Süresi Dolan İlan Temizliği (v67): Son başvuru günü aynı gün olup saati geçen ilanlar (ör. saat 16.00 kapanışlı İçişleri 1.170 alımı) artık gün sonunu beklemeden ilan listesinden otomatik kalkar.',
           'Mobil Web Tam Ekran Sığdırma (v66): Telefon tarayıcılarında yatay taşma ve küçültme gerektiren üst bar, istatistik kartları, tablolar ve ana içerik ızgarası mobil ekrana tam oturacak şekilde düzenlendi.',
           'Tüm Kaynaklarda Alakasız İlan Filtresi (v65): İhale, atık alımı, yönetmelik, tebliğ, satış ve mahkeme duyuruları Resmî Gazete, Kariyer Kapısı, ÖSYM, ilan.gov.tr ve ön yüz birleştirme katmanının tamamında engellendi.',

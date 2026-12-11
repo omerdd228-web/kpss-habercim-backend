@@ -68,6 +68,7 @@ BASELINE_POSTINGS = [
         "contractType": "4/B Sözleşmeli",
         "startDate": "2026-12-08",
         "endDate": "2026-12-22",
+        "endTime": "13:00",
         "interview": False,
         "officialUrl": "https://www.turkiye.gov.tr/cumhurbaskanligi-kamu-ise-alim",
         "positions": [
@@ -98,6 +99,7 @@ BASELINE_POSTINGS = [
         "contractType": "4/B Sözleşmeli",
         "startDate": "2026-12-03",
         "endDate": "2026-12-17",
+        "endTime": "23:59",
         "interview": False,
         "officialUrl": "https://www.turkiye.gov.tr/karayollari-kariyer-kapisi-kamu-ise-alim",
         "positions": [
@@ -846,10 +848,13 @@ def get_postings(force: bool = False):
         et = (p_item.get("endTime") or "").strip()
         if not et:
             note_txt = f"{p_item.get('noticeNote') or ''} {p_item.get('title') or ''}".lower()
-            tm = re.search(r"saat\s*(\d{1,2})[:.](\d{2})", note_txt)
+            tm = re.search(r"(?:saat\s*|sonu\s+\d{1,2}\s+[a-zçğıöşü]+\s+)(\d{1,2})[:.](\d{2})|(\d{1,2})[:.](\d{2})\s*(?:['’]?[ae]\s*kadar|['’]?t[ae]|['’]?d[ae])", note_txt)
             if tm:
-                et = f"{int(tm.group(1)):02d}:{int(tm.group(2)):02d}"
-        if et and now_hm > et:
+                hh = tm.group(1) or tm.group(3)
+                mm = tm.group(2) or tm.group(4)
+                if hh and mm:
+                    et = f"{int(hh):02d}:{int(mm):02d}"
+        if et and now_hm >= et:
             return True
         return False
 
