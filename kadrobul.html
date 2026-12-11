@@ -1628,6 +1628,64 @@
         </div>
       </section>
 
+      <!-- Kadro / Kontenjan Rekabet Yoğunluğu Analizi -->
+      <section id="tab-rekabet" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
+                <i data-lucide="flame" class="w-5 h-5 text-orange-600"></i>
+                Kadro / Kontenjan Rekabet Yoğunluğu Analizi
+              </h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Seçtiğin ilandaki kontenjan sayısı, mülakat çarpanı, şehir yoğunluğu ve KPSS puan farkına göre rekabet derecesini ve tahmini başvuru yoğunluğunu analiz et.</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200">Akıllı Yoğunluk</span>
+          </div>
+
+          <div>
+            <label for="rkPostingSelect" class="block text-[11px] font-semibold text-zinc-600 mb-1">Aktif İlandan Otomatik Doldur (Opsiyonel)</label>
+            <select id="rkPostingSelect" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold">
+              <option value="">-- Manuel Giriş / İlan Seç --</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+              <label for="rkQuotaInput" class="block text-[11px] font-semibold text-zinc-600 mb-1">Kontenjan Sayısı</label>
+              <input id="rkQuotaInput" type="number" min="1" max="50000" value="10" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-bold tabular-nums" />
+            </div>
+            <div>
+              <label for="rkMultiplierSelect" class="block text-[11px] font-semibold text-zinc-600 mb-1">Alım / Mülakat Çarpanı</label>
+              <select id="rkMultiplierSelect" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold">
+                <option value="1">1x (Mülakatsız Doğrudan)</option>
+                <option value="3" selected>3x (3 Katı Mülakat)</option>
+                <option value="4">4x (4 Katı Mülakat)</option>
+                <option value="5">5x (5 Katı Mülakat)</option>
+                <option value="10">10x (10 Katı Mülakat)</option>
+              </select>
+            </div>
+            <div>
+              <label for="rkScoreInput" class="block text-[11px] font-semibold text-zinc-600 mb-1">Senin KPSS Puanın</label>
+              <input id="rkScoreInput" type="number" min="0" max="100" step="0.1" value="78.5" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-bold tabular-nums" />
+            </div>
+            <div>
+              <label for="rkCutoffInput" class="block text-[11px] font-semibold text-zinc-600 mb-1">Tahmini / Taban Puan</label>
+              <input id="rkCutoffInput" type="number" min="0" max="100" step="0.1" value="76.0" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-bold tabular-nums" />
+            </div>
+            <div>
+              <label for="rkCityTierSelect" class="block text-[11px] font-semibold text-zinc-600 mb-1">Şehir Talebi</label>
+              <select id="rkCityTierSelect" class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold">
+                <option value="high">Yüksek (Ankara / İstanbul / İzmir / Genel)</option>
+                <option value="medium" selected>Orta (Büyükşehir)</option>
+                <option value="low">Düşük (Anadolu / Taşra)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="rkResultBox" class="p-4 rounded-2xl border text-xs"></div>
+        </div>
+      </section>
+
       <!-- TAB: BÖLÜMDEN OTOMATİK NİTELİK KODU BULUCU & KOD ANLATICISI -->
       <section id="tab-kodbul" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-sm space-y-4">
@@ -3179,6 +3237,10 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     <button data-tab="siralama" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
       <span>Sıralama</span>
+    </button>
+    <button data-tab="rekabet" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
+      <i data-lucide="flame" class="w-4 h-4"></i>
+      <span>Rekabet Analizi</span>
     </button>
     <button data-tab="trend" class="nav-tab flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white hover:bg-white/10">
       <i data-lucide="trending-up" class="w-4 h-4"></i>
@@ -6478,6 +6540,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       { icon: 'file-text', title: 'Kuruma Özel Mülakat Dosyası', desc: 'Seçtiğin kurum ve kadro için tek sayfalık mülakat hazırlık dosyasını oluşturur, yazdırır veya PDF indirir.' },
       { icon: 'folder-kanban', title: 'Evrak & Fotoğraf Atölyesi', desc: 'Tek sekmede PDF/belge birleştirme, vesikalık fotoğraf kırpma (100–500 KB) ve e-Devlet barkod doğrulama adımlarına ulaşabilirsin.' },
       { icon: 'git-compare', title: '4/A vs 4/B Karar Rehberi', desc: 'Puan yanması, 4/B’den 4/A’ya geçiş, 1 yıl istifa cezası ve 3+1 kuralı senaryolarını örneklerle açıklar.' },
+      { icon: 'flame', title: 'Kadro Rekabet Yoğunluğu Analizi', desc: 'Seçtiğin ilandaki kontenjan, mülakat çarpanı ve puan farkına göre kadro başı tahmini başvuru yoğunluğunu analiz et.' },
       { icon: 'hourglass', title: 'KPSS Puan Geçerlilik Takipçisi', desc: 'KPSS puanının 2 yıllık yasal geçerlilik süresini ve tek/çift yıl kurallarını kontrol et.' },
       { icon: 'messages-square', title: 'Kurum Mülakat Soru Havuzu', desc: 'Kurumlara göre geçmiş mülakat sorularını incele, kendi soru notunu ekle.' },
       { icon: 'list-ordered', title: 'Yedek Sıra & Feragat Takipçisi', desc: 'Açıktan veya sözleşmeli alımlarda yedek sıranı ve tahmini feragat oranını girerek çağrılma ihtimalini hesapla; +1 Çağrıldı ile ilerlemeyi takip et.' },
@@ -6514,8 +6577,14 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.10-v53';
+    const APP_RELEASE_VERSION = '2026.12.11-v54';
     const APP_CHANGELOG_ITEMS = [
+      {
+        date: '11 Aralık 2026',
+        items: [
+          'Kadro / Kontenjan Rekabet Yoğunluğu Analizi: Seçilen ilandaki kontenjan, mülakat çarpanı, şehir talebi ve puan farkına göre kadro başı tahmini rekabet yoğunluğunu ve çağrılacak aday sayısını hesaplar.'
+        ]
+      },
       {
         date: '10 Aralık 2026',
         items: [
@@ -8009,6 +8078,118 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
       if (chk && Number.isFinite(val)) chk.checked = val >= 60;
     });
     syncOnbExtraScoreVisibility();
+
+    function computeRekabetAnalizi(cfg) {
+      const quota = Math.max(1, parseInt(cfg.quota, 10) || 10);
+      const multiplier = Math.max(1, parseInt(cfg.multiplier, 10) || 1);
+      const score = Number.isFinite(parseFloat(cfg.score)) ? parseFloat(cfg.score) : 75;
+      const cutoff = Number.isFinite(parseFloat(cfg.cutoff)) ? parseFloat(cfg.cutoff) : 75;
+      const cityTier = cfg.cityTier || 'medium';
+
+      const scoreDiff = Math.round((score - cutoff) * 100) / 100;
+      const interviewSeats = quota * multiplier;
+      const cityFactor = cityTier === 'high' ? 1.55 : cityTier === 'low' ? 1.0 : 1.25;
+      const quotaFactor = quota <= 5 ? 1.4 : quota <= 25 ? 1.1 : 0.85;
+      const basePerSeat = multiplier === 1 ? 16 : 26;
+      const estApplicantsPerSeat = Math.max(2, Math.round(basePerSeat * cityFactor * quotaFactor));
+      const estTotalApplicants = estApplicantsPerSeat * quota;
+
+      let tierLabel = 'Yüksek Rekabet — Sürpriz Bandı';
+      let tone = 'rose';
+      let advice = 'Taban puanın altında veya çok sıkı bir kontenjandasın; alternatif ilanları da listene eklemen güvenli olur.';
+      if (scoreDiff >= 3.0 && multiplier === 1) {
+        tierLabel = 'Çok Avantajlı (Taban Üstü Güçlü Marj)';
+        tone = 'emerald';
+        advice = 'Mülakatsız alımda taban puanın oldukça üzerindesin; ilk sıralarda değerlendirebilirsin.';
+      } else if (scoreDiff >= 1.5) {
+        tierLabel = 'Rekabetçi — Güçlü Şans';
+        tone = 'emerald';
+        advice = multiplier > 1
+          ? 'Sıralama avantajın güçlü; mülakat hazırlığına ağırlık vererek şansını koruyabilirsin.'
+          : 'Puan farkın pozitif; kontenjan daralmadıkça güçlü adaylar arasındasın.';
+      } else if (scoreDiff >= -1.0) {
+        tierLabel = 'Dengeli / Kritik Sınır';
+        tone = 'amber';
+        advice = 'Taban puana çok yakın bir noktadasın; şehir talebi ve başvuru yoğunluğu sonucu belirleyecek.';
+      }
+
+      return {
+        quota, multiplier, score, cutoff, cityTier,
+        scoreDiff, interviewSeats, estApplicantsPerSeat, estTotalApplicants,
+        tierLabel, tone, advice
+      };
+    }
+
+    function populateRekabetPostings() {
+      const sel = document.getElementById('rkPostingSelect');
+      if (!sel || sel.options.length > 1) return;
+      JOB_POSTINGS.forEach(job => {
+        const totalQ = job.positions.reduce((a, p) => a + (p.quota || 0), 0);
+        const opt = document.createElement('option');
+        opt.value = job.id;
+        opt.textContent = `${job.institution} — ${job.title} (${totalQ} kadro)`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderRekabetAnalizi() {
+      populateRekabetPostings();
+      const box = document.getElementById('rkResultBox');
+      const scoreEl = document.getElementById('rkScoreInput');
+      if (!box) return;
+      if (scoreEl && !scoreEl.dataset.userEdited && state.profile.score) {
+        scoreEl.value = state.profile.score;
+      }
+      const calc = computeRekabetAnalizi({
+        quota: document.getElementById('rkQuotaInput')?.value,
+        multiplier: document.getElementById('rkMultiplierSelect')?.value,
+        score: document.getElementById('rkScoreInput')?.value,
+        cutoff: document.getElementById('rkCutoffInput')?.value,
+        cityTier: document.getElementById('rkCityTierSelect')?.value
+      });
+      const cls = {
+        emerald: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+        amber: 'bg-amber-50 border-amber-200 text-amber-900',
+        rose: 'bg-rose-50 border-rose-200 text-rose-900'
+      }[calc.tone];
+      const diffSign = calc.scoreDiff >= 0 ? `+${calc.scoreDiff}` : `${calc.scoreDiff}`;
+      box.className = 'p-4 rounded-2xl border text-xs space-y-2 ' + cls;
+      box.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="text-sm font-extrabold">${calc.tierLabel}</div>
+          <span class="px-2.5 py-0.5 rounded-full bg-white/80 font-bold">Puan Farkı: ${diffSign}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+          <div class="p-2.5 rounded-xl bg-white/70"><strong>Çağrılacak Aday:</strong> ${calc.interviewSeats.toLocaleString('tr-TR')} kişi</div>
+          <div class="p-2.5 rounded-xl bg-white/70"><strong>Kadro Başı Yoğunluk:</strong> ~${calc.estApplicantsPerSeat} aday</div>
+          <div class="p-2.5 rounded-xl bg-white/70"><strong>Tahmini Başvuru:</strong> ~${calc.estTotalApplicants.toLocaleString('tr-TR')} kişi</div>
+        </div>
+        <p class="opacity-90 leading-relaxed">${calc.advice}</p>
+      `;
+    }
+
+    document.getElementById('rkPostingSelect')?.addEventListener('change', (e) => {
+      const job = JOB_POSTINGS.find(j => j.id === e.target.value);
+      if (!job) return;
+      const totalQ = job.positions.reduce((a, p) => a + (p.quota || 0), 0);
+      if (document.getElementById('rkQuotaInput')) document.getElementById('rkQuotaInput').value = totalQ || 10;
+      if (document.getElementById('rkMultiplierSelect')) document.getElementById('rkMultiplierSelect').value = job.interview ? '3' : '1';
+      const cityEl = document.getElementById('rkCityTierSelect');
+      if (cityEl) {
+        const c = (job.city || '').toLowerCase();
+        cityEl.value = (c.includes('ankara') || c.includes('istanbul') || c.includes('izmir') || c.includes('türkiye')) ? 'high' : 'medium';
+      }
+      renderRekabetAnalizi();
+    });
+    document.getElementById('rkScoreInput')?.addEventListener('input', (e) => { e.target.dataset.userEdited = '1'; });
+    ['rkQuotaInput', 'rkMultiplierSelect', 'rkScoreInput', 'rkCutoffInput', 'rkCityTierSelect'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', renderRekabetAnalizi);
+        el.addEventListener('change', renderRekabetAnalizi);
+      }
+    });
+    renderRekabetAnalizi();
 
     document.getElementById('postPlaceDateInput').addEventListener('change', (e) => {
       state.postPlaceDate = e.target.value;
@@ -11556,7 +11737,7 @@ ${url}`;
     // FAVORİ SEKME SABİTLEME (YILDIZLAMA)
     // =========================================================================
     const BASE_DOCK_ORDER = [
-      'ilanlar', 'canliakis', 'tercih', 'basvurularim', 'evrak', 'kodbul', 'karsilastir', 'puan', 'puangecerlilik', 'takvim', 'sinavsabah', 'atama', 'yedektakip', 'atlas', 'duyuru', 'siralama', 'trend', 'puangrafik', 'bildirim', 'mulakatdosya', 'kurumsorulari', 'prova', 'rehber', 'mulakat', 'ozgecmis', 'bedendili', 'karar4ab', 'kontrol', 'iptal', 'butce', 'yanhaklar', 'mevzuat', 'tayin', 'ceza4b', 'izinler', 'dilekce', 'ilkgun', 'masraf', 'tasinma', 'yol', 'nobet', 'mesai', 'lojman', 'yukselme', 'hedefnet', 'brans', 'soru', 'tekrar', 'quiz', 'pdfkitap', 'sesli', 'paylasim', 'rozet', 'kurulum'
+      'ilanlar', 'canliakis', 'tercih', 'basvurularim', 'evrak', 'kodbul', 'karsilastir', 'puan', 'puangecerlilik', 'takvim', 'sinavsabah', 'atama', 'yedektakip', 'atlas', 'duyuru', 'siralama', 'rekabet', 'trend', 'puangrafik', 'bildirim', 'mulakatdosya', 'kurumsorulari', 'prova', 'rehber', 'mulakat', 'ozgecmis', 'bedendili', 'karar4ab', 'kontrol', 'iptal', 'butce', 'yanhaklar', 'mevzuat', 'tayin', 'ceza4b', 'izinler', 'dilekce', 'ilkgun', 'masraf', 'tasinma', 'yol', 'nobet', 'mesai', 'lojman', 'yukselme', 'hedefnet', 'brans', 'soru', 'tekrar', 'quiz', 'pdfkitap', 'sesli', 'paylasim', 'rozet', 'kurulum'
     ];
 
     window.togglePinTab = function(tabId) {
