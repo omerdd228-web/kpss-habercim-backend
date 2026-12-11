@@ -331,9 +331,9 @@
           <span id="themeToggleIcon">🌙</span>
         </button>
 
-        <button id="openSyncModalBtn" title="Yedekle & Sunucu API Şeması" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-zinc-700 transition">
+        <button id="openSyncModalBtn" title="Verilerimi Yedekle / Yükle" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-zinc-700 transition">
           <i data-lucide="database" class="w-3.5 h-3.5 text-cyan-400"></i>
-          <span class="hidden md:inline">Yedek / API</span>
+          <span class="hidden md:inline">Yedekle</span>
         </button>
 
         <button id="openTourBtn" type="button" title="Uygulama Kullanım Rehberi" class="relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-semibold border border-sky-500/40 transition">
@@ -3160,7 +3160,7 @@
       <div class="p-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
         <h3 class="font-bold text-zinc-900 text-sm flex items-center gap-2">
           <i data-lucide="database" class="w-4 h-4 text-cyan-600"></i>
-          Veri Yedekleme & Canlı Sunucu Altyapısı
+          Veri Yedekleme (Cihazlar Arası Taşıma)
         </h3>
         <button id="closeSyncModalBtn" class="p-1 rounded-lg text-zinc-400 hover:text-zinc-700">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -3168,7 +3168,7 @@
       </div>
       <div class="p-5 space-y-4 text-xs max-h-[80vh] overflow-y-auto">
         <div class="space-y-2">
-          <p class="font-semibold text-zinc-800">1. Cihazlar Arası Taşıma (JSON Yedek)</p>
+          <p class="font-semibold text-zinc-800">Profil, Tercih ve Başvuru Verilerini Yedekle</p><p class="text-zinc-500">Profil bilgilerini, tercih listeni ve belge durumunu tek bir .json dosyası olarak indirip başka bir cihazda yükleyebilirsin.</p>
           <div class="flex flex-wrap gap-2">
             <button id="exportJsonBtn" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white hover:opacity-95 text-white font-semibold transition inline-flex items-center gap-1.5">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -3181,7 +3181,7 @@
             </label>
           </div>
         </div>
-        <div class="border-t border-zinc-200 pt-3 space-y-2.5">
+        <div class="hidden border-t border-zinc-200 pt-3 space-y-2.5">
           <p class="font-semibold text-zinc-800">2. Canlı Sunucu (HTTPS API) Bağlantısı</p>
           <p class="text-zinc-500">Hazırladığımız backend paketini bir sunucuya (Render, Railway vb.) yükledikten sonra HTTPS adresini buraya girerek canlı ilan ve kullanıcı akışını başlatabilirsin.</p>
           <div class="flex flex-col sm:flex-row gap-2">
@@ -3190,7 +3190,7 @@
           </div>
           <p id="liveApiStatus" class="text-[11px] font-medium text-zinc-500">Durum: Yerel mod (yerleşik güncel veriler kullanılıyor)</p>
         </div>
-        <div class="border-t border-zinc-200 pt-3 space-y-2">
+        <div class="hidden border-t border-zinc-200 pt-3 space-y-2">
           <p class="font-semibold text-zinc-800">3. Veritabanı (Supabase / PostgreSQL) Şeması</p>
           <pre class="p-3 rounded-xl bg-zinc-900 text-emerald-300 font-mono text-[11px] overflow-x-auto leading-relaxed">CREATE TABLE postings (id text PRIMARY KEY, institution text, source text, end_date date, positions jsonb);
 CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz DEFAULT NOW());</pre>
@@ -6753,11 +6753,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.11-v69';
+    const APP_RELEASE_VERSION = '2026.12.11-v70';
     const APP_CHANGELOG_ITEMS = [
       {
         date: '11 Aralık 2026',
         items: [
+          'Sadeleştirilmiş Yedekleme Penceresi (v70): Üst menüdeki "Yedekle" penceresinden teknik Canlı Sunucu API ve veritabanı şeması bölümleri gizlenerek yalnızca kullanıcıya özel JSON veri yedekleme ve yükleme alanı bırakıldı.',
           'Tam Dakikasında Yayından Kaldırma (v69): İlanın kapanış saati dolduğu anda (ör. 16:00’da 16:00 itibarıyla) hem sunucu hem ekran 15 saniye içinde ilanı yayından kaldırır; gece yarısı saat formatı hatası da giderildi.',
           'Tüm İlanlarda Kapanış Saati & Anlık Gizleme (v68): Tüm kurumsal ilanlara (13.00 / 16.00 / 23.59) kesin kapanış saati işlendi; saati dolan ilanlar hem sunucuda hem de ekranda anında listeden kaldırılır.',
           'Saat Bazlı Süresi Dolan İlan Temizliği (v67): Son başvuru günü aynı gün olup saati geçen ilanlar (ör. saat 16.00 kapanışlı İçişleri 1.170 alımı) artık gün sonunu beklemeden ilan listesinden otomatik kalkar.',
