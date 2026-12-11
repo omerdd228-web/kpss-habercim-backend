@@ -3475,6 +3475,8 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
           gida_muh: 'Gıda Mühendisliği',
           ziraat_muh: 'Ziraat Mühendisliği',
           orman_muh: 'Orman Mühendisliği',
+          orman_endustri_muh: 'Orman Endüstri Mühendisliği',
+          su_urunleri_muh: 'Su Ürünleri Mühendisliği',
           maden_muh: 'Maden Mühendisliği',
           jeoloji_muh: 'Jeoloji Mühendisliği',
           jeofizik_muh: 'Jeofizik Mühendisliği',
@@ -3599,6 +3601,8 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
           kimya_onlisans: 'Kimya Teknolojisi',
           tarim_onlisans: 'Tarım / Bahçe Tarımı',
           ormancilik_onlisans: 'Ormancılık ve Orman Ürünleri',
+          av_yaban_hayati: 'Av ve Yaban Hayatı (Ön Lisans)',
+          mimari_restorasyon: 'Mimari Restorasyon / Konservasyon (Ön Lisans)',
           grafik_onlisans: 'Grafik Tasarımı',
           ascilik_onlisans: 'Aşçılık',
           turizm_onlisans: 'Turizm ve Otel İşletmeciliği'
@@ -3620,6 +3624,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
           kimya_lise: 'Kimya Teknolojisi (Lise)',
           harita_lise: 'Harita-Tapu-Kadastro (Lise)',
           saglik_lise: 'Sağlık Hizmetleri / Hemşire Yardımcılığı (Lise)',
+          hasta_yasli_lise: 'Hasta ve Yaşlı Hizmetleri (Lise)',
           muhasebe_lise: 'Muhasebe ve Finansman (Lise)',
           buro_lise: 'Büro Yönetimi (Lise)',
           adalet_lise: 'Adalet (Lise)',
@@ -3747,7 +3752,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
           },
           {
             id: 'icisleri_tek', title: 'Tekniker & Teknisyen', quota: 70, edu: 'onlisans',
-            depts: ['all'], deptText: 'İlgili ön lisans veya ortaöğretim teknik programlarından mezun olmak.', code: '3000 / 2000',
+            depts: ['bilgisayar_prog', 'bilisim_guvenligi', 'ag_isletmenligi', 'makine_tekniker', 'elektrik_tekniker', 'insaat_tekniker', 'harita_kadastro', 'iklimlendirme', 'otomotiv', 'mekatronik_onlisans', 'biyomedikal_onlisans'], deptText: 'İlgili ön lisans veya ortaöğretim teknik programlarından mezun olmak.', code: '3000 / 2000',
             scoreType: 'P93', minScore: 60, maxAge: 35, gender: null, license: null, requiredCerts: [],
             specialText: 'Merkez ve taşra teşkilatında Tekniker ve Teknisyen kadroları (toplam 1.170 kadronun parçası).'
           }
@@ -3770,13 +3775,13 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         positions: [
           {
             id: 'kultur_rest_mugla', title: 'Restoratör-1 (Muğla)', quota: 3, edu: 'onlisans',
-            depts: ['all'], deptText: 'Kültür Varlıklarını Koruma ve Onarım, Restorasyon ve Konservasyon veya Mimari Restorasyon (ön lisans/lisans) mezunu olmak.', code: 'Restorasyon',
+            depts: ['mimari_restorasyon'], deptText: 'Kültür Varlıklarını Koruma ve Onarım, Restorasyon ve Konservasyon veya Mimari Restorasyon (ön lisans/lisans) mezunu olmak.', code: 'Restorasyon',
             scoreType: 'NONE', minScore: 0, maxAge: null, gender: null, license: null, requiredCerts: [],
             specialText: 'KPSS şartsız, mesleki uygulamalı sınavlı. En az 1 yıl restorasyon deneyimi veya 2 kazı sezonunda 120 gün çalışma şartı.'
           },
           {
             id: 'kultur_rest_ankara', title: 'Restoratör-2 (Ankara)', quota: 3, edu: 'onlisans',
-            depts: ['all'], deptText: 'İlgili Restorasyon / Konservasyon bölümlerinden ön lisans, lisans veya yüksek lisans mezunu olmak.', code: 'Restorasyon',
+            depts: ['mimari_restorasyon'], deptText: 'İlgili Restorasyon / Konservasyon bölümlerinden ön lisans, lisans veya yüksek lisans mezunu olmak.', code: 'Restorasyon',
             scoreType: 'NONE', minScore: 0, maxAge: null, gender: null, license: null, requiredCerts: [],
             specialText: 'KPSS şartsız, mesleki uygulamalı sınavlı. Kağıt koruma ve onarımı alanında belge/staj/tez şartı.'
           }
@@ -3799,25 +3804,25 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
         positions: [
           {
             id: 'tarim_dkmp_muh', title: 'Mühendis (Merkez 1 + Taşra 62)', quota: 63, edu: 'lisans',
-            depts: ['all'], deptText: 'Orman, Harita, İnşaat, Orman Endüstri, Gıda, Makine, Elektrik-Elektronik, Bilgisayar veya Su Ürünleri Mühendisliği mezunu olmak.', code: 'Mühendis',
+            depts: ['orman_muh', 'orman_endustri_muh', 'harita_muh', 'insaat_muh', 'gida_muh', 'makine_muh', 'elektrik_muh', 'bilgisayar_muh', 'su_urunleri_muh'], deptText: 'Orman, Harita, İnşaat, Orman Endüstri, Gıda, Makine, Elektrik-Elektronik, Bilgisayar veya Su Ürünleri Mühendisliği mezunu olmak.', code: 'Mühendis',
             scoreType: 'P3', minScore: 70, maxAge: null, gender: null, license: null, requiredCerts: [],
             specialText: '2026 KPSS P3 en az 70 puan; yazılı ve sözlü sınavsız yerleştirme.'
           },
           {
             id: 'tarim_dkmp_vet_bio_av', title: 'Veteriner Hekim (25), Biyolog (12), Avukat (10)', quota: 47, edu: 'lisans',
-            depts: ['all'], deptText: 'Veterinerlik, Biyoloji veya Hukuk fakültelerinden mezun olmak.', code: '4000+',
+            depts: ['veterinerlik', 'biyoloji', 'hukuk'], deptText: 'Veterinerlik, Biyoloji veya Hukuk fakültelerinden mezun olmak.', code: '4000+',
             scoreType: 'P3', minScore: 70, maxAge: null, gender: null, license: null, requiredCerts: [],
             specialText: 'Taşra teşkilatı için 2026 KPSS P3 en az 70 puan, mülakatsız.'
           },
           {
             id: 'tarim_dkmp_orm_muh', title: 'Orman Muhafaza Memuru (Taşra)', quota: 86, edu: 'onlisans',
-            depts: ['all'], deptText: 'İlgili Ormancılık ön lisans programlarından mezun olmak.', code: '3000+',
+            depts: ['ormancilik_onlisans'], deptText: 'İlgili Ormancılık ön lisans programlarından mezun olmak.', code: '3000+',
             scoreType: 'P93', minScore: 70, maxAge: null, gender: 'E', license: null, requiredCerts: [],
             specialText: 'Erkek adaylar; 2026 KPSS P93 en az 70 puan, silahlı görev sağlık kurulu raporu şartı.'
           },
           {
             id: 'tarim_dkmp_tekniker', title: 'Tekniker (Merkez 2 + Taşra 4)', quota: 6, edu: 'onlisans',
-            depts: ['all'], deptText: 'Bilgisayar, Gıda, Av ve Yaban Hayatı, Makine, Elektrik veya Harita ön lisans mezunu olmak.', code: 'Tekniker',
+            depts: ['bilgisayar_prog', 'gida_onlisans', 'av_yaban_hayati', 'ormancilik_onlisans', 'makine_tekniker', 'elektrik_tekniker', 'harita_kadastro'], deptText: 'Bilgisayar, Gıda, Av ve Yaban Hayatı, Makine, Elektrik veya Harita ön lisans mezunu olmak.', code: 'Tekniker',
             scoreType: 'P93', minScore: 70, maxAge: null, gender: null, license: null, requiredCerts: [],
             specialText: '2026 KPSS P93 en az 70 puan, yazılı ve sözlü sınavsız.'
           },
@@ -3835,7 +3840,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
           },
           {
             id: 'tarim_dkmp_tek_lise', title: 'Teknisyen (Merkez)', quota: 2, edu: 'lise',
-            depts: ['any'], deptText: 'Tesisat Teknolojisi ve İklimlendirme veya Elektrik-Elektronik ortaöğretim mezunu olmak.', code: 'Teknisyen',
+            depts: ['tesisat_lise', 'elektrik_lise'], deptText: 'Tesisat Teknolojisi ve İklimlendirme veya Elektrik-Elektronik ortaöğretim mezunu olmak.', code: 'Teknisyen',
             scoreType: 'P94', minScore: 50, maxAge: null, gender: null, license: null, requiredCerts: [],
             specialText: '2026 KPSS P94 en az 50 puan, mülakatsız yerleştirme.'
           }
@@ -4082,7 +4087,7 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
             title: 'Destek Personeli (Hasta Bakımı - Erkek)',
             quota: 1,
             edu: 'lise',
-            depts: ['any'],
+            depts: ['hasta_yasli_lise', 'saglik_lise'],
             deptText: 'Ortaöğretim Hasta ve Yaşlı Hizmetleri alanı ve dallarından mezun olmak.',
             code: '2001',
             scoreType: 'P94',
@@ -6641,11 +6646,12 @@ CREATE TABLE active_sessions (session_id text PRIMARY KEY, last_seen timestamptz
     // =========================================================================
     // GÜNCELLEME & YENİLİKLER TAM EKRAN BİLGİLENDİRME (MOBİL & WEB)
     // =========================================================================
-    const APP_RELEASE_VERSION = '2026.12.11-v60';
+    const APP_RELEASE_VERSION = '2026.12.11-v61';
     const APP_CHANGELOG_ITEMS = [
       {
         date: '11 Aralık 2026',
         items: [
+          'Bölüm Eşleştirme Hatası Düzeltildi: Tarım ve Orman Bakanlığı (DKMP) Mühendis/Veteriner/Tekniker/Orman Muhafaza ve Kültür Restoratör gibi bölüm şartlı ilanlardaki hatalı "tüm bölümler" eşleşmesi kaldırılarak yalnızca ilgili mezuniyetlere uygunluk verecek şekilde güncellendi.',
           'Anlık ve Kararlı Canlı Ziyaretçi Sayacı: Sekme kapanışında anında bildirim (sendBeacon), 25 sn sunucu zaman aşımı ve yerel önbellek çakışmasının kaldırılmasıyla 2’den 1’e düşme gecikmesi giderildi.',
           'Tüm Sekmelerde Tahmini Bilgi Uyarısı: Uygulamadaki tüm hesaplama, sıralama ve veri ekranlarının üstüne tahmini / bilgilendirme amaçlı olduklarını belirten görünür uyarı bandı eklendi.',
           '"Ölü Tercih" & Yanlış Kod Dedektörü (Tercih Denetle): Tercih listendeki eksik nitelik kodu/iptal riskini ve sıralama kaynaklı ölü tercih hatalarını otomatik yakalar.',
